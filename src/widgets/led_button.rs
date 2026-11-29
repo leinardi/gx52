@@ -14,7 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! The round button of one LED, coloured by its state; it opens a popover with the states the LED
-//! can take (docs/internal/ui.md, "LEDs view").
+//! can take, or for POV 1 a note that its colour is fixed (docs/internal/ui.md, "LEDs view").
 
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
@@ -45,9 +45,9 @@ mod imp {
         #[template_child]
         pub(super) title: TemplateChild<gtk::Label>,
         #[template_child]
-        pub(super) toggles: TemplateChild<adw::ToggleGroup>,
+        pub(super) note: TemplateChild<gtk::Label>,
         #[template_child]
-        pub(super) fixed_button: TemplateChild<gtk::Button>,
+        pub(super) toggles: TemplateChild<adw::ToggleGroup>,
         /// The LED, from construction.
         pub(super) led: Cell<Option<EditorLed>>,
         /// Set while the button shows a state itself, so the change is not taken as the user's.
@@ -149,10 +149,15 @@ impl LedButton {
         let imp = button.imp();
         imp.led.set(Some(led));
         if led.choices().is_empty() {
-            imp.menu_button.set_visible(false);
-            imp.fixed_button.set_visible(true);
-            imp.fixed_button
-                .update_state(&[gtk::accessible::State::Disabled(true)]);
+            // POV 1, the only LED without states.
+            imp.title.set_label(&gettext("POV 1 LED Is Always Green"));
+            imp.note.set_label(&gettext(
+                "The X52 Pro can’t change this LED’s colour. It follows the Brightness and Blink settings below.",
+            ));
+            imp.note.set_visible(true);
+            imp.toggles.set_visible(false);
+            imp.popover
+                .update_property(&[gtk::accessible::Property::Label(&gettext("POV 1 LED"))]);
         } else {
             let name = led.name();
             imp.title
@@ -183,11 +188,7 @@ impl LedButton {
             imp.toggles.set_active_name(Some(view.choice.id()));
             imp.syncing.set(false);
         }
-        let shown: &gtk::Widget = if imp.menu_button.is_visible() {
-            imp.menu_button.upcast_ref()
-        } else {
-            imp.fixed_button.upcast_ref()
-        };
+        let shown = &*imp.menu_button;
         for choice in LedChoice::ALL {
             if choice.css_class() != view.class {
                 shown.remove_css_class(choice.css_class());

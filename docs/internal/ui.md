@@ -200,8 +200,10 @@ The schematic layout of [spike S7](research/spikes/07-led-editor.md#design-for-t
   `adw::ToggleGroup` of the states (Off / Green / Amber / Red, or Off / On for Fire and Throttle).
   Choosing a state closes the popover; so does a change of the mode shown. Tooltip and accessible
   label: "<LED> LED: <state>".
-- **POV 1** is a fixed green LED that opens nothing; its tooltip explains that it cannot be changed
-  and follows brightness and blink.
+- **POV 1** is a fixed green LED. It opens the same kind of popover, titled "POV 1 LED Is Always
+  Green", with the note "The X52 Pro can’t change this LED’s colour. It follows the Brightness and
+  Blink settings below." in place of the states. Tooltip "POV 1 is always green"; accessible label
+  "POV 1 LED: Green, can’t be changed".
 - **Below the cards:** Brightness (`adw::ActionRow` with a `gtk::Scale`, 0–128, value shown) and
   Blink (`adw::SwitchRow`, subtitle "The i and POV 1 LEDs blink").
 - **Brightness 0:** every LED is shown off, whatever its state; the states are kept and still

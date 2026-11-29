@@ -177,7 +177,8 @@ sends both bits; GX52 0.7 sent the green bit first, then the red bit.
 **POV 1 LED: fixed green, not controllable.** The lower hat between B and C has a green LED that
 stays green with every LED above switched off, follows the LED brightness (`0xb2`: dark at `0`,
 back at `128`) and blinks with `0xb4`. It does not react to any `0xb8` bit (scan on 2026-11-02).
-The app shows it as a fixed, non-editable green LED with a short explanation (GitHub issue #3).
+The app shows it as a fixed green LED whose popover explains that its colour can't be changed
+(GitHub issue #3).
 
 **Throttle LED: red past the afterburner detent.** With bit `20` on, the throttle LED turns red
 once the lever passes the afterburner detent; the device does this on its own, and no known command
