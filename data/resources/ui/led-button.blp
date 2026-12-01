@@ -24,18 +24,19 @@ template $GX52LedButton: Adw.Bin {
             ]
           }
 
+          // POV 1: why its colour can't be chosen, in place of the states. Selectable, so the
+          // popover focuses it on open and a screen reader reads it.
+          Label note {
+            visible: false;
+            selectable: true;
+            wrap: true;
+            max-width-chars: 36;
+            xalign: 0;
+          }
+
           Adw.ToggleGroup toggles {}
         };
       };
-
-      styles [
-        "led",
-      ]
-    }
-
-    // POV 1: fixed, so it opens nothing; focusable so its tooltip and label can be reached.
-    Button fixed_button {
-      visible: false;
 
       styles [
         "led",

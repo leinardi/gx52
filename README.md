@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center"><strong>Configure the LEDs, the display and the profiles of the Logitech (Saitek)
-X52 and X52 Pro joysticks on Linux.</strong></p>
+X52 and X52 Pro HOTAS on Linux.</strong></p>
 
 <p align="center">
   <a href="https://github.com/leinardi/gx52/actions/workflows/ci.yaml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/leinardi/gx52/ci.yaml?style=flat-square"></a>
@@ -25,7 +25,7 @@ X52 and X52 Pro joysticks on Linux.</strong></p>
 
 GX52 is a desktop app for setting up your X52 on Linux. Pick the LED colours and brightness, put
 your own text and three time zones on the display, and save it all as profiles that can follow the
-joystick's mode selector. Changes reach the joystick as you make them, and your games keep working
+stick's mode selector. Changes reach the HOTAS as you make them, and your games keep working
 while GX52 runs.
 
 ## ✨ Features
@@ -50,7 +50,7 @@ yourself is described below.
 
 ## 🚀 Usage
 
-GX52 needs a udev rule before it can set anything. The first time it cannot open the joystick it
+GX52 needs a udev rule before it can set anything. The first time it cannot open the HOTAS it
 shows the rule, the file to put it in (`/etc/udev/rules.d/70-gx52.rules`) and the commands that
 reload udev; the virtual mouse's page in Preferences does the same for `/dev/uinput`. GX52 never
 asks for root or installs the rule itself.

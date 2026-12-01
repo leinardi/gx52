@@ -284,7 +284,7 @@ pub(crate) enum Lighting {
 /// the LEDs are dark.
 pub(crate) fn accessible_label(led: EditorLed, choice: LedChoice, lighting: Lighting) -> String {
     let label = match led {
-        EditorLed::Pov1 => gettext("POV 1 LED: Green, fixed"),
+        EditorLed::Pov1 => gettext("POV 1 LED: Green, can’t be changed"),
         EditorLed::Bi(_) | EditorLed::Single(_) => tooltip(led, choice),
     };
     match lighting {
@@ -297,9 +297,7 @@ pub(crate) fn accessible_label(led: EditorLed, choice: LedChoice, lighting: Ligh
 /// The tooltip of `led` in `choice`.
 pub(crate) fn tooltip(led: EditorLed, choice: LedChoice) -> String {
     match led {
-        EditorLed::Pov1 => gettext(
-            "POV 1 is always green. It can’t be changed and follows the brightness and blink settings.",
-        ),
+        EditorLed::Pov1 => gettext("POV 1 is always green"),
         // Translators: {led} is the name of an LED, for example "Fire", {state} its state.
         EditorLed::Bi(_) | EditorLed::Single(_) => gettext("{led} LED: {state}")
             .replace("{led}", &led.name())
@@ -481,7 +479,7 @@ mod tests {
         );
         assert_eq!(
             accessible_label(EditorLed::Pov1, LedChoice::Green, Lighting::Dark),
-            "POV 1 LED: Green, fixed, brightness 0"
+            "POV 1 LED: Green, can’t be changed, brightness 0"
         );
         assert_eq!(tooltip(led, LedChoice::Red), "A LED: Red");
     }

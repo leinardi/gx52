@@ -4,7 +4,7 @@
 [project]
 site_name = "GX52"
 site_url = "https://leinardi.github.io/gx52/"  # needed for instant navigation and the sitemap
-site_description = "Configure the LEDs, the display and the profiles of the Logitech (Saitek) X52 and X52 Pro joysticks on Linux."
+site_description = "Configure the LEDs, the display and the profiles of the Logitech (Saitek) X52 and X52 Pro HOTAS on Linux."
 repo_url = "https://github.com/leinardi/gx52"
 edit_uri = "edit/main/docs/"
 copyright = "Copyright &copy; 2019 Roberto Leinardi"

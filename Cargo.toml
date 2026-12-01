@@ -62,7 +62,7 @@ disallowed_methods = "deny"
 name = "gx52"
 # The release workflow sets the version (docs/internal/history/rewrite-analysis.md, section 9).
 version = "1.1.1"
-description = "Configure the Logitech X52 and X52 Pro joysticks"
+description = "Configure the Logitech X52 and X52 Pro HOTAS"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

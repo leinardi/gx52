@@ -3,7 +3,7 @@
 ## What this is
 
 GX52 is a GNOME desktop application that configures the Logitech (Saitek) X52 and X52 Pro
-joysticks on Linux: LEDs, brightness, the MFD (multi-function display) text and clocks, and
+HOTAS on Linux: LEDs, brightness, the MFD (multi-function display) text and clocks, and
 profiles. It is distributed through Flathub as `com.leinardi.gx52`.
 
 The application is rewritten from Python + GTK 3 to Rust + gtk4-rs + libadwaita; the trunk is

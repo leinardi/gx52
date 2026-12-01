@@ -1,6 +1,6 @@
 # Getting started
 
-Install GX52 and give it access to the joystick, that's it. Building it
+Install GX52 and give it access to your HOTAS (the stick and the throttle), that's it. Building it
 yourself is described in [Building from source](building.md).
 
 ## Install
@@ -48,11 +48,11 @@ come from the documentation, not from a device on the desk. Reports from X52 own
 - An input tester: a live view of the axes, buttons, hats, toggles and the mode selector.
 - A virtual mouse: the throttle's ministick moves the pointer, with left click, right click (press
   the wheel) and the wheel, with speed, curve, deadzone and wheel direction settings.
-- Guidance in the app for the udev rule the joystick (and the virtual mouse) needs.
+- Guidance in the app for the udev rule the HOTAS (and the virtual mouse) needs.
 
 ## Device access (udev)
 
-Without a udev rule the joystick's USB node belongs to root and GX52 cannot set anything. When it
+Without a udev rule the HOTAS's USB node belongs to root and GX52 cannot set anything. When it
 cannot open the device, GX52 shows a page with the rule, where to put it and the commands to reload
 udev; the virtual mouse's page in Preferences does the same for `/dev/uinput`. The rule uses
 `TAG+="uaccess"`, so only the user of the active seat gets access, and GX52 never asks for root or

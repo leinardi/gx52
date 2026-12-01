@@ -160,7 +160,7 @@ impl FieldProblem {
             }
             ProblemKind::UnknownKey => gettext("{key} is not a profile setting and is ignored"),
             ProblemKind::NotForDeviceType => {
-                gettext("{key} does not apply to this joystick and is ignored")
+                gettext("{key} does not apply to this HOTAS and is ignored")
             }
             ProblemKind::DuplicateName { to } => {
                 gettext("The name is already used; it is shown as “{name}”").replace("{name}", to)

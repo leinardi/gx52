@@ -72,11 +72,12 @@ body{margin:0}
 .gx-led.led-green,.gx-led.led-on{background:var(--green-3);box-shadow:inset 0 0 0 1px rgba(0,0,6,.12),0 0 10px 1px color-mix(in srgb,var(--green-3) 55%,transparent)}
 .gx-led.led-red{background:var(--red-2);box-shadow:inset 0 0 0 1px rgba(0,0,6,.12),0 0 10px 1px color-mix(in srgb,var(--red-2) 55%,transparent)}
 .gx-led.led-amber{background:var(--yellow-4);box-shadow:inset 0 0 0 1px rgba(0,0,6,.12),0 0 10px 1px color-mix(in srgb,var(--yellow-4) 55%,transparent)}
-.gx-led.is-fixed{cursor:help}
+.gx-led.is-fixed{cursor:pointer}
 .gx-led.is-blink{animation:gxblink 1s steps(1,end) infinite}
 @keyframes gxblink{50%{background:var(--button-bg-color);box-shadow:inset 0 0 0 1px var(--border-color)}}
 @media (prefers-reduced-motion:reduce){.gx-led.is-blink{animation:none}}
 .gx-ledpop{display:flex;flex-direction:column;gap:10px;padding:6px}
+.gx-ledpop-note{margin:0;max-width:260px;line-height:1.4}
 .gx-rowval{min-width:32px;text-align:end;color:var(--dimmed-fg-color)}
 .gx-note{color:var(--dimmed-fg-color)}
 .gx-mfdbox{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -427,7 +428,12 @@ body{margin:0}
                           <x-import component-from-global-scope="Adw.Popover" open="{{ledPopOpen}}" anchor="{{ledPopAnchor}}" on-close="{{closeLedPop}}" label="{{ledPopLabel}}">
                             <div class="gx-ledpop">
                               <span class="heading">{{ledPopTitle}}</span>
-                              <x-import component-from-global-scope="Adw.ToggleGroup" items="{{ledPopItems}}" selected="{{ledPopSelected}}" on-select="{{onLedPick}}" label="{{ledPopLabel}}"></x-import>
+                              <sc-if value="{{ledPopFixed}}" hint-placeholder-val="{{ false }}">
+                                <p class="gx-ledpop-note">{{ledPopNote}}</p>
+                              </sc-if>
+                              <sc-if value="{{ledPopPick}}" hint-placeholder-val="{{ true }}">
+                                <x-import component-from-global-scope="Adw.ToggleGroup" items="{{ledPopItems}}" selected="{{ledPopSelected}}" on-select="{{onLedPick}}" label="{{ledPopLabel}}"></x-import>
+                              </sc-if>
                             </div>
                           </x-import>
                         </sc-if>
@@ -1519,7 +1525,7 @@ class Component extends DCLogic {
           var d = LED_DEFS[key];
           if (d.fixed) {
             return { id: 'led-' + key, name: d.name, cellCls: 'gx-ledcell is-span', cls: 'gx-led is-fixed ' + (bright0 ? 'led-off' : 'led-green') + (m.blink && !bright0 ? ' is-blink' : ''),
-              aria: 'POV 1 LED: Green, fixed' + (bright0 ? ', brightness 0' : ''), tip: 'POV 1 is always green. It can’t be changed and follows the brightness and blink settings.', haspopup: 'false', ariaDisabled: 'true', open: function () {} };
+              aria: 'POV 1 LED: Green, can’t be changed' + (bright0 ? ', brightness 0' : ''), tip: 'POV 1 is always green', haspopup: 'dialog', ariaDisabled: 'false', open: function () { self.openLed(key); } };
           }
           var st = m.leds[key] || 'off';
           return { id: 'led-' + key, name: d.name, cellCls: 'gx-ledcell', cls: 'gx-led ' + (bright0 ? 'led-off' : 'led-' + st) + (key === 'i' && m.blink && !bright0 && st !== 'off' ? ' is-blink' : ''),
@@ -1528,7 +1534,7 @@ class Component extends DCLogic {
         })
       };
     });
-    var popKey = s.ledPop && LED_DEFS[s.ledPop] && !LED_DEFS[s.ledPop].fixed ? s.ledPop : 'a';
+    var popKey = s.ledPop && LED_DEFS[s.ledPop] ? s.ledPop : 'a', popFixed = !!LED_DEFS[popKey].fixed;
     var popDef = LED_DEFS[popKey], popState = m.leds[popKey] || 'off';
 
     /* MFD */
@@ -1769,7 +1775,7 @@ class Component extends DCLogic {
       vLeds: s.view === 'leds', vMfd: s.view === 'mfd', vClocks: s.view === 'clocks', vNames: s.view === 'names', names: names,
       ledCards: ledCards, ledB: m.ledB, ledBFrac: m.ledB / 128, blink: !!m.blink, mfdB: m.mfdB, mfdBFrac: m.mfdB / 128, shift: !!m.shift,
       ledGroupDesc: isPro ? (bright0 ? 'Brightness is 0: every LED is off. The states are kept.' : undefined) : 'This model has no LEDs that can be set one by one.',
-      ledPopOpen: s.ledPopOpen && s.view === 'leds' && cEditor, ledPopAnchor: '#led-' + popKey, ledPopTitle: popDef.name + ' LED', ledPopLabel: popDef.name + ' LED state',
+      ledPopOpen: s.ledPopOpen && s.view === 'leds' && cEditor, ledPopAnchor: '#led-' + popKey, ledPopTitle: popFixed ? 'POV 1 LED Is Always Green' : popDef.name + ' LED', ledPopLabel: popFixed ? 'POV 1 LED' : popDef.name + ' LED state', ledPopFixed: popFixed, ledPopPick: !popFixed, ledPopNote: 'The X52 Pro can’t change this LED’s colour. It follows the Brightness and Blink settings below.',
       ledPopItems: (popDef.bi ? BI_LABELS : SG_LABELS).map(function (l) { return { label: l }; }),
       ledPopSelected: Math.max(0, (popDef.bi ? BI_STATES : SG_STATES).indexOf(popState)),
       mfd: mfd, mfdClock: s.mfdClock, clockItems: [{ label: '1', tooltip: 'Clock 1' }, { label: '2', tooltip: 'Clock 2' }, { label: '3', tooltip: 'Clock 3' }],

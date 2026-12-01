@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide: [navigation, toc]
 home:
-  tagline: Configure the LEDs, the display and the profiles of the Logitech (Saitek) X52 and X52 Pro joysticks on Linux.
+  tagline: Configure the LEDs, the display and the profiles of the Logitech (Saitek) X52 and X52 Pro HOTAS on Linux.
   logo: https://raw.githubusercontent.com/leinardi/gx52/main/data/icons/com.leinardi.gx52.svg
   actions:
     - { text: Get it on Flathub, link: https://flathub.org/apps/com.leinardi.gx52, primary: true }
@@ -54,7 +54,7 @@ flatpak run com.leinardi.gx52
 
     **Runs in the background**
 
-    A tray icon, starting on login, with in-app guidance for the udev rule the joystick needs.
+    A tray icon, starting on login, with in-app guidance for the udev rule the HOTAS needs.
 
 </div>
 

@@ -22,12 +22,12 @@ makes the application crash, write outside its configuration directory or send u
 to the device; or a Flatpak permission wider than the application needs.
 
 Out of scope: the host udev rule the user installs by hand (it only grants the logged-in user access
-to the joystick), and vulnerabilities in the GNOME runtime, which Flathub updates.
+to the HOTAS), and vulnerabilities in the GNOME runtime, which Flathub updates.
 
 ## Security model
 
 - GX52 runs as a Flatpak with these permissions, and no others:
-  - `--device=all`: the joystick's USB node (LEDs, MFD), its evdev node (the input tester and the
+  - `--device=all`: the HOTAS's USB node (LEDs, MFD), its evdev node (the input tester and the
     mode selector) and `/dev/uinput` (the virtual mouse). Flatpak has no narrower device
     permission for these.
   - `--filesystem=/run/x52d.cmd:ro`: only to see whether libx52's `x52d` daemon is running, so

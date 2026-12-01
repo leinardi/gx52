@@ -30,7 +30,7 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 - For `make screenshots`: `weston` (`sudo apt install weston`) and `python3`, next to the Flatpak
   prerequisites.
 
-To reach the joystick from a development build, the host needs the udev rule the application
+To reach the HOTAS from a development build, the host needs the udev rule the application
 shows when it cannot open the device; the rule is explained in
 [docs/protocol.md](docs/protocol.md#udev-rule).
 
