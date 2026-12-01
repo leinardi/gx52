@@ -68,6 +68,14 @@
   <!-- Newest first. The release workflow adds the entry for each new version (docs/internal/release.md);
        the 0.7.x entries are the legacy Python application's history. -->
   <releases>
+    <release version="1.1.2" date="2026-12-01">
+      <description translate="no">
+        <ul>
+          <li>Open a popover explaining the fixed POV 1 LED</li>
+          <li>Call the X52 a HOTAS instead of a joystick</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.1" date="2026-11-24">
       <description translate="no">
         <ul>
