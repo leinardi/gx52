@@ -474,7 +474,7 @@ impl NamesEditor {
         imp.find_row.set_subtitle(&if ready {
             gettext("Press a button or hat on the device to go to its name")
         } else {
-            gettext("Connect the joystick to find a control by pressing it")
+            gettext("Connect the HOTAS to find a control by pressing it")
         });
         let finding = self
             .root()

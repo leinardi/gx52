@@ -232,7 +232,7 @@ impl Launch {
 async fn request_autostart(enabled: bool) -> Reply {
     let request = glib::future_with_timeout(PORTAL_TIMEOUT, async {
         Background::request()
-            .reason(gettext("Apply joystick profiles when you log in").as_str())
+            .reason(gettext("Apply HOTAS profiles when you log in").as_str())
             .auto_start(enabled)
             .command(AUTOSTART_COMMAND)
             .dbus_activatable(false)

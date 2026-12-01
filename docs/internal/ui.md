@@ -497,7 +497,7 @@ change applies at once and a change made elsewhere (the tray, `gsettings`) shows
     away with it.
   - **Start on Login** (`adw::SwitchRow`, subtitle "Start hidden when you log in. Needs Run in
     Background"; key `autostart`, off by default): starts hidden, through the Background portal
-    (works in the Flatpak), with the reason "Apply joystick profiles when you log in". Only
+    (works in the Flatpak), with the reason "Apply HOTAS profiles when you log in". Only
     sensitive while "Run in Background" is on, since starting hidden needs it. Turning "Run in
     Background" off also turns it off; the application enforces this for every writer of the key,
     and at startup for values stored inconsistent while it was not running. While the desktop answers

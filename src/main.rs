@@ -16,7 +16,7 @@
 // Adapted from gtk-rs-skills/skills/gtk-rs-new-app/assets/template/src/main.rs at 42eb5e9,
 // originally MIT-licensed, Copyright (c) 2026 Roberto Leinardi
 
-//! GX52: configure the Logitech X52 and X52 Pro joysticks.
+//! GX52: configure the Logitech X52 and X52 Pro HOTAS.
 
 mod application;
 mod config;
