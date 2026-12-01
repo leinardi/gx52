@@ -339,6 +339,15 @@ PNG in git.
 Until they are committed (on the trunk, or on the branch a dry run is dispatched from) the gate
 cannot mirror them, and fails.
 
+### Demo video
+
+`make demo` records the demo video into `_demo/gx52-demo.mp4` (not in git), with the same set-up and
+no joystick; it needs `ffmpeg` too. The app runs a scripted, simulated X52 Pro, so say so wherever
+the video is posted. The frames go by a fixed timeline, not the clock, so a slow computer only takes
+longer to record it. The device's part is in `src/screenshots/demo.rs`, the pointer's and the
+captions' in `src/screenshots/capture/stage.rs`; the cues find widgets by their English labels, and
+a run stops with the missing one when a label changes.
+
 ## Recovering a failed run
 
 The recovery path is **`make release VERSION=X.Y.Z` again**, unchanged, once the cause is fixed

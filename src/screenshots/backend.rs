@@ -13,13 +13,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! The X52 Pro the screenshots show: always connected, open, and in mode 1. Nothing here touches
+//! The X52 Pro the screenshots show: always connected, open, and in mode 1 at rest. Nothing here touches
 //! a device; every transfer and pointer event is dropped.
 
+use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
@@ -47,7 +48,7 @@ pub(super) const MODE_1_KEY: u16 = 715;
 const SHUTDOWN_POLL: Duration = Duration::from_secs(1);
 
 /// How long the node waits for the pose at a time, so it shows soon after it is asked for.
-const POSE_POLL: Duration = Duration::from_millis(50);
+const POSE_POLL: Duration = Duration::from_millis(10);
 
 /// The evdev event types the pose uses.
 const EV_SYN: u16 = 0x00;
@@ -61,13 +62,71 @@ const ABS_HAT0Y: u16 = 0x11;
 /// first stage, A, toggle 1 up and POV 2 right.
 const POSE_KEYS: [u16; 4] = [288, 290, 296, 708];
 
-/// Set by the input tester shot, the last: from then on the node reports the pose. The other
-/// shots see the joystick at rest, so what they show does not depend on it.
-static POSE: AtomicBool = AtomicBool::new(false);
+/// Where the joystick's axes are and which keys it holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Posture {
+    /// The axes' values, by evdev code.
+    pub(super) axes: BTreeMap<u16, i32>,
+    /// The held keys, by evdev code, in the order they are pressed.
+    pub(super) keys: Vec<u16>,
+}
+
+impl Posture {
+    /// At rest in mode 1.
+    fn rest() -> Self {
+        Self {
+            axes: AXIS_CODES
+                .iter()
+                .filter_map(|code| axis(*code).map(|(_, rest, _)| (*code, rest)))
+                .collect(),
+            keys: vec![MODE_1_KEY],
+        }
+    }
+
+    /// The pose of the input tester shot.
+    fn pose() -> Self {
+        Self {
+            axes: AXIS_CODES
+                .iter()
+                .filter_map(|code| axis(*code).map(|(_, _, pose)| (*code, pose)))
+                .chain(std::iter::once((ABS_HAT0Y, -1)))
+                .collect(),
+            keys: std::iter::once(MODE_1_KEY).chain(POSE_KEYS).collect(),
+        }
+    }
+}
+
+/// What the node reports; `None` is at rest. The input tester shot, the last, and the demo's
+/// frames set it, so what the other shots show does not depend on it.
+static POSTURE: Mutex<Option<Posture>> = Mutex::new(None);
+
+/// Puts the joystick in `posture`.
+pub(super) fn show(posture: Posture) {
+    *POSTURE.lock().unwrap_or_else(PoisonError::into_inner) = Some(posture);
+}
 
 /// Puts the joystick in the pose of the input tester shot.
 pub(super) fn show_pose() {
-    POSE.store(true, Ordering::SeqCst);
+    show(Posture::pose());
+}
+
+/// Where the joystick is now.
+fn current() -> Posture {
+    POSTURE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+        .unwrap_or_else(Posture::rest)
+}
+
+/// The evdev codes of the X52 Pro's absolute axes.
+const AXIS_CODES: [u16; 11] = [
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x10, 0x11, 0x28, 0x29,
+];
+
+/// The range of the X52 Pro's absolute axis `code`.
+pub(super) fn range(code: u16) -> Option<AxisRange> {
+    axis(code).map(|(range, _, _)| range)
 }
 
 /// The range of the X52 Pro's absolute axis `code`, and its value at rest and in the pose; `None`
@@ -182,39 +241,38 @@ impl EvdevSource for ModeOneEvdev {
     }
 
     fn open(&mut self, _: &Path) -> io::Result<ModeOneNode> {
-        Ok(ModeOneNode { posed: false })
+        Ok(ModeOneNode { sent: current() })
     }
 }
 
-/// A node that holds the mode 1 key, rests until [`show_pose`], and then sends the pose once.
+/// A node that reports how the joystick moves from one [`Posture`] to the next.
 #[derive(Debug)]
 pub(crate) struct ModeOneNode {
-    /// Whether the pose's events were read.
-    posed: bool,
+    /// The posture whose events were read.
+    sent: Posture,
 }
 
 impl ModeOneNode {
-    /// Whether the pose is asked for and its events not read yet.
-    fn pose_due(&self) -> bool {
-        !self.posed && POSE.load(Ordering::SeqCst)
+    /// Whether the joystick moved since the last read.
+    fn moved(&self) -> bool {
+        self.sent != current()
     }
 }
 
 impl InputNode for ModeOneNode {
     fn held_keys(&self) -> io::Result<Vec<u16>> {
-        Ok(vec![MODE_1_KEY])
+        Ok(current().keys)
     }
 
     fn abs_info(&self, code: u16) -> io::Result<AxisState> {
-        let posed = POSE.load(Ordering::SeqCst);
         Ok(axis(code).map_or(
             AxisState {
                 range: AxisRange { min: 0, max: 0 },
                 value: 0,
             },
-            |(range, rest, pose)| AxisState {
+            |(range, rest, _)| AxisState {
                 range,
-                value: if posed { pose } else { rest },
+                value: current().axes.get(&code).copied().unwrap_or(rest),
             },
         ))
     }
@@ -222,35 +280,40 @@ impl InputNode for ModeOneNode {
     fn wait(&mut self, timeout: Duration) -> io::Result<bool> {
         let mut left = timeout;
         while !left.is_zero() {
-            if self.pose_due() {
+            if self.moved() {
                 return Ok(true);
             }
             let step = left.min(POSE_POLL);
             thread::sleep(step);
             left -= step;
         }
-        Ok(self.pose_due())
+        Ok(self.moved())
     }
 
     fn read(&mut self) -> io::Result<Vec<InputEvent>> {
-        if !self.pose_due() {
-            return Ok(Vec::new());
-        }
-        self.posed = true;
+        let now = current();
         let event = |event_type, code, value| InputEvent {
             event_type,
             code,
             value,
             at: Duration::ZERO,
         };
-        let mut events: Vec<InputEvent> = POSE_KEYS
+        let sent = &self.sent;
+        let released = sent.keys.iter().filter(|code| !now.keys.contains(code));
+        let pressed = now.keys.iter().filter(|code| !sent.keys.contains(code));
+        let moved = now
+            .axes
             .iter()
-            .map(|code| event(EV_KEY, *code, 1))
+            .filter(|(code, value)| sent.axes.get(code) != Some(value));
+        let mut events: Vec<InputEvent> = released
+            .map(|code| event(EV_KEY, *code, 0))
+            .chain(pressed.map(|code| event(EV_KEY, *code, 1)))
+            .chain(moved.map(|(code, value)| event(EV_ABS, *code, *value)))
             .collect();
-        // The other axes come from `abs_info` once the tester listens; an event per axis would
-        // reach the virtual mouse too, which needs nothing.
-        events.push(event(EV_ABS, ABS_HAT0Y, -1));
-        events.push(event(EV_SYN, 0, 0));
+        if !events.is_empty() {
+            events.push(event(EV_SYN, 0, 0));
+        }
+        self.sent = now;
         Ok(events)
     }
 }

@@ -35,6 +35,7 @@ fn without_the_option_there_is_no_run() {
 #[test]
 fn the_option_takes_a_directory_and_leaves_the_other_arguments() {
     let want = Request {
+        run: Run::Screenshots,
         out_dir: PathBuf::from("/tmp/shots"),
         remaining: args(&["--hidden"]),
     };
@@ -49,6 +50,22 @@ fn the_option_takes_a_directory_and_leaves_the_other_arguments() {
 }
 
 #[test]
+fn the_demo_option_asks_for_the_demo() {
+    assert_eq!(
+        parse_args(&args(&["--demo", "/tmp/frames"]), true),
+        Ok(Some(Request {
+            run: Run::Demo,
+            out_dir: PathBuf::from("/tmp/frames"),
+            remaining: Vec::new(),
+        }))
+    );
+    assert_eq!(
+        parse_args(&args(&["--demo", "/tmp/frames"]), false),
+        Err(ArgsError::ReleaseBuild(Run::Demo))
+    );
+}
+
+#[test]
 fn the_option_needs_a_directory() {
     for list in [
         &["--screenshots"][..],
@@ -57,7 +74,7 @@ fn the_option_needs_a_directory() {
     ] {
         assert_eq!(
             parse_args(&args(list), true),
-            Err(ArgsError::MissingDirectory),
+            Err(ArgsError::MissingDirectory(Run::Screenshots)),
             "{list:?}"
         );
     }
@@ -67,7 +84,7 @@ fn the_option_needs_a_directory() {
 fn a_release_build_refuses_the_option() {
     assert_eq!(
         parse_args(&args(&["--screenshots", "/tmp/shots"]), false),
-        Err(ArgsError::ReleaseBuild)
+        Err(ArgsError::ReleaseBuild(Run::Screenshots))
     );
 }
 
@@ -75,6 +92,7 @@ fn a_release_build_refuses_the_option() {
 fn prepare_refuses_any_backend_but_memory_and_changes_nothing() {
     let scratch = tempfile::tempdir().unwrap();
     let request = Request {
+        run: Run::Screenshots,
         out_dir: scratch.path().join("shots"),
         remaining: Vec::new(),
     };

@@ -23,9 +23,14 @@ MK_LOCAL_SCREENSHOTS_INCLUDED := 1
 # on the host, next to the Flatpak prerequisites.
 
 SCREENSHOTS_DIR ?= data/screenshots
+DEMO_FILE ?= _demo/gx52-demo.mp4
 
 .PHONY: screenshots
 screenshots: flatpak-install ## Regenerate the metainfo screenshots into data/screenshots (needs weston)
 	scripts/screenshots.sh $(SCREENSHOTS_DIR)
+
+.PHONY: demo
+demo: flatpak-install ## Record the demo video into _demo/gx52-demo.mp4 (needs weston and ffmpeg)
+	scripts/screenshots.sh --demo $(DEMO_FILE)
 
 endif  # MK_LOCAL_SCREENSHOTS_INCLUDED
