@@ -19,6 +19,7 @@
 
 mod backend;
 pub(crate) mod capture;
+mod demo;
 
 use std::ffi::OsStr;
 use std::fmt;
@@ -42,6 +43,28 @@ use crate::time::{self, TimeSources};
 
 /// The command-line option.
 const OPTION: &str = "--screenshots";
+
+/// The command-line option of the demo run.
+const DEMO_OPTION: &str = "--demo";
+
+/// What a run captures.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Run {
+    /// The metainfo screenshots.
+    Screenshots,
+    /// The frames of the demo video.
+    Demo,
+}
+
+impl Run {
+    /// The run's command-line option.
+    const fn option(self) -> &'static str {
+        match self {
+            Self::Screenshots => OPTION,
+            Self::Demo => DEMO_OPTION,
+        }
+    }
+}
 
 /// The instant every clock shows: 2026-06-15T10:09:00Z.
 const FIXED_TIME: Timestamp = Timestamp::constant(1_781_518_140, 0);
@@ -81,6 +104,9 @@ pub(crate) const NARROW: (i32, i32) = (420, 700);
 /// The directory the shots are saved in; set once the mode is prepared.
 static OUT_DIR: OnceLock<PathBuf> = OnceLock::new();
 
+/// What the run captures; set with [`OUT_DIR`].
+static RUN: OnceLock<Run> = OnceLock::new();
+
 /// The local zone, loaded by [`prepare`] so [`local_zone`] never fails.
 static ZONE: OnceLock<TimeZone> = OnceLock::new();
 
@@ -90,6 +116,8 @@ static FAILED: AtomicBool = AtomicBool::new(false);
 /// A screenshot run asked for on the command line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Request {
+    /// What is captured.
+    pub(crate) run: Run,
     /// Where the shots go.
     pub(crate) out_dir: PathBuf,
     /// The other arguments, for the application.
@@ -100,19 +128,20 @@ pub(crate) struct Request {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ArgsError {
     /// The option is only in Devel builds.
-    ReleaseBuild,
+    ReleaseBuild(Run),
     /// The option has no directory.
-    MissingDirectory,
+    MissingDirectory(Run),
 }
 
 impl fmt::Display for ArgsError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::ReleaseBuild => write!(
+            Self::ReleaseBuild(run) => write!(
                 formatter,
-                "{OPTION} is only available in development builds"
+                "{} is only available in development builds",
+                run.option()
             ),
-            Self::MissingDirectory => write!(formatter, "{OPTION} needs a directory"),
+            Self::MissingDirectory(run) => write!(formatter, "{} needs a directory", run.option()),
         }
     }
 }
@@ -124,14 +153,21 @@ impl fmt::Display for ArgsError {
 ///
 /// [`ArgsError`] for the option in a release build or without a directory.
 pub(crate) fn parse_args(args: &[String], devel: bool) -> Result<Option<Request>, ArgsError> {
-    let Some(position) = args
+    let run_of = |arg: &String| {
+        let name = arg.split_once('=').map_or(arg.as_str(), |(name, _)| name);
+        [Run::Screenshots, Run::Demo]
+            .into_iter()
+            .find(|run| run.option() == name)
+    };
+    let Some((position, run)) = args
         .iter()
-        .position(|arg| arg == OPTION || arg.starts_with(&format!("{OPTION}=")))
+        .enumerate()
+        .find_map(|(position, arg)| Some((position, run_of(arg)?)))
     else {
         return Ok(None);
     };
     if !devel {
-        return Err(ArgsError::ReleaseBuild);
+        return Err(ArgsError::ReleaseBuild(run));
     }
     let (dir, taken) = match args[position].split_once('=') {
         Some((_, dir)) => (Some(dir), 1),
@@ -139,11 +175,12 @@ pub(crate) fn parse_args(args: &[String], devel: bool) -> Result<Option<Request>
     };
     let dir = match dir {
         Some(dir) if !dir.is_empty() && !dir.starts_with('-') => dir,
-        Some(_) | None => return Err(ArgsError::MissingDirectory),
+        Some(_) | None => return Err(ArgsError::MissingDirectory(run)),
     };
     let mut remaining = args.to_vec();
     remaining.drain(position..position + taken);
     Ok(Some(Request {
+        run,
         out_dir: PathBuf::from(dir),
         remaining,
     }))
@@ -229,6 +266,7 @@ pub(crate) fn prepare(request: &Request, backend: Option<&OsStr>) -> Result<Sess
     })
     .map_err(|_| PrepareError::AlreadyRead("clock"))?;
     set_up_settings()?;
+    let _ = RUN.set(request.run);
     let _ = OUT_DIR.set(request.out_dir.clone());
     Ok(session)
 }
@@ -326,6 +364,11 @@ pub(crate) fn exit_code(code: glib::ExitCode) -> glib::ExitCode {
     } else {
         code
     }
+}
+
+/// What the run captures, once prepared.
+fn run() -> Option<Run> {
+    RUN.get().copied()
 }
 
 /// The directory the shots are saved in, once prepared.

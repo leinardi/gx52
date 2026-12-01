@@ -560,7 +560,11 @@ The Flatpak `finish-args` beyond the display sockets:
   the strings untranslated. A pure `Driver` sequences the shots (set up, poll the readiness checks,
   wait two frames, capture), with a timeout per shot and for the whole run; a shot that never gets
   ready exits 1 naming the condition. Unit tests cover the arguments, the memory-backend refusal,
-  the fixtures, the fake backend and the driver's timeouts.
+  the fixtures, the fake backend and the driver's timeouts. `gx52 --demo <dir>`
+  (`make demo`) runs the same way and captures the frames of the demo video instead: for each
+  frame it puts the fake device and the window where a scripted timeline (`demo.rs`,
+  `capture/stage.rs`) says, waits until the app shows it, and draws the pointer and the captions
+  over it.
 - Repository checks: `make verify` and `make check` (AGENTS.md), and the `meta` crate once it
   exists.
 

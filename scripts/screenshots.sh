@@ -20,7 +20,10 @@
 # environment built from scratch, so the host's desktop, locale, theme and scale never reach the
 # shots. Every PNG the metainfo names must come out of the run.
 #
-# Usage: scripts/screenshots.sh [OUTPUT_DIR]   (default: data/screenshots)
+# With --demo it captures the frames of the demo video instead, and encodes them with ffmpeg.
+#
+# Usage: scripts/screenshots.sh [OUTPUT_DIR]          (default: data/screenshots)
+#        scripts/screenshots.sh --demo [OUTPUT_FILE]  (default: _demo/gx52-demo.mp4)
 
 set -euo pipefail
 
@@ -38,8 +41,16 @@ die() {
 }
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-# A relative OUTPUT_DIR is the caller's; the default is the repository's.
-out=$(realpath -m "${1:-$repo/data/screenshots}")
+run=--screenshots
+limit=180
+[[ ${1:-} == --demo ]] && run=--demo && limit=960 && shift
+# A relative output is the caller's; the default is the repository's.
+if [[ $run == --demo ]]; then
+    video=$(realpath -m "${1:-$repo/_demo/gx52-demo.mp4}")
+    out=$(dirname "$video")
+else
+    out=$(realpath -m "${1:-$repo/data/screenshots}")
+fi
 cd "$repo"
 
 : "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}"
@@ -47,6 +58,9 @@ cd "$repo"
 command -v weston >/dev/null || die "weston is not installed"
 command -v flatpak >/dev/null || die "flatpak is not installed"
 command -v python3 >/dev/null || die "python3 is not installed"
+if [[ $run == --demo ]]; then
+    command -v ffmpeg >/dev/null || die "ffmpeg is not installed"
+fi
 
 mapfile -t shots < <(grep -oE 'data/screenshots/[a-z0-9-]+\.png' "$METAINFO" | sed 's|.*/||')
 ((${#shots[@]} > 0)) || die "$METAINFO names no screenshot"
@@ -106,7 +120,7 @@ $ready || weston_failed "weston did not accept a client in $((WESTON_TRIES / 10)
 # Every variable the app reads is set or unset here, over anything the sandbox would pass on. An
 # empty GTK_THEME is not the same as none: it drops the libadwaita and app stylesheets.
 env -i "${base_env[@]}" WAYLAND_DISPLAY="$SOCKET" \
-    timeout --kill-after=10 180 flatpak run \
+    timeout --kill-after=10 "$limit" flatpak run \
     --env=LC_ALL=C.UTF-8 --env=LANG=C.UTF-8 --unset-env=LANGUAGE \
     --env=GSETTINGS_BACKEND=memory --env=GDK_BACKEND=wayland --env=GSK_RENDERER=cairo \
     --unset-env=GTK_THEME --unset-env=GDK_SCALE --unset-env=GDK_DPI_SCALE \
@@ -114,8 +128,32 @@ env -i "${base_env[@]}" WAYLAND_DISPLAY="$SOCKET" \
     --env=ADW_DEBUG_COLOR_SCHEME=prefer-light --env=ADW_DEBUG_HIGH_CONTRAST=0 \
     --env=ADW_DEBUG_ACCENT_COLOR=blue \
     --nosocket=x11 --nosocket=fallback-x11 --nodevice=all --filesystem="$capture" \
-    "$APP_ID" --screenshots "$capture" ||
+    "$APP_ID" "$run" "$capture" ||
     die "the screenshot run failed"
+
+# The frames are twice the window's size, 30 a second (src/screenshots/demo.rs). A video has no
+# transparency: the window's rounded corners are filled, and the outline around it cut off.
+encode() {
+    local corner='w=16:h=16:t=fill' sidebar=0xebebed content=0xfafafb
+    local filter="scale=1800:1440:flags=lanczos,split[shape][frame];"
+    filter+="[shape]drawbox=t=fill:color=${sidebar}[back];[back][frame]overlay,"
+    filter+="drawbox=x=0:y=0:color=$sidebar:$corner,"
+    filter+="drawbox=x=0:y=ih-16:color=$sidebar:$corner,"
+    filter+="drawbox=x=iw-16:y=0:color=$content:$corner,"
+    filter+="drawbox=x=iw-16:y=ih-16:color=$content:$corner,"
+    filter+="crop=1796:1436:2:2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
+    ffmpeg -nostdin -v error -y -framerate 30 -i "$capture/demo-%04d.png" \
+        -filter_complex "$filter" -c:v libx264 -crf 18 -preset slow \
+        -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+        -movflags +faststart "$1"
+}
+
+if [[ $run == --demo ]]; then
+    encode "$capture/demo.mp4" || die "the video could not be encoded"
+    mv -f "$capture/demo.mp4" "$video"
+    printf 'screenshots: saved %s\n' "$video"
+    exit 0
+fi
 
 for shot in "${shots[@]}"; do
     [[ -f $capture/$shot ]] || die "the run did not save $shot"

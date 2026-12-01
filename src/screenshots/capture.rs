@@ -20,6 +20,7 @@
 //! shot up, polls its readiness, waits for frames and saves the window as a PNG.
 
 mod driver;
+mod stage;
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -33,7 +34,8 @@ use x52::device::DeviceType;
 use x52::input::{self as x52_input, Axis, Button, Mode};
 
 use self::driver::{Action, Driver, Input, ShotPlan};
-use super::{ACTIVE_PROFILE, NARROW, WIDE};
+use self::stage::Stage;
+use super::{ACTIVE_PROFILE, NARROW, Run, WIDE, demo};
 use crate::application::Application;
 use crate::device::access::AccessState;
 use crate::device::monotonic::{Monotonic, SystemMonotonic};
@@ -46,6 +48,12 @@ const SHOT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// How long the whole run may take.
 const RUN_DEADLINE: Duration = Duration::from_secs(120);
+
+/// How long the whole demo run may take.
+const DEMO_DEADLINE: Duration = Duration::from_mins(15);
+
+/// How often a frame of the demo is polled.
+const DEMO_POLL_INTERVAL: Duration = Duration::from_millis(10);
 
 /// How often a shot is polled, and a frame wait reported idle.
 const POLL_INTERVAL: Duration = Duration::from_millis(50);
@@ -311,6 +319,104 @@ fn show_view(window: &Window, name: &str, size: (i32, i32)) {
     }
 }
 
+/// The frame of the demo at `index`.
+fn demo_frame(index: usize) -> u16 {
+    u16::try_from(index).unwrap_or(u16::MAX)
+}
+
+impl Run {
+    /// What the driver needs to know of every shot, in order.
+    fn plans(self) -> Vec<ShotPlan> {
+        match self {
+            Self::Screenshots => SHOTS
+                .iter()
+                .map(|shot| ShotPlan {
+                    name: shot.name,
+                    timeout: SHOT_TIMEOUT,
+                })
+                .collect(),
+            Self::Demo => (0..demo::FRAMES)
+                .map(|_| ShotPlan {
+                    name: "demo",
+                    timeout: SHOT_TIMEOUT,
+                })
+                .collect(),
+        }
+    }
+
+    /// How long the whole run may take.
+    const fn deadline(self) -> Duration {
+        match self {
+            Self::Screenshots => RUN_DEADLINE,
+            Self::Demo => DEMO_DEADLINE,
+        }
+    }
+
+    /// How often a shot is polled.
+    const fn poll_interval(self) -> Duration {
+        match self {
+            Self::Screenshots => POLL_INTERVAL,
+            Self::Demo => DEMO_POLL_INTERVAL,
+        }
+    }
+
+    /// The name of shot `index`'s PNG, without the extension.
+    fn file_name(self, index: usize) -> String {
+        match self {
+            Self::Screenshots => SHOTS[index].name.to_owned(),
+            Self::Demo => format!("demo-{index:04}"),
+        }
+    }
+
+    /// How the window is drawn in the PNGs.
+    const fn framing(self) -> Framing {
+        match self {
+            Self::Screenshots => Framing {
+                size: 1.0,
+                margin: SHADOW_MARGIN,
+                radius: CORNER_RADIUS,
+            },
+            // The window alone, to the edges of the video.
+            Self::Demo => Framing {
+                size: demo::SCALE,
+                margin: 0.0,
+                radius: 0.0,
+            },
+        }
+    }
+
+    /// Brings `window` to shot `index`.
+    fn set_up(
+        self,
+        index: usize,
+        app: &Application,
+        window: &Window,
+        stage: &RefCell<Stage>,
+    ) -> Result<(), String> {
+        match self {
+            Self::Screenshots => {
+                (SHOTS[index].set_up)(app, window);
+                Ok(())
+            }
+            Self::Demo => stage.borrow_mut().step(demo_frame(index), window),
+        }
+    }
+
+    /// Whether `window` shows shot `index` completely.
+    fn ready(
+        self,
+        index: usize,
+        app: &Application,
+        window: &Window,
+        stage: &RefCell<Stage>,
+    ) -> Readiness {
+        match self {
+            Self::Screenshots => (SHOTS[index].ready)(app, window),
+            Self::Demo => stage.borrow().ready(app, window, demo_frame(index)),
+        }
+    }
+}
+
 /// What the run waits for next.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Waiting {
@@ -324,6 +430,9 @@ enum Waiting {
 
 /// The running screenshot run.
 struct Runner {
+    run: Run,
+    /// What happens in the window in the demo run.
+    stage: RefCell<Stage>,
     driver: RefCell<Driver>,
     waiting: Cell<Waiting>,
     clock: SystemMonotonic,
@@ -333,15 +442,14 @@ struct Runner {
 
 /// Starts the run in `window` of `app`: when it ends, the application quits.
 pub(crate) fn start(app: &Application, window: &Window) {
-    let plans = SHOTS
-        .iter()
-        .map(|shot| ShotPlan {
-            name: shot.name,
-            timeout: SHOT_TIMEOUT,
-        })
-        .collect();
+    let Some(run) = super::run() else {
+        super::fail(app, "no run was prepared");
+        return;
+    };
     let runner = Rc::new(Runner {
-        driver: RefCell::new(Driver::new(plans, RUN_DEADLINE)),
+        run,
+        stage: RefCell::new(Stage::new()),
+        driver: RefCell::new(Driver::new(run.plans(), run.deadline())),
         waiting: Cell::new(Waiting::Finished),
         clock: SystemMonotonic::new(),
         app: app.downgrade(),
@@ -350,11 +458,28 @@ pub(crate) fn start(app: &Application, window: &Window) {
     runner.feed(Input::Start);
 
     let timer = Rc::clone(&runner);
-    glib::timeout_add_local(POLL_INTERVAL, move || timer.on_timer());
+    glib::timeout_add_local(run.poll_interval(), move || timer.on_timer());
     window.add_tick_callback(move |_, _| runner.on_frame());
 }
 
 impl Runner {
+    /// Saves shot `index`.
+    fn capture(&self, index: usize, window: &Window) -> Result<(), String> {
+        let overlay = |snapshot: &gtk::Snapshot| match self.run {
+            Run::Screenshots => {}
+            Run::Demo => self
+                .stage
+                .borrow()
+                .draw(demo_frame(index), snapshot, window),
+        };
+        capture(
+            window,
+            &self.run.file_name(index),
+            self.run.framing(),
+            &overlay,
+        )
+    }
+
     /// Polls the shot, or reports a frame wait idle.
     fn on_timer(&self) -> glib::ControlFlow {
         match self.waiting.get() {
@@ -362,7 +487,7 @@ impl Runner {
                 let (Some(app), Some(window)) = (self.app.upgrade(), self.window.upgrade()) else {
                     return glib::ControlFlow::Break;
                 };
-                let readiness = (SHOTS[index].ready)(&app, &window);
+                let readiness = self.run.ready(index, &app, &window, &self.stage);
                 self.feed(Input::Polled(readiness));
             }
             Waiting::Frame => self.feed(Input::Idle),
@@ -392,13 +517,18 @@ impl Runner {
             let action = self.driver.borrow_mut().step(input, self.clock.elapsed());
             match action {
                 Action::SetUp(index) => {
-                    tracing::info!("Screenshots: setting up {}", SHOTS[index].name);
-                    (SHOTS[index].set_up)(&app, &window);
-                    self.waiting.set(Waiting::Poll(index));
+                    tracing::info!("Screenshots: setting up {}", self.run.file_name(index));
+                    match self.run.set_up(index, &app, &window, &self.stage) {
+                        Ok(()) => self.waiting.set(Waiting::Poll(index)),
+                        Err(message) => {
+                            self.waiting.set(Waiting::Finished);
+                            super::fail(&app, &format!("shot {index}: {message}"));
+                        }
+                    }
                 }
                 Action::Poll(index) => self.waiting.set(Waiting::Poll(index)),
                 Action::WaitFrame => self.waiting.set(Waiting::Frame),
-                Action::Capture(index) => match capture(&window, SHOTS[index].name) {
+                Action::Capture(index) => match self.capture(index, &window) {
                     Ok(()) => {
                         input = Input::Captured;
                         continue;
@@ -426,8 +556,14 @@ impl Runner {
     }
 }
 
-/// Saves `window` as `<name>.png` in the output directory.
-fn capture(window: &Window, name: &str) -> Result<(), String> {
+/// Saves `window` as `<name>.png` in the output directory, drawn as `framing` says, with what
+/// `overlay` draws over it.
+fn capture(
+    window: &Window,
+    name: &str,
+    framing: Framing,
+    overlay: &dyn Fn(&gtk::Snapshot),
+) -> Result<(), String> {
     let scale = window.scale_factor();
     if scale != 1 {
         return Err(format!(
@@ -438,7 +574,7 @@ fn capture(window: &Window, name: &str) -> Result<(), String> {
         return Err(format!("shot {name}: no output directory"));
     };
     let path = dir.join(format!("{name}.png"));
-    save_png(window, &path).map_err(|error| format!("shot {name}: {error}"))?;
+    save_png(window, &path, framing, overlay).map_err(|error| format!("shot {name}: {error}"))?;
     tracing::info!("Screenshots: saved {}", path.display());
     Ok(())
 }
@@ -454,20 +590,41 @@ const SHADOW_MARGIN: f32 = 32.0;
 /// quality guidelines ask for the window's shadow and rounded corners in the screenshots.
 const SHADOW: [(f32, f32, f32); 3] = [(0.15, 5.0, 14.0), (0.10, 2.0, 5.0), (0.05, 1.0, 0.0)];
 
+/// How a window is drawn in its PNG.
+#[derive(Debug, Clone, Copy)]
+struct Framing {
+    /// How many times as large as the window.
+    size: f32,
+    /// The transparent border that holds the shadow; without one there is no shadow.
+    margin: f32,
+    /// The corners' radius.
+    radius: f32,
+}
+
 /// Renders `window` as it is now, with rounded corners and libadwaita's window shadow on a
-/// transparent margin, and saves it to `path`.
-fn save_png(window: &Window, path: &Path) -> Result<(), String> {
+/// transparent margin, as `framing` says, and saves it to `path`.
+fn save_png(
+    window: &Window,
+    path: &Path,
+    framing: Framing,
+    overlay: &dyn Fn(&gtk::Snapshot),
+) -> Result<(), String> {
     #[expect(
         clippy::cast_precision_loss,
         reason = "a window is a few thousand pixels at most, exact in an f32"
     )]
     let (width, height) = (window.width() as f32, window.height() as f32);
-    let frame = gsk::RoundedRect::from_rect(
-        graphene::Rect::new(SHADOW_MARGIN, SHADOW_MARGIN, width, height),
-        CORNER_RADIUS,
-    );
+    let Framing {
+        size,
+        margin,
+        radius,
+    } = framing;
+    let frame =
+        gsk::RoundedRect::from_rect(graphene::Rect::new(margin, margin, width, height), radius);
     let snapshot = gtk::Snapshot::new();
-    for (opacity, spread, blur) in SHADOW {
+    snapshot.scale(size, size);
+    let shadow = if margin > 0.0 { SHADOW.as_slice() } else { &[] };
+    for &(opacity, spread, blur) in shadow {
         snapshot.append_outset_shadow(
             &frame,
             &gdk::RGBA::new(0.0, 0.0, 0.0, opacity),
@@ -479,12 +636,13 @@ fn save_png(window: &Window, path: &Path) -> Result<(), String> {
     }
     snapshot.push_rounded_clip(&frame);
     snapshot.save();
-    snapshot.translate(&graphene::Point::new(SHADOW_MARGIN, SHADOW_MARGIN));
+    snapshot.translate(&graphene::Point::new(margin, margin));
     gtk::WidgetPaintable::new(Some(window)).snapshot(
         &snapshot,
         f64::from(width),
         f64::from(height),
     );
+    overlay(&snapshot);
     snapshot.restore();
     snapshot.pop();
     let node = snapshot
@@ -496,8 +654,8 @@ fn save_png(window: &Window, path: &Path) -> Result<(), String> {
     let viewport = graphene::Rect::new(
         0.0,
         0.0,
-        width + 2.0 * SHADOW_MARGIN,
-        height + 2.0 * SHADOW_MARGIN,
+        (width + 2.0 * margin) * size,
+        (height + 2.0 * margin) * size,
     );
     let texture: gdk::Texture = renderer.render_texture(node, Some(&viewport));
     texture
