@@ -233,14 +233,14 @@ flowchart LR
       then injected; this window is accepted. Nothing that arrived before `Enable`, or after
       `Disable`, is emitted, and a button is released only when the loop emitted its press, so no
       button stays held. Buttons held when the node opens are not pressed for the loop.
-    - The uinput device exists only while the switch is on and a joystick is present: on `Gone` or
+    - The uinput device exists only while the switch is on and a HOTAS is present: on `Gone` or
       `Disable` the loop sends `BTN_LEFT` and `BTN_RIGHT` up followed by `SYN_REPORT`, then drops
       the device, which removes it; a replug creates a new one. A leftover pointer could make
       GNOME's "disable touchpad while a mouse is connected" turn a laptop's touchpad off.
     - Failures: a failed creation, or a failed write (motion, a click, a release), releases both
       buttons as far as it can, drops the device, reports the failure to the main thread once
       (`DeviceEvent::VirtualMouse`, sent on every status change and logged there) and, while the
-      switch is on and a joystick present, creates the device again every second, so a fixed
+      switch is on and a HOTAS present, creates the device again every second, so a fixed
       `/dev/uinput` brings the pointer back without a replug or a toggle. A failed release during
       `Gone` or `Disable` still drops the device, with nothing to retry. The Preferences warning
       runs its own access check.
@@ -435,11 +435,11 @@ An on/off switch plus speed, curve, deadzone and wheel direction settings.
   [protocol.md](protocol.md#udev-rule)). When it is missing, creating the uinput device fails and
   the guidance page explains the rule, including the security note that uinput write access lets the
   user's programs inject input. The USB access state is unaffected.
-- **Releases held buttons:** on joystick disconnect or when the switch is turned off, the loop sends
+- **Releases held buttons:** on HOTAS disconnect or when the switch is turned off, the loop sends
   `BTN_LEFT` and `BTN_RIGHT` up followed by `SYN_REPORT`, then removes the uinput device: it exists
-  only while the switch is on and a joystick is connected (M7 decision, "Virtual-mouse loop"
+  only while the switch is on and a HOTAS is connected (M7 decision, "Virtual-mouse loop"
   above).
-- The joystick is never grabbed, so games still see the ministick and mouse buttons (no side
+- The HOTAS is never grabbed, so games still see the ministick and mouse buttons (no side
   effects in X4: Foundations). Hiding them needs a grab plus a virtual joystick and is not planned.
 
 ## Persistence

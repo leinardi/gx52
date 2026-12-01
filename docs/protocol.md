@@ -21,8 +21,8 @@ The X52 (non-Pro) has not been tested; see [X52 (non-Pro)](#x52-non-pro).
 
 A device is only driven when its vendor and product ID are in this table.
 
-The joystick has one interface, bound to the kernel's `usbhid` driver. Vendor control transfers go
-to the device without claiming or detaching that interface, so the joystick keeps working for games
+The HOTAS has one interface, bound to the kernel's `usbhid` driver. Vendor control transfers go
+to the device without claiming or detaching that interface, so the HOTAS keeps working for games
 while the app writes to it, and input keeps arriving during writes.
 
 ### udev rule
@@ -345,14 +345,14 @@ devices), **never by USB address**: the address changes on every replug.
 ## Virtual mouse (uinput)
 
 The ministick drives a uinput pointer, as the Windows driver does in software. No USB command
-is involved. The joystick's evdev node is read **without grabbing**, so games still see every axis
+is involved. The HOTAS's evdev node is read **without grabbing**, so games still see every axis
 and button.
 
 uinput device "GX52 virtual mouse" with `BTN_LEFT`, `BTN_RIGHT`, `REL_X`, `REL_Y`, `REL_WHEEL`,
 `REL_WHEEL_HI_RES`. The kernel registers it as a normal pointer (`mouse` and `event` handlers) for
 libinput and the compositor, X11 or Wayland.
 
-| Joystick input | Virtual mouse output |
+| HOTAS input | Virtual mouse output |
 | --- | --- |
 | Ministick X (`ABS_MISC`) | `REL_X`, motion loop below; no inversion |
 | Ministick Y (code 41) | `REL_Y`, motion loop below; no inversion |
@@ -378,9 +378,9 @@ The key codes in the table are the X52 Pro's; the X52 sends the mouse button, th
 press, down and up on 718, 719, 720 and 721 ([X52 (non-Pro)](#x52-non-pro)). The values in the
 second table are the defaults of the Speed, Curve and Deadzone settings.
 
-Release rule: when the joystick goes away (the evdev node is closed) or the feature is disabled,
+Release rule: when the HOTAS goes away (the evdev node is closed) or the feature is disabled,
 the app sends `BTN_LEFT` and `BTN_RIGHT` release events followed by `SYN_REPORT`, then removes the
-uinput device: it exists only while the feature is on and a joystick is connected. Destroying the
+uinput device: it exists only while the feature is on and a HOTAS is connected. Destroying the
 uinput device also releases them, but the app does not rely on that.
 
 ## X52 (non-Pro)
