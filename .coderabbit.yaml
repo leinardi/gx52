@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit's review settings for this repository (docs.coderabbit.ai/reference/configuration).
+# The review rules themselves are not repeated here: CodeRabbit reads AGENTS.md and the skills
+# under .agents/skills/ as code guidelines by default. This file only says what not to review and
+# which of its linters to leave to the commit hooks and CI.
+language: en-US
+
+reviews:
+  profile: chill
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # Dependency bumps are checked in CI: crates by cargo-deny, the build and the tests, the docs
+    # site's Zensical by the docs build.
+    ignore_usernames:
+      - dependabot[bot]
+
+  # Not written here: generated, captured, vendored, or replaced by the next sync.
+  path_filters:
+    - "!.mk/.mk-common-version"
+    - "!.mk/help.mk"
+    - "!.mk/pre-commit.mk"
+    - "!.mk/zensical.mk"
+    - "!scripts/bootstrap-mk-common.sh"
+    - "!overrides/home.html"
+    - "!docs/stylesheets/home.css"
+    - "!art/prototype/**"
+    - "!src/tray/gtk-shell.xml"
+    - "!x52/tests/testdata/input/*.evtest"
+    - "!Cargo.lock"
+    - "!tools/docs/uv.lock"
+
+  # The commit hooks and CI already run these, with the repository's own configuration.
+  tools:
+    actionlint:
+      enabled: false
+    checkmake:
+      enabled: false
+    clippy:
+      enabled: false
+    markdownlint:
+      enabled: false
+    shellcheck:
+      enabled: false
+    yamllint:
+      enabled: false
+
+chat:
+  art: false
