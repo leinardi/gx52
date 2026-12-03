@@ -2,8 +2,8 @@
 #
 # CodeRabbit's review settings for this repository (docs.coderabbit.ai/reference/configuration).
 # The review rules themselves are not repeated here: CodeRabbit reads AGENTS.md and the skills
-# under .agents/skills/ as code guidelines by default. This file only says what not to review and
-# which of its linters to leave to the commit hooks and CI.
+# under .agents/skills/ as code guidelines by default. This file only says what not to review,
+# which of its linters to leave to the commit hooks and CI, and that it approves pull requests.
 language: en-US
 
 reviews:
@@ -15,10 +15,11 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-    # Dependency bumps are checked in CI: crates by cargo-deny, the build and the tests, the docs
-    # site's Zensical by the docs build.
-    ignore_usernames:
-      - dependabot[bot]
+
+  # Approve once the required threads are resolved and the checks pass; request changes on
+  # blocking findings.
+  auto_approvals:
+    enabled: true
 
   # Not written here: generated, captured, vendored, or replaced by the next sync.
   path_filters:
