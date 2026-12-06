@@ -1,5 +1,5 @@
 /*
- * Landing page for Zensical 0.1.3 (repo-docs-toolkit "Minimal Developer Showcase").
+ * Landing page for Zensical 0.1.5 (repo-docs-toolkit "Minimal Developer Showcase").
  *
  * Use this file as is, listed in extra_css. Every rule is scoped to .rdt-home (the wrapper that
  * overrides/home.html renders) or to .md-main:has(.rdt-home), so it styles the homepage only and

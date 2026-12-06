@@ -1,4 +1,4 @@
-# The GX52 documentation site, for Zensical 0.1.3 (from the repo-docs-toolkit zensical-site skill).
+# The GX52 documentation site, for Zensical 0.1.5 (from the repo-docs-toolkit zensical-site skill).
 # Local builds go to a scratch directory (docstool site-build); docs.yaml builds into site/ on CI.
 
 [project]
@@ -42,7 +42,7 @@ features = [
   "navigation.tabs",
   "navigation.top",
   "search.highlight",
-  # Do not add search.suggest or search.share: Zensical 0.1.3 ignores both.
+  # Do not add search.suggest or search.share: Zensical 0.1.5 ignores both.
   # navigation.indexes does not work with toc.integrate; navigation.prune not with navigation.expand.
 ]
 
@@ -127,7 +127,7 @@ combine_header_slug = true
 custom_checkbox = true
 [project.markdown_extensions."pymdownx.tilde"]
 
-# Link and anchor checks in the build (the Zensical 0.1.3 defaults, written out).
+# Link and anchor checks in the build (the Zensical 0.1.5 defaults, written out).
 [project.validation]
 invalid_links = true
 invalid_link_anchors = true
