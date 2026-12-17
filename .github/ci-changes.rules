@@ -1,0 +1,51 @@
+# What a changed path needs in CI, for gh-composite-actions' ci-changes: <outputs> <glob>, the first
+# match wins, and * matches / too. Only the advisory audit (deps) is ever skipped here; every other
+# job runs on every change, documentation included, which the tests read (docs/protocol.md). A path
+# no rule matches runs everything (meta/tests/ci_wiring.rs).
+
+# What make rust-deny reads: the graph, its policy, the make targets, the toolchain, the workflow.
+deps  Cargo.lock
+deps  Cargo.toml
+deps  */Cargo.toml
+deps  deny.toml
+deps  Makefile
+deps  .mk/*
+deps  .cargo/*
+deps  rust-toolchain.toml
+deps  scripts/bootstrap-mk-common.sh
+deps  .github/workflows/ci.yaml
+
+none  src/*
+none  x52/*
+none  meta/*
+none  tests/*
+none  data/*
+none  po/*
+none  build-aux/*
+none  meson.build
+none  meson.options
+none  scripts/*
+none  docs/*
+none  *.md
+none  COPYING.txt
+none  art/*
+none  overrides/*
+none  tools/docs/*
+none  zensical.toml
+none  .github/*
+none  .agents/*
+none  .claude/*
+none  .idea/*
+none  .serena/*
+none  clippy.toml
+none  rustfmt.toml
+none  checkmake.ini
+none  .pre-commit-config.yaml
+none  .coderabbit.yaml
+none  .editorconfig
+none  .gitattributes
+none  .gitignore
+none  .markdownlint-cli2.yaml
+none  .prettierignore
+none  .prettierrc.json
+none  .yamllint.yaml

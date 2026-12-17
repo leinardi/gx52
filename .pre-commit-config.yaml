@@ -128,8 +128,9 @@ repos:
         stages: [pre-commit]
       # Dependency-change check, and nothing more: it fires when the dependency graph changes,
       # needs the network for the advisory database, and catches a bad upgrade at the moment it is
-      # made. It does not catch an advisory published against a crate nobody touched since: CI
-      # runs the same check on every pull request.
+      # made. It does not catch an advisory published against a crate nobody touched since: the
+      # weekly scan and the release gate do. CI runs the same check on a pull request that changes a
+      # dependency input, and the licences, bans and sources on every change.
       - id: cargo-deny
         name: cargo deny
         entry: cargo deny --workspace check

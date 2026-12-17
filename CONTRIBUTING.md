@@ -59,9 +59,10 @@ make check        # the full pre-commit suite, the authoritative local gate
 make check-stage  # the same on the staged files only
 ```
 
-CI runs the same checks on every pull request (`.github/workflows/ci.yaml`); its `ci-result` job
-is the required check. The table in [AGENTS.md](AGENTS.md#validation-matrix) says which extra
-checks a change to a given file needs.
+CI runs the same checks on every pull request (`.github/workflows/ci.yaml`), and the advisories of
+`make rust-deny` on one that changes a dependency input (`.github/ci-changes.rules`); its
+`ci-result` job is the required check. The table in [AGENTS.md](AGENTS.md#validation-matrix) says
+which extra checks a change to a given file needs.
 
 A few rules the tools do not enforce:
 

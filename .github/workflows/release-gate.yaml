@@ -4,7 +4,8 @@ name: Release gate
 # Flathub builds it, offline from a cargo-sources.json generated from the tree's own Cargo.lock,
 # with meson test run inside the build, on x86_64 and aarch64 natively, on the runners and container
 # of ci.yaml's flatpak job; then flatpak-builder-lint on the manifest and on the exported repository.
-# Nothing is published unless it passes. Each architecture's bundle is uploaded, and the bundles job
+# Next to it, the audit checks the dependencies against the advisories, which ci.yaml does not on
+# the push a release comes from. Nothing is published unless both pass. Each architecture's bundle is uploaded, and the bundles job
 # merges them into one artifact, `gx52-bundles`, which the release attaches.
 #
 # Called by release-publish.yaml on the merge of a bump pull request (the merged commit), and by
@@ -113,6 +114,10 @@ jobs:
           mirror-screenshots-url: https://dl.flathub.org/media
           upload-artifact: false
           cache-key: release-gate-${{ matrix.arch }}-cargo-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          # Never saved: the bump changes Cargo.lock, so no later release has the same key, and an
+          # entry of about 2.5 GB per architecture would evict the ones CI restores. The build
+          # still restores the newest flatpak-builder entry of ci.yaml.
+          save-cache: false
 
       - name: Lint the manifest and the repository
         run: |
@@ -127,6 +132,33 @@ jobs:
           path: gx52-${{ matrix.arch }}.flatpak
           if-no-files-found: error
           retention-days: 7
+
+  # cargo-deny with every check, the RustSec advisories included, as ci.yaml's audit job runs it on a
+  # pull request that changes a dependency. It reads the commit without the bump's patch, which
+  # changes Cargo.lock only in the gx52 version line.
+  audit:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.98.0
+
+      - name: Set up cargo-deny
+        uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+
+      - name: Check the Rust dependencies with cargo-deny
+        run: make rust-deny
 
   # One artifact with both bundles, the flat list of files the release attaches.
   bundles:

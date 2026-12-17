@@ -46,6 +46,7 @@ make rust-fmt      # cargo fmt --all
 make rust-fmt-check  # cargo fmt --all --check
 make rust-doc      # cargo doc --workspace --all-features --no-deps --locked, warnings as errors
 make rust-deny     # cargo deny --workspace check (network required)
+make rust-deny-offline  # the same without the advisories, offline (after cargo fetch --locked)
 make audit-deps    # cargo deny --workspace check advisories (network required)
 make check         # pre-commit on all files: the authoritative local gate
 make check-stage   # pre-commit on staging area only
@@ -127,6 +128,13 @@ the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
 - The app ID is `com.leinardi.gx52`; development builds use `com.leinardi.gx52.Devel` so both
   can be installed side by side.
 - Prose in Markdown wraps at 100 columns (markdownlint in `make check`).
+- CI may skip only the advisory audit: on a pull request that changes no dependency input, as
+  gh-composite-actions' `ci-changes` decides from the base commit's `.github/ci-changes.rules`, and
+  on every push or dispatch, where the release gate and the weekly scan run it instead. Anything it
+  cannot judge runs the audit, and `ci-result` accepts the skip only on an explicit `false`. A new
+  top-level file needs a rule (`meta/tests/ci_wiring.rs`).
+- Only `main` saves a build cache in CI, since every pull request can restore it: one Flatpak entry
+  is about 2.5 GB of the 10 GB GitHub keeps.
 
 ## Project skills
 
@@ -169,8 +177,9 @@ Run before considering an edit done. `make check` applies to every row.
 | `scripts/release.sh`, `scripts/flathub-release.sh`, `build-aux/flathub/**` | `cargo test --locked -p meta --test release_driver --test flathub_release`; for `flathub-release.sh`, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
 | `meta/**` | `make verify` |
 | `meson.build`, `data/com.leinardi.gx52.metainfo.xml.in.in` (the version) | `cargo test --locked -p meta --test version` |
+| `.github/ci-changes.rules` | `cargo test --locked -p meta --test ci_wiring`; a `none` rule must be for a path `make rust-deny` does not read |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --locked -p meta` (vacuous flags, whole-tree hooks), `make help` |
-| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --locked -p meta` (Rust pins, vacuous flags, required gates and skipped hooks) |
+| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --locked -p meta` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches) |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
 | `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, then look at every changed PNG in `data/screenshots/` and `cargo test --locked -p meta --test screenshots` |
 | `README.md`, `docs/**/*.md`, other Markdown | `cargo test --locked -p meta --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |

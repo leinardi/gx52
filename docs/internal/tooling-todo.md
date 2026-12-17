@@ -69,8 +69,8 @@ Tick an item off, or delete it, in the commit that does it.
       checks in the GNOME SDK build shell, the Flatpak build and `meson test` on `x86_64` and
       `aarch64`, conventional commits, the `ci-result` gate. `pre-commit-warmup.yaml` is already
       ported and expects the pre-commit job to restore the cache under the same key. Also skipped
-      there: `cargo-deny` (the `deny` job) and `flatpak-builder-lint` (the `flatpak` job); the
-      meta-tests run in their own bare-runner job, `meta`.
+      there: `cargo-deny` (the `deny` and `audit` jobs) and `flatpak-builder-lint` (the `flatpak`
+      job); the meta-tests run in their own bare-runner job, `meta`.
 - [x] `docs/internal/release.md`: the release specification (rewrite analysis, section 9).
 - [x] `.github/workflows/release.yaml`, implementing [release.md](release.md): `release.yaml`,
       `release-publish.yaml`, `release-gate.yaml` and `flathub-check.yaml`, on gh-reusable-workflows'

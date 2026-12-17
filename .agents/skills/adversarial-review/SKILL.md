@@ -95,6 +95,11 @@ generic reviewers miss. Read `AGENTS.md` and
   matches `feat`/`fix` anywhere before the colon, so a word such as `prefix:` in a subject counts
   as `fix:`. Pull requests land as merge commits, so every commit in the range counts, not just
   the PR title.
+- **Only the advisory audit may be skipped in CI**, by gh-composite-actions' `ci-changes` with
+  `.github/ci-changes.rules`, and `ci-result` accepts it only on an explicit `false`. A skip decided
+  anywhere else, a condition that skips on a missing decision, a `none` rule for a path `make
+  rust-deny` reads, an `audit` job dropped from `release-gate.yaml` (the push a release comes from
+  does not audit), or a build cache saved off `main` is a finding.
 - **Licence headers and provenance.** Every governed file carries the GPL-3.0-or-later header;
   a file reused from another project adds the provenance line below it. A pasted MIT or
   Apache-2.0 block, or a provenance line missing its commit, is a finding.

@@ -21,6 +21,10 @@ the last release, and `make release` reads it back from the bump pull request it
 in the diff before you confirm the merge. `VERSION=X.Y.Z` on either command gives it explicitly.
 Before `1.0.0` the version is always given, and is a `0.99.x`.
 
+Run `make audit-deps` first, or the dry run, which includes it: the bump pull request's CI does not
+read the advisories. One published meanwhile would fail the gate only after the merge, and the next
+release would need another version.
+
 ## Stable (`1.0.0` or later)
 
 To beta and stable at once:
