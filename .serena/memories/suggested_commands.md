@@ -8,4 +8,5 @@
   `cargo test --locked -p meta --test <name>` (e.g. `docs`, `license_headers`, `version`).
 - `make meson-setup` (once), `make meson-compile`, `make meson-test`, `make meson-run`.
 - `make flatpak-install` then `flatpak run com.leinardi.gx52.Devel`; `make flatpak-lint-manifest`.
-- Network: `make rust-deny`, `make audit-deps`, `make cargo-sources`.
+- Network: `make rust-deny`, `make audit-deps`, `make cargo-sources`. Offline, without the
+  advisories: `make rust-deny-offline` (after `cargo fetch --locked`).

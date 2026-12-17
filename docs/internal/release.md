@@ -11,7 +11,7 @@ the Flathub pull request:
 | --- | --- | --- |
 | `.github/workflows/release.yaml` | dispatch | the version policy, then the bump pull request; a dry run gates the bumped tree |
 | `.github/workflows/release-publish.yaml` | push of the version files to the trunk | decides that the push is a release, gates it, checks the Flathub files, tags and publishes it |
-| `.github/workflows/release-gate.yaml` | called by both | the Flathub-style build, `meson test` and the linters on both architectures |
+| `.github/workflows/release-gate.yaml` | called by both | the Flathub-style build, `meson test` and the linters on both architectures, and the advisory audit once |
 | `.github/workflows/flathub-check.yaml` | called by both | the Flathub manifest of the tag and `cargo-sources.json`, linted and diffed; pushes nothing |
 
 `scripts/release.sh` (`make release`) and `scripts/flathub-release.sh` (the `flathub-*` targets)
@@ -133,6 +133,10 @@ on a scratch clone: `make release-bump VERSION=0.99.0`.
 - **`--disable-rofiles-fuse`** on every `flatpak-builder` call made outside the action.
 - **Offline build:** the Flathub-style build uses only the crates listed in `cargo-sources.json`,
   generated from `Cargo.lock` by `make cargo-sources` with the pinned generator.
+- **Caches:** a flatpak-builder entry is about 2.5 GB, and GitHub keeps 10 GB for the repository.
+  Only a run on `main` saves one (`save-cache`), per architecture, `Cargo.lock` and toolchain; pull
+  requests restore it. `release-gate.yaml` restores CI's and saves none, since every bump changes
+  `Cargo.lock`.
 
 ## Dispatching
 
@@ -228,7 +232,10 @@ pending run per group; dispatch it again if that was the real run.
 - it runs `flatpak-builder-lint manifest` and `flatpak-builder-lint repo` (the repository lint is a
   gate from M8 on, now that the metainfo has screenshots);
 - it uploads `gx52-x86_64.flatpak` and `gx52-aarch64.flatpak`, merged into one `gx52-bundles`
-  artifact for the release.
+  artifact for the release;
+- its `audit` job runs `make rust-deny`, the RustSec advisories included. `ci.yaml` leaves them out
+  on a push or a dispatch, so a newly published advisory does not turn `main` red, and the CI run
+  release-on-merge waits for has not read them.
 
 A failure stops the run before the tag: nothing is published, and the version is never used.
 
@@ -362,7 +369,7 @@ human" on anything that disagrees with it. By hand, the same is "Re-run failed j
 | The bump pull request's CI | PR open, nothing released | `make release` does not wait for it; decline the merge, fix on the trunk, and run it again: the PR is refreshed onto the new trunk |
 | `release-publish.yaml` cancelled while pending | Bump merged, nothing tagged | A third push of a version file replaced it in release-on-merge's group: "Re-run all jobs" on it |
 | `release-publish.yaml` decide | Bump merged, nothing tagged | A transient failure (API, CI timeout): re-run. A refusal (not the one bump commit): revert the change and dispatch a release |
-| The gate | Bump merged, **no tag** | A transient failure (runner, network): re-run. If the code is wrong, fix it on the trunk and release the next patch version; the next bump drops the never-published `<release>` entry |
+| The gate | Bump merged, **no tag** | A transient failure (runner, network): re-run. If the code is wrong, or the audit reports an advisory, fix it on the trunk and release the next patch version; the next bump drops the never-published `<release>` entry |
 | The Flathub check | Bump merged, **no tag** | As the gate: re-run a transient failure, release the next patch version for a wrong manifest |
 | publish (tag, release, assets) | Gate and check passed | Re-run; a draft or a published release is finished, never replaced |
 | The Flathub pull request | GitHub release exists | `make release` again (or `make flathub-pr`): the branch is rebuilt and its open pull request updated, not duplicated |

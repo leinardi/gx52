@@ -60,7 +60,7 @@ static MESON_PACKAGE: LazyLock<Regex> = LazyLock::new(|| {
 const SKIPPED_HOOK_RUNNERS: &[(&str, &[&str])] = &[
     ("cargo-clippy", &[SDK_JOB]),
     ("cargo-test", &[FLATPAK_JOB, META_JOB]),
-    ("cargo-deny", &["deny"]),
+    ("cargo-deny", &["deny", "audit"]),
     ("blueprint-format", &[SDK_JOB]),
     ("meson-format", &[SDK_JOB]),
     ("flatpak-builder-lint", &["flatpak"]),

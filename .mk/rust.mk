@@ -62,6 +62,13 @@ rust-doc: ## Check Rust documentation, warnings as errors
 rust-deny: ## Check Rust dependencies with cargo-deny (advisories, licences, bans, sources; network required)
 	$(CARGO) deny --workspace check
 
+# Without the advisories, so one published against an untouched crate cannot fail an unrelated
+# change: CI runs this on every change, and rust-deny where the dependencies change. --frozen (as
+# --locked and --offline) makes a cold cache fail rather than fetch.
+.PHONY: rust-deny-offline
+rust-deny-offline: ## Check licences, bans and sources with cargo-deny (no advisories; offline: run cargo fetch --locked first)
+	$(CARGO) deny --frozen --workspace check bans licenses sources
+
 # rust-deny stays out of verify-rust: its advisories need the network, as audit-deps does.
 .PHONY: verify-rust
 verify-rust: rust-build rust-fmt-check rust-clippy rust-test rust-doc ## Verify the Rust code (build, fmt, clippy, tests, docs)

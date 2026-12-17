@@ -6,7 +6,7 @@ name: Release publish
 #   decide   gh-reusable-workflows' release-on-merge: the push is the merge of the one bump commit
 #            of version-bump-pr's pull request, and CI passed on the merge commit.
 #   gate     release-gate.yaml on the merge commit: the Flathub-style build, meson test and the
-#            linters on x86_64 and aarch64. A failure stops here: no tag exists yet, so the version
+#            linters on x86_64 and aarch64, and the advisory audit. A failure stops here: no tag exists yet, so the version
 #            is never published and the next bump drops its metainfo entry.
 #   flathub  flathub-check.yaml, next to the gate: the Flathub manifest of the tag (git source)
 #            and cargo-sources.json, linted; pushed nowhere.

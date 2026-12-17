@@ -24,11 +24,13 @@
 all-features = true
 
 [advisories]
-# Every vulnerability and unsound advisory fails; "unmaintained" fails for direct and transitive
-# crates alike unless ignored here by advisory ID, with a reason. An ignore written as
+# Every vulnerability fails; "unsound" and "unmaintained" advisories fail for direct and transitive
+# crates alike (cargo-deny's default for "unsound" reads only the workspace's direct dependencies)
+# unless ignored here by advisory ID, with a reason. An ignore written as
 # `{ crate = "name" }` would only ignore yanked versions, so none is.
 version = 2
 unmaintained = "all"
+unsound = "all"
 yanked = "deny"
 ignore = [
     # Unmaintained, the parser under serde_yaml_ng, which only the meta crate's tests use, to read

@@ -2,8 +2,11 @@ name: CI
 
 # Adapted from swarm-device-access/.github/workflows/ci.yaml at 4cd31c4cea79 (Apache-2.0, same
 # author), with the GNOME jobs of spike S6. The authoritative checks run on every pull request and
-# every push to main; the reviewdog jobs only annotate pull requests. ci-result is the one required
-# check.
+# every push to main; the reviewdog jobs only annotate pull requests. A pull request that changes no
+# dependency input skips the advisory audit, as the changes job decides (.github/ci-changes.rules);
+# a push or a dispatch skips only that, so a newly published advisory does not turn main red: the
+# release gate and the weekly scan look for one. ci-result is the one required check, and the one a
+# release waits for, on the push of the exact commit it releases.
 on:
   pull_request:
   push:
@@ -12,8 +15,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
-  cancel-in-progress: true
+  # A pull request's runs share one group per branch, so a newer push cancels the older run. Every
+  # other run (a push to main, a dispatch) gets a group of its own: GitHub keeps only one pending
+  # run per group, so a shared group would let a newer push replace a queued run, and
+  # release-publish.yaml needs CI to have passed on that exact commit.
+  group: "${{ github.workflow }} @ ${{ github.event_name == 'pull_request' && github.event.pull_request.head.label || github.run_id }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Nothing by default: every job states the permissions it needs.
 permissions: {}
@@ -23,8 +30,8 @@ jobs:
   # here, each because a dedicated job below runs it (meta/tests/ci_gates.rs keeps the two lists
   # in step): the hooks that need GTK 4, libadwaita, blueprint-compiler or a Meson as new as the
   # GNOME SDK's run in sdk-checks, cargo-test is split between flatpak (meson test) and meta,
-  # cargo-deny runs in deny (it needs the network), and flatpak-builder-lint in flatpak, where the
-  # linter is.
+  # cargo-deny runs in deny (offline) and in audit (the advisories, which need the network), and
+  # flatpak-builder-lint in flatpak, where the linter is.
   pre-commit-all:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -36,33 +43,39 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # For the cargo-fmt and cargo-machete hooks and the language: system hooks that run cargo
-      # (docs links). The Rust cache is saved only on a pull request: on a push it would write
-      # the main cache scope.
+      # (docs links).
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
           toolchain: 1.98.0
           components: clippy, rustfmt
 
+      # A key of its own, so no other job races to save it; saved only on main, as in meta.
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          save-if: ${{ github.event_name == 'pull_request' }}
+          shared-key: ci-pre-commit
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # An exact release, the one pre-commit-warmup.yaml and the reviewdog jobs name: the version is
+      # part of the cache key.
       - name: Set up Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.x"
+          python-version: "3.15.3"
 
       - name: Install pre-commit
         run: pip install --no-cache-dir pre-commit==4.6.2
 
-      # Restore only: pre-commit-warmup.yaml saves the entry on main under the same key.
+      # Restore only: pre-commit-warmup.yaml saves the entry on main under the same key. The hook
+      # environments are bound to the interpreter that built them, so the resolved Python version is
+      # part of the key.
       - name: Restore the pre-commit cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit|${{ runner.os }}|${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit|${{ runner.os }}|${{ steps.python.outputs.python-version }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run every pre-commit hook on every file
         env:
@@ -79,7 +92,7 @@ jobs:
 
   # The meta-tests, the half of the cargo-test hook that needs no GTK: they read the git checkout
   # (git ls-files, scratch repositories), which a Flatpak build does not have. The cache is saved
-  # only on a pull request, as in pre-commit-all.
+  # only on main, the one ref whose caches every pull request can restore.
   meta:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -98,13 +111,37 @@ jobs:
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          save-if: ${{ github.event_name == 'pull_request' }}
+          shared-key: ci
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run the meta-tests
         run: cargo test --locked -p meta
 
-  # cargo-deny over the whole workspace: advisories (the database needs the network), licences,
-  # bans and sources.
+  # What the run may skip: the audit, unless the change touches what cargo-deny reads. The action
+  # compares the merge commit the run checked out with its first parent, so it needs both, and reads
+  # the rules of that parent. Anything it cannot establish runs every check.
+  changes:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      deps: ${{ steps.changes.outputs.deps }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Decide what the change can affect
+        id: changes
+        uses: leinardi/gh-composite-actions/ci-changes@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+
+  # cargo-deny's licences, bans and sources over the whole workspace, on every change. Offline
+  # (--frozen, after the fetch) and without the advisories, so one published against a crate the
+  # change did not touch cannot fail it: the audit job runs them.
   deny:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -114,14 +151,53 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check dependencies with cargo-deny
-        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
-          # The root is a package as well as the workspace, so without --workspace cargo-deny
-          # would check the application's graph only, not the meta and x52 crates.
-          arguments: --workspace
-          command: check
+          persist-credentials: false
+
+      # cargo-deny reads the graph through cargo metadata, with the pinned toolchain.
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.98.0
+
+      - name: Fetch the locked dependencies
+        run: cargo fetch --locked
+
+      - name: Set up cargo-deny
+        uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+
+      - name: Check dependencies with cargo-deny (licences, bans, sources)
+        run: make rust-deny-offline
+
+  # cargo-deny with every check, the RustSec advisories included (the database needs the network),
+  # on a pull request that changes what it reads or a path the rules do not know; Dependabot's cargo
+  # pull requests qualify. A push or a dispatch skips it: release-gate.yaml audits the commit a
+  # release publishes, and scheduled-scan.yaml audits main weekly. Skipped only on an explicit
+  # deps=false.
+  audit:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.deps != 'false' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.98.0
+
+      - name: Set up cargo-deny
+        uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+
+      - name: Check the Rust dependencies with cargo-deny
+        run: make rust-deny
 
   # The Devel Flatpak on both architectures, natively (spike S6): the GNOME 51 SDK builds the
   # application and runs meson test (cargo test of gx52 and x52, the GTK half of the cargo-test
@@ -131,7 +207,9 @@ jobs:
   # caches .flatpak-builder; the Devel build keeps cargo's home and target directory in its ccache
   # directory (src/meson.build), so the dependencies are compiled once per key. The action saves
   # only under a key it did not restore, so the key covers what invalidates the compiled
-  # dependencies: the lock file and the toolchain.
+  # dependencies: the lock file and the toolchain. One entry takes about 2.5 GB of the repository's
+  # 10 GB, so only main saves it, once per architecture and key: every pull request can restore
+  # main's, and no other branch can restore a pull request's.
   # The action's --install-deps-from updates the runtimes the image ships; on overlayfs that
   # update fails with "Invalid cross-device link" (renaming a directory of an image layer), and
   # flatpak-builder then segfaults, on some runner hosts only. An anonymous volume on
@@ -165,6 +243,7 @@ jobs:
           bundle: gx52-devel-${{ matrix.arch }}.flatpak
           run-tests: true
           cache-key: flatpak-builder-${{ matrix.arch }}-cargo-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Lint the Flatpak manifests
         run: make flatpak-lint-manifest FLATPAK_BUILDER_LINT=flatpak-builder-lint
@@ -174,7 +253,8 @@ jobs:
   # Each command is the one of a hook pre-commit-all skips (cargo-clippy, blueprint-format,
   # meson-format), plus the rustdoc gate of make verify; the tests of gx52 and x52 run in the
   # flatpak job's meson test. Cargo's target directory and home are in the checkout, so they are
-  # cached between runs, keyed on the architecture, Cargo.lock and the toolchain pin.
+  # cached between runs, keyed on the architecture, Cargo.lock and the toolchain pin, and saved on
+  # main only, like the other build caches.
   sdk-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
@@ -194,8 +274,9 @@ jobs:
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
 
-      - name: Cache the Rust build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore the Rust build cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             target
@@ -222,6 +303,15 @@ jobs:
           meson format --check-diff meson.options $(find . -name meson.build -not -path './_*' -not -path './.*' -not -path './target/*')
           CHECKS
 
+      - name: Save the Rust build cache
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target
+            .cargo-home
+          key: sdk-checks|${{ runner.arch }}|${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+
   actionlint:
     # Reports inline PR review comments over a diff range; a manual dispatch has
     # neither a pull request to comment on nor a base ref to diff against.
@@ -244,6 +334,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   pre-commit-hooks:
@@ -268,6 +359,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           hooks: |
             check-merge-conflict
@@ -301,6 +393,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   shellcheck:
@@ -325,6 +418,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   yamllint:
@@ -349,6 +443,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   conventional-commits:
@@ -376,19 +471,22 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
 
   # The one required check that stands for the rest: GitHub counts a skipped required job as
-  # passing, so this job always runs and decides. On a pull request every needed job must succeed;
-  # on a push or a dispatch conventional-commits, which only runs on pull requests, is skipped and
-  # the others must succeed. The reviewdog jobs (actionlint, pre-commit-hooks, markdownlint,
-  # shellcheck, yamllint) only annotate and are not needed: pre-commit-all runs the same hooks on
-  # every file.
+  # passing, so this job always runs and decides. Every needed job must succeed, changes included,
+  # except conventional-commits off a pull request and the audit where the changes job decided
+  # exactly deps=false. The reviewdog jobs (actionlint, pre-commit-hooks, markdownlint, shellcheck,
+  # yamllint) only annotate and are not needed: pre-commit-all runs the same hooks on every file. A
+  # new gate is added to needs and to jobs (meta/tests/ci_gates.rs, meta/tests/ci_wiring.rs).
   ci-result:
     if: always()
     needs:
       - pre-commit-all
       - meta
+      - changes
       - deny
+      - audit
       - flatpak
       - sdk-checks
       - conventional-commits
@@ -398,26 +496,8 @@ jobs:
 
     steps:
       - name: Check the needed jobs
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          failed="$(jq -r --arg event "${EVENT}" '
-            to_entries[]
-            | select(.value.result != "success")
-            | select(
-                (
-                  $event != "pull_request"
-                  and .key == "conventional-commits"
-                  and .value.result == "skipped"
-                ) | not
-              )
-            | "\(.key): \(.value.result)"
-          ' <<<"${NEEDS}")"
-          if [[ -n "${failed}" ]]; then
-            echo "::error::Needed jobs did not succeed:"
-            echo "${failed}"
-            exit 1
-          fi
-          echo "Every needed job succeeded."
+        uses: leinardi/gh-composite-actions/ci-result@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          jobs: pre-commit-all meta changes deny audit flatpak sdk-checks conventional-commits
+          skips: conventional-commits:non-pr audit:deps

@@ -25,8 +25,9 @@ MK_LOCAL_AUDIT_DEPS_INCLUDED := 1
 # advisory database, with cargo-deny as configured in deny.toml. It is not reachability-aware: any
 # advisory against a crate in the graph counts, which is why every ignore in deny.toml carries a
 # reason. It needs the network for the database, so it runs when Cargo.toml, Cargo.lock or
-# deny.toml change (the cargo-deny hook, with every check), on every pull request and every
-# release, and deliberately here. CARGO comes from rust.mk; rust-deny there runs every cargo-deny
+# deny.toml change (the cargo-deny hook, with every check), on a pull request that changes a
+# dependency input (.github/ci-changes.rules), on every release (release-gate.yaml) and weekly
+# (scheduled-scan.yaml), and deliberately here. CARGO comes from rust.mk; rust-deny there runs every cargo-deny
 # check, this only the advisories.
 
 .PHONY: audit-deps
