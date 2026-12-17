@@ -46,3 +46,5 @@ to the HOTAS), and vulnerabilities in the GNOME runtime, which Flathub updates.
 - Profiles are plain TOML files in `$XDG_CONFIG_HOME/gx52/profiles/`; imported or hand-edited
   files, and the GX52 0.7 database imported on first start, are validated before use, and a value
   out of range falls back to the built-in default.
+
+<!-- Throwaway change for a CI check. -->
