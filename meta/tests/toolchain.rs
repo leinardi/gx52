@@ -256,9 +256,10 @@ fn pre_commit_hooks(content: &str) -> Vec<(String, Value)> {
         .collect()
 }
 
-/// The hooks that read the whole tree rather than the files pre-commit passes, so each one runs
-/// on every commit and must not run twice per commit.
-const ALWAYS_RUN_HOOKS: [&str; 2] = ["check-license-headers", "docs-links"];
+/// The local hooks that read the whole tree rather than the files pre-commit passes, so each one
+/// runs on every commit and must not run twice per commit. The license header hook is one as well,
+/// but make-common, where it lives, sets its stage and the rest.
+const ALWAYS_RUN_HOOKS: [&str; 1] = ["docs-links"];
 
 /// What is wrong with the whole-tree hooks of a pre-commit configuration.
 fn always_run_problems(content: &str) -> Vec<String> {
@@ -316,8 +317,8 @@ fn always_run_rules() {
                 [pre-commit]\n";
     let config = |docs_links: &str| {
         format!(
-            "repos:\n  - repo: local\n    hooks:\n{}{docs_links}",
-            hook("check-license-headers", good),
+            "repos:\n  - repo: local\n    hooks:\n{docs_links}{}",
+            hook("other", "")
         )
     };
     assert_eq!(

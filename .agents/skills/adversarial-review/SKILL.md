@@ -47,7 +47,7 @@ green. Load only what the diff touches.
 | Rust code that uses `gtk::`/`adw::`/`glib::`, `**/*.blp`, `**/*.ui`, `data/**` (desktop file, metainfo, GSettings schema, GResource, icons), `meson.build`, `po/**`, the Flatpak manifests | user-level `gtk-rs-review` (and `gtk-rs-development` for the rules it cites) | main-thread blocking, reference cycles and leaked signal handlers, `RefCell` borrows across callbacks and `await`, GObject subclassing, list-factory recycling, deprecated APIs, i18n and accessibility, Meson/Flatpak/GResource/GSettings configuration |
 | the `x52` crate (protocol, device model, key maps, MFD charset) | `rust-review` + `docs/protocol.md` | the bytes sent to the device; no GTK dependency |
 | `meta/**` | `AGENTS.md`; the comment heading each test | a meta-test that can skip or pass on nothing is a finding |
-| `scripts/check-*.sh` | the script's header comment and its meta-test (`meta/tests/license_headers.rs` for `check-license-headers.sh`) | the check still fails on what it exists to stop |
+| `.license-headers.conf` | make-common's README, "The licence header hook" | every source file is still governed, and the rules still refuse what they exist to stop |
 | `.pre-commit-config.yaml`, `[workspace.lints]`, `clippy.toml` | `AGENTS.md` (coding rules) | no lint disabled or narrowed, no hook dropped; see *A new suppression has to show its work* below |
 
 No skill matches (bash, Makefile, `.mk/**`, plain YAML, Markdown, workflows)? Fall back to the
