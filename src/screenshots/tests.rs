@@ -117,7 +117,7 @@ fn the_fixtures_are_four_valid_x52_pro_profiles() {
     let (store, report) = ProfileStore::load(&dir, DefaultPersistence::MemoryOnly);
     assert!(report.failed.is_empty(), "{:?}", report.failed);
     assert!(report.ignored.is_empty(), "{:?}", report.ignored);
-    assert!(report.defaults_written.is_empty());
+    assert_eq!(report.defaults_written, [] as [profile::ProfileId; 0]);
 
     // The store adds the X52's default, which the X52 Pro list never shows.
     let pro: Vec<_> = store

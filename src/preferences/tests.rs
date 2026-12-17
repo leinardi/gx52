@@ -282,10 +282,6 @@ mod value_object {
 
     use gtk::{glib, prelude::*, subclass::prelude::*};
 
-    #[expect(
-        clippy::min_ident_chars,
-        reason = "the glib::Properties derive names its closure arguments with one letter"
-    )]
     mod imp {
         use super::*;
 

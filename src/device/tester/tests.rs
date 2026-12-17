@@ -187,5 +187,5 @@ fn custom_names_come_with_the_builtin_name() {
     );
     assert_eq!(hat_names(Hat::Pov1, &names), ["↑ Pips: SYS"]);
     assert_eq!(hat_names(Hat::Pov2, &names), ["← Chaff"]);
-    assert!(hat_names(Hat::Throttle, &names).is_empty());
+    assert_eq!(hat_names(Hat::Throttle, &names), [] as [String; 0]);
 }

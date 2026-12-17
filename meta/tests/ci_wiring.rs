@@ -284,8 +284,9 @@ fn run_problems(ci: &Value, warm_up: &Value) -> Vec<String> {
     let used = pre_commit
         .iter()
         .find(|step| uses(step, "actions/setup-python") && text(&step["id"]) == "python")
-        .map(|step| text(&step["with"]["python-version"]))
-        .unwrap_or_default();
+        .map_or_else(Default::default, |step| {
+            text(&step["with"]["python-version"])
+        });
     if used != built || !exact.is_match(used) {
         problems.push(format!(
             "pre-commit-all runs on Python {used:?} and the warm-up on {built:?}, not on one exact \

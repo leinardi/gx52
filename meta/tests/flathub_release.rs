@@ -278,9 +278,7 @@ impl Setup {
     }
 
     fn open_pull_requests(&self) -> usize {
-        fs::read_dir(self.outside("gh-state/open"))
-            .map(Iterator::count)
-            .unwrap_or_default()
+        fs::read_dir(self.outside("gh-state/open")).map_or(0, Iterator::count)
     }
 }
 

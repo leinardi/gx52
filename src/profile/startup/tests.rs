@@ -170,7 +170,10 @@ fn a_clean_start_imports_every_row_and_the_settings() {
     };
     assert!(done);
     assert_eq!(report.imported.len(), 3);
-    assert!(report.conflicts.is_empty());
+    assert_eq!(
+        report.conflicts,
+        [] as [crate::profile::legacy::Conflict; 0]
+    );
     assert_eq!(settings.launch_on_login, Some(true));
     let pro_default = startup
         .store
@@ -276,7 +279,10 @@ fn unrelated_files_never_stand_in_for_imported_rows() {
         panic!("{:?}", resumed.import);
     };
     assert_eq!(report.imported.len(), 3);
-    assert!(report.conflicts.is_empty());
+    assert_eq!(
+        report.conflicts,
+        [] as [crate::profile::legacy::Conflict; 0]
+    );
     let (defaults, mut others) = setup.profiles();
     others.retain(|contents| *contents != unrelated);
     assert_eq!((defaults, others), expected);
@@ -322,7 +328,7 @@ fn an_unreadable_database_ends_the_import_without_writing() {
     // The import is over, so the built-in defaults are written by this very load.
     let (defaults, others) = setup.profiles();
     assert_eq!(defaults.len(), 2);
-    assert!(others.is_empty());
+    assert_eq!(others, [] as [Vec<u8>; 0]);
 }
 
 #[test]
@@ -389,7 +395,10 @@ fn an_exit_before_the_settings_are_written_imports_them_at_the_next_start() {
     else {
         panic!("{:?}", next.import);
     };
-    assert!(report.conflicts.is_empty());
+    assert_eq!(
+        report.conflicts,
+        [] as [crate::profile::legacy::Conflict; 0]
+    );
     assert_eq!(settings.launch_on_login, Some(true));
     assert_eq!(setup.profiles(), before, "no profile written again");
     assert!(done);

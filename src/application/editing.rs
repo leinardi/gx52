@@ -77,8 +77,9 @@ impl Application {
         self.shown_device_type()
             .and_then(|device_type| self.active_profile_id(device_type))
             .and_then(|id| self.profile(&id))
-            .map(|profile| profile.settings_for(self.shown_mode()).names.clone())
-            .unwrap_or_default()
+            .map_or_else(Default::default, |profile| {
+                profile.settings_for(self.shown_mode()).names.clone()
+            })
     }
 
     /// Sets `led` to `choice` in the mode shown.

@@ -35,8 +35,8 @@ Tick an item off, or delete it, in the commit that does it.
 - [x] `clippy.toml`: add `disallowed-methods` with the injected clock of the MFD clock code (M1),
       banning direct reads of the system time outside it.
 - [x] `rust-toolchain.toml`: align the pin with the Rust release of the
-      `org.freedesktop.Sdk.Extension.rust-stable//26.08` extension the Flatpak builds use: `1.98.0`
-      on Flathub, one patch release behind the `1.98.1` the other projects pin.
+      `org.freedesktop.Sdk.Extension.rust-stable//26.08` extension the Flatpak builds use: `1.100.1`
+      on Flathub since 2026-12-17 (`1.98.0` before).
 
 ## Needs the Meson / Flatpak scaffold
 

@@ -223,13 +223,12 @@ fn meson_tested_packages(meson_tests: &str) -> BTreeSet<String> {
     MESON_CARGO_TEST
         .captures(meson_tests)
         .and_then(|captures| captures.get(1))
-        .map(|arguments| {
+        .map_or_else(Default::default, |arguments| {
             MESON_PACKAGE
                 .captures_iter(arguments.as_str())
                 .map(|captures| captures[1].to_owned())
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 /// What is wrong with the split of cargo-test between the flatpak job's meson test, whose
