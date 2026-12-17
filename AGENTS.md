@@ -113,12 +113,11 @@ the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
 
 - Every Rust and shell source, the Makefile and the repo-local `.mk` fragments carry the
   GPL-3.0-or-later header (the IntelliJ `GPL-3.0-or-later` copyright profile), with the year of the
-  file's first commit, after any shebang. `scripts/check-license-headers.sh` (the
-  `check-license-headers` hook) checks the whole tree; make-common's files and Rust fixtures under
-  `testdata/` are exempt. A file reused from another project of the same author adds a provenance
-  comment below the header (`Adapted from <repo>/<path> at <commit>, originally
-  <MIT|Apache-2.0>-licensed, Copyright (c) <year> Roberto Leinardi`), complete, and never the
-  original licence block.
+  file's first commit, after any shebang. The `check-license-headers` hook, from make-common, checks
+  the whole tree with `.license-headers.conf`; make-common's files are exempt. A Rust file reused
+  from another project of the same author adds a provenance comment below the header (`Adapted from
+  <repo>/<path> at <commit>, originally <MIT|Apache-2.0>-licensed, Copyright (c) <year> Roberto
+  Leinardi`), complete, and never the original licence block.
 - The `x52` crate has no GTK dependency: protocol encoding is pure functions over a transport
   trait, so it is unit-tested without a device or a display.
 - Nothing blocks the GTK main thread. USB transfers, evdev reads and file I/O run on the device
@@ -172,7 +171,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `**/*.blp`, `meson.build`, `meson.options`, `data/**`, `po/**` | `make meson-test`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
 | `build-aux/*.json` | `make flatpak-lint-manifest`, `make flatpak-install` |
 | `.mk/meson.mk`, `.mk/flatpak.mk` | `make help`, and the targets the edit touched |
-| `scripts/check-license-headers.sh` | `cargo test --locked -p meta --test license_headers` |
+| `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose` |
 | `scripts/release-bump.sh`, `scripts/release-policy.sh`, `scripts/flathub-manifest.sh` | `cargo test --locked -p meta --test release_bump --test release_policy --test flathub_manifest`; `make release-bump VERSION=X.Y.Z` on a scratch clone |
 | `scripts/release.sh`, `scripts/flathub-release.sh`, `build-aux/flathub/**` | `cargo test --locked -p meta --test release_driver --test flathub_release`; for `flathub-release.sh`, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
 | `meta/**` | `make verify` |

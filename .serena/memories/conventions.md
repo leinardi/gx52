@@ -13,7 +13,7 @@
 - GPL-3.0-or-later header (year of first commit) on every `.rs`, shell, Makefile, local `.mk`.
 - Reused file: provenance line below header (`Adapted from <repo>/<path> at <commit>, originally
   <MIT|Apache-2.0>-licensed, Copyright (c) <year> Roberto Leinardi`), never the original block.
-- Exempt: make-common files, Rust fixtures under `testdata/`.
+- Exempt: make-common files. The `check-license-headers` hook reads `.license-headers.conf`.
 
 ## UI and i18n
 

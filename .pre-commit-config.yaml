@@ -66,6 +66,12 @@ repos:
         name: shellcheck (json output)
         args: ["-f", "json", "-x"]
         stages: [manual]
+  # Every governed source file carries the licence header .license-headers.conf asks for. The hook
+  # reads the whole tree on every commit and skips make-common's own files.
+  - repo: https://github.com/leinardi/make-common
+    rev: v1.21.0
+    hooks:
+      - id: check-license-headers
   - repo: local
     hooks:
       - id: prettier-yaml
@@ -75,17 +81,6 @@ repos:
         additional_dependencies: ["prettier@3.9.9"]
         files: \.(yml|yaml)$
         args: ["--write"]
-      # Every source file carries the GPL-3.0-or-later header (scripts/check-license-headers.sh
-      # says which files are governed). Reads the whole tree, so it always runs; pinned to one
-      # stage because always_run makes a hook eligible at every installed stage, and commit-msg is
-      # one of them.
-      - id: check-license-headers
-        name: license headers
-        entry: scripts/check-license-headers.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-commit]
   # The Rust workspace. Every command is workspace-wide, so every member is held to the same lints,
   # and --locked, so Cargo.lock is what gets tested. clippy and the tests need the GTK 4 and
   # libadwaita development files on the host; CI skips these two in its pre-commit job and runs
@@ -117,7 +112,7 @@ repos:
       # Every relative link and fragment in the tracked Markdown resolves (meta/tests/docs.rs).
       # Offline and GTK-free, so it runs on the bare CI runner too. Always runs: renaming a heading
       # or deleting a file breaks links in Markdown nobody touched. Pinned to the pre-commit stage
-      # for the same reason as the whole-tree hooks above.
+      # because always_run makes a hook eligible at every installed stage, commit-msg included.
       - id: docs-links
         name: docs links
         entry: cargo test --locked -p meta --test docs

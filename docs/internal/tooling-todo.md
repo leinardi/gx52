@@ -18,10 +18,11 @@ Tick an item off, or delete it, in the commit that does it.
       environment. `x52` stays a doc-only library until M1.
 - [x] The `meta` crate, adapted from `swarm-device-access/meta`: `docs` (relative links and
       fragments), `license_headers` (driving `scripts/check-license-headers.sh` against
-      scratch repositories), `toolchain` (rust-toolchain.toml, `rust-version` and the CI pins
-      agree), `version` (`Cargo.toml` and `meson.build` agree, and the newest metainfo `<release>`
-      too once the version is not `0.0.0`, [release.md](release.md#one-version-source)),
-      `workspace_lints`, `vacuous_flags`. No Dockerfile tests. Then:
+      scratch repositories; make-common's hook has since replaced both), `toolchain`
+      (rust-toolchain.toml, `rust-version` and the CI pins agree), `version` (`Cargo.toml` and
+      `meson.build` agree, and the newest metainfo `<release>` too once the version is not `0.0.0`,
+      [release.md](release.md#one-version-source)), `workspace_lints`, `vacuous_flags`. No Dockerfile
+      tests. Then:
   - [x] add the `docs-links` hook (`cargo test --locked -p meta --test docs`) to
         `.pre-commit-config.yaml`;
   - [x] point the "Run" column of the validation matrix in `AGENTS.md` and §6 of the
