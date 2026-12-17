@@ -112,7 +112,7 @@ repos:
       # Every relative link and fragment in the tracked Markdown resolves (meta/tests/docs.rs).
       # Offline and GTK-free, so it runs on the bare CI runner too. Always runs: renaming a heading
       # or deleting a file breaks links in Markdown nobody touched. Pinned to the pre-commit stage
-      # for the same reason as the whole-tree hooks above.
+      # because always_run makes a hook eligible at every installed stage, commit-msg included.
       - id: docs-links
         name: docs links
         entry: cargo test --locked -p meta --test docs
