@@ -186,7 +186,7 @@ and CI runs them again, but do not assume either happened: report the verificati
 actually have (under adversarial-review-loop, `verification.txt` when supplied, which is the
 implementer's claim and not proof; when invoked directly, the CI status or gate output in the PR or
 session) and what is missing, such as a manifest or `Cargo.lock` change with no `make rust-deny`
-result (it needs network), or a change under `meta/**`, `scripts/check-*.sh`, `.github/**`,
+result (it needs network), or a change under `meta/**`, `.license-headers.conf`, `.github/**`,
 `.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no `meta` test result. Judge what is missing
 against `AGENTS.md`'s *Validation matrix*: every changed path owes the checks its row names. A
 failure in that evidence caused by the change is a confirmed finding. Never say that a check you did

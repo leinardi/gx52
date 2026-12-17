@@ -29,7 +29,7 @@ use std::sync::LazyLock;
 
 use meta::repo;
 use regex::Regex;
-use serde_yaml_ng::Value;
+use serde_yaml_ng::{Mapping, Value};
 
 const RUST_TOOLCHAIN_ACTION: &str = "dtolnay/rust-toolchain";
 const PRE_COMMIT_CONFIG: &str = ".pre-commit-config.yaml";
@@ -295,6 +295,51 @@ fn always_run_problems(content: &str) -> Vec<String> {
         }
     }
     problems
+}
+
+/// What is wrong with the license header hook: it is configured once, and nothing here overrides
+/// the stage and the arguments make-common gives it.
+fn license_hook_problems(content: &str) -> Vec<String> {
+    let found: Vec<Value> = pre_commit_hooks(content)
+        .into_iter()
+        .filter(|(id, _)| id == "check-license-headers")
+        .map(|(_, hook)| hook)
+        .collect();
+    let [hook] = found.as_slice() else {
+        return vec![format!("the hook appears {} times, want once", found.len())];
+    };
+    let keys = hook.as_mapping().map_or(0, Mapping::len);
+    if keys == 1 {
+        Vec::new()
+    } else {
+        vec!["the hook overrides a setting of make-common's".to_owned()]
+    }
+}
+
+/// The license headers are checked, the way make-common means it.
+#[test]
+fn license_hook_is_configured() {
+    let problems = license_hook_problems(&repo::read(PRE_COMMIT_CONFIG));
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// The negative control: a hook that is missing, doubled or moved to another stage is refused.
+#[test]
+fn license_hook_rules() {
+    let hook = "      - id: check-license-headers\n";
+    let config =
+        |hooks: &str| format!("repos:\n  - repo: x\n    hooks:\n      - id: other\n{hooks}");
+    assert_eq!(license_hook_problems(&config(hook)), Vec::<String>::new());
+    for (name, hooks) in [
+        ("a missing hook", String::new()),
+        ("a doubled hook", hook.repeat(2)),
+        ("a manual hook", format!("{hook}        stages: [manual]\n")),
+    ] {
+        assert!(
+            !license_hook_problems(&config(&hooks)).is_empty(),
+            "{name} was accepted"
+        );
+    }
 }
 
 /// A whole-tree hook takes no file list and always runs, because a commit that only deletes a
