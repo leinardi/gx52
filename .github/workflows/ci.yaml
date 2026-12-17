@@ -47,7 +47,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
           components: clippy, rustfmt
 
       # A key of its own, so no other job races to save it; saved only on main, as in meta.
@@ -106,7 +106,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
 
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -158,7 +158,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
 
       - name: Fetch the locked dependencies
         run: cargo fetch --locked
@@ -191,7 +191,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
 
       - name: Set up cargo-deny
         uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0

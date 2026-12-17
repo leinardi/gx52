@@ -64,10 +64,9 @@ fn parse_action_steps(file: &str, content: &str) -> Vec<ActionStep> {
                     let action = uses
                         .split_once('@')
                         .map_or(uses.as_str(), |(action, _)| action);
-                    let with = mapping
-                        .get("with")
-                        .and_then(Value::as_mapping)
-                        .map(|inputs| {
+                    let with = mapping.get("with").and_then(Value::as_mapping).map_or_else(
+                        Default::default,
+                        |inputs| {
                             inputs
                                 .iter()
                                 .filter_map(|(key, value)| {
@@ -83,8 +82,8 @@ fn parse_action_steps(file: &str, content: &str) -> Vec<ActionStep> {
                                     Some((key.as_str()?.to_owned(), value))
                                 })
                                 .collect()
-                        })
-                        .unwrap_or_default();
+                        },
+                    );
                     steps.push(ActionStep {
                         file: file.to_owned(),
                         action: action.to_owned(),

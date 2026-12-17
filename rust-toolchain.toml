@@ -23,6 +23,6 @@
 # extension's release (docs/internal/tooling-todo.md). No extra targets: Flathub builds every architecture
 # natively.
 [toolchain]
-channel = "1.98.0"
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 profile = "minimal"

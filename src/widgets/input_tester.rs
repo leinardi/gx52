@@ -654,7 +654,7 @@ impl View {
                 pill.remove_css_class("on");
             }
         }
-        let description = mode.map(profile::mode_text).unwrap_or_default();
+        let description = mode.map_or_else(Default::default, profile::mode_text);
         self.toggles_card
             .update_property(&[gtk::accessible::Property::Description(&description)]);
         for view in &self.hats {

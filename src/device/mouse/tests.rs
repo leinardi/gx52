@@ -212,8 +212,11 @@ fn motion_reports_only_the_axes_that_moved() {
         encode(&[PointerEvent::Motion { dx: -1, dy: 0 }]),
         [raw(EV_REL, REL_X, -1), SYN]
     );
-    assert!(encode(&[PointerEvent::Motion { dx: 0, dy: 0 }]).is_empty());
-    assert!(encode(&[]).is_empty());
+    assert_eq!(
+        encode(&[PointerEvent::Motion { dx: 0, dy: 0 }]),
+        [] as [crate::device::mouse::RawEvent; 0]
+    );
+    assert_eq!(encode(&[]), [] as [crate::device::mouse::RawEvent; 0]);
 }
 
 #[test]

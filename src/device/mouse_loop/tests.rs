@@ -345,7 +345,10 @@ fn a_press_and_release_before_enable_emit_nothing() {
     send(&mut mouse, release(Button::MouseButton), ms(2));
     send(&mut mouse, MouseMessage::Enable(Tuning::default()), ms(3));
     assert_eq!(shared.created(), 1);
-    assert!(shared.batches().is_empty());
+    assert_eq!(
+        shared.batches(),
+        [] as [Vec<crate::device::mouse::RawEvent>; 0]
+    );
 }
 
 #[test]
@@ -355,7 +358,10 @@ fn a_release_whose_press_came_before_enable_emits_nothing() {
     send(&mut mouse, press(Button::MouseButton), ms(1));
     send(&mut mouse, MouseMessage::Enable(Tuning::default()), ms(2));
     send(&mut mouse, release(Button::MouseButton), ms(3));
-    assert!(shared.batches().is_empty());
+    assert_eq!(
+        shared.batches(),
+        [] as [Vec<crate::device::mouse::RawEvent>; 0]
+    );
 }
 
 #[test]
@@ -382,7 +388,10 @@ fn a_press_after_disable_emits_nothing() {
     shared.clear();
     send(&mut mouse, press(Button::MouseButton), ms(2));
     send(&mut mouse, press(Button::ScrollUp), ms(3));
-    assert!(shared.batches().is_empty());
+    assert_eq!(
+        shared.batches(),
+        [] as [Vec<crate::device::mouse::RawEvent>; 0]
+    );
 }
 
 #[test]
@@ -459,7 +468,10 @@ fn a_failed_press_drops_the_pointer() {
     assert_write_failure(&mut mouse, &shared, ms(5));
     // The press was never emitted: its release emits nothing on the new pointer.
     send(&mut mouse, release(Button::MouseButton), ms(2000));
-    assert!(shared.batches().is_empty());
+    assert_eq!(
+        shared.batches(),
+        [] as [Vec<crate::device::mouse::RawEvent>; 0]
+    );
 }
 
 #[test]

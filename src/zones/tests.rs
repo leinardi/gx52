@@ -92,7 +92,7 @@ fn a_search_matches_city_country_or_name() {
     );
     assert_eq!(found("universal"), ["UTC"]);
     assert_eq!(found("").len(), entries.len());
-    assert!(found("atlantis").is_empty());
+    assert_eq!(found("atlantis"), [] as [&str; 0]);
 }
 
 #[test]

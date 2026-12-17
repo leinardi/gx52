@@ -15,7 +15,7 @@ format is in [profiles.md](profiles.md).
 - **Lints** live only in `[workspace.lints]` of the root `Cargo.toml`; every member opts in with
   `[lints] workspace = true`. `unsafe_code = "deny"`: nothing in the app needs `unsafe`. USB goes
   through `nusb`, evdev reads and the uinput device through the `evdev` crate's safe API.
-- **Toolchain:** `rust-toolchain.toml` pins `1.98.0`, the same release as the workspace
+- **Toolchain:** `rust-toolchain.toml` pins `1.100.1`, the same release as the workspace
   `rust-version` and as the Rust of `org.freedesktop.Sdk.Extension.rust-stable//26.08`, which the
   Flatpak builds use. The pin follows that extension: Cargo refuses a `rust-version` newer than its
   `rustc`, so a pin ahead of the extension breaks the Flatpak build.

@@ -349,8 +349,7 @@ static POSTURES: LazyLock<Vec<Posture>> = LazyLock::new(|| {
     let stick: Vec<f64> = traces
         .iter()
         .find(|(motion, ..)| motion.code == STICK_X)
-        .map(|(_, _, positions)| positions.clone())
-        .unwrap_or_default();
+        .map_or_else(Default::default, |(_, _, positions)| positions.clone());
     (0..FRAMES)
         .map(|frame| {
             let index = usize::from(frame);

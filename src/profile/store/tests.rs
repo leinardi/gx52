@@ -289,7 +289,10 @@ fn saving_writes_the_corrected_values() {
     let dir = dir_with([(&file_name(ID), &fixture("out-of-range.toml"))]);
     let (mut store, _) = load_untouched(&dir, Schema::CURRENT);
     save(&mut store, &id(ID)).unwrap();
-    assert!(store.loaded(&id(ID)).unwrap().problems.is_empty());
+    assert_eq!(
+        store.loaded(&id(ID)).unwrap().problems,
+        [] as [crate::profile::schema::FieldProblem; 0]
+    );
     let (reloaded, report) = load_untouched(&dir, Schema::CURRENT);
     assert!(report.failed.is_empty());
     assert_eq!(reloaded.loaded(&id(ID)).unwrap().problems, []);
@@ -325,7 +328,7 @@ fn missing_defaults_are_written_once() {
     }
     let before = snapshot(dir.path());
     let (_, again) = ProfileStore::load(dir.path(), DefaultPersistence::Write);
-    assert!(again.defaults_written.is_empty());
+    assert_eq!(again.defaults_written, [] as [crate::profile::ProfileId; 0]);
     assert_eq!(snapshot(dir.path()), before);
 }
 
@@ -333,7 +336,10 @@ fn missing_defaults_are_written_once() {
 fn missing_defaults_stay_in_memory_until_allowed() {
     let dir = tempfile::tempdir().unwrap();
     let (mut store, report) = ProfileStore::load(dir.path(), DefaultPersistence::MemoryOnly);
-    assert!(report.defaults_written.is_empty());
+    assert_eq!(
+        report.defaults_written,
+        [] as [crate::profile::ProfileId; 0]
+    );
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
     let loaded = store.loaded(&pro_default()).unwrap();
     assert_eq!(loaded.origin, Origin::Builtin(BuiltinReason::Missing));
@@ -425,7 +431,10 @@ fn a_default_with_field_problems_loads_like_any_profile() {
     assert!(report.failed.is_empty());
     let loaded = store.loaded(&pro_default()).unwrap();
     assert_eq!(loaded.origin, Origin::File);
-    assert!(!loaded.problems.is_empty());
+    assert_ne!(
+        loaded.problems,
+        [] as [crate::profile::schema::FieldProblem; 0]
+    );
 }
 
 #[test]
