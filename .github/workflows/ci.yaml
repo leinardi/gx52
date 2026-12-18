@@ -262,7 +262,10 @@ jobs:
       contents: read
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
-      options: --privileged
+      # A precaution, as in the flatpak job: the flatpak install below writes to the installation
+      # the image ships, and a write that renames a directory of an image layer fails on overlayfs
+      # ("Invalid cross-device link"). An anonymous volume keeps the installation off the overlay.
+      options: --privileged --volume /var/lib/flatpak
 
     steps:
       - name: Checkout
