@@ -74,7 +74,7 @@ workspace = true
 # The repository checks the meta-tests run (repo-meta, rust-common). Only here: the application shares
 # none of rust-common's crates (docs/internal/shared-code.md).
 [dependencies]
-repo-meta = { version = "4.2.0", git = "https://github.com/leinardi/rust-common", rev = "e78e6b18bfe4c83a26e209b1ca3ca7143295ed57" }
+repo-meta = { version = "4.2.0", git = "https://github.com/leinardi/rust-common", rev = "0e05f013eca6ca818f2e9dd0d695782d46b55361" }
 
 # The workspace manifests (TOML).
 [dev-dependencies]
