@@ -1,22 +1,29 @@
 #!/usr/bin/env bash
 #
-# Copyright 2026 Roberto Leinardi.
+# MIT License
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Copyright (c) 2026 Roberto Leinardi
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
 #
-# `make release` (docs/internal/release.md, "How to release"): drives one release from the dispatch to the
-# Flathub pull request, with the maintainer's gh login, and stops at the one decision that is
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+# `make release` (app-release.mk): drives one release of the application build-aux/release.conf names,
+# from the dispatch to the Flathub pull request, with the maintainer's gh login, and stops at the one decision that is
 # theirs (approving and merging the bump pull request). Every step is read back from GitHub before
 # it is taken, so a run that stopped (a failed job, a declined prompt, a closed terminal) is resumed
 # by running the same command again, once the cause is fixed:
@@ -31,7 +38,18 @@
 #   4. nothing yet: dispatch release.yaml and wait for it.
 #
 # Then scripts/flathub-release.sh opens (or updates) the Flathub pull request into each of BASES:
-# beta, master, or "beta master". master needs 1.0.0 or later: a 0.x release goes to beta only.
+# master, beta (once the Flathub repository has one), or "beta master". master needs 1.0.0 or
+# later: a 0.x release is refused there, since master is what Flathub publishes as stable.
+#
+# It expects the workflows release.yaml (the dispatch, with the inputs version and dry_run, which
+# opens a release/vX.Y.Z pull request) and release-publish.yaml (the push that merges it), and the CI
+# workflow ci.yaml.
+#
+# FLATHUB=none is the GitHub-only mode: the same steps up to the published release, then nothing on
+# the Flathub side: no lookup and no write, on the first run and on every resumed one. The Flathub
+# steps are then run by hand (a new submission). It is only ever chosen by that variable, never from
+# what a remote holds. While build-aux/flathub/first-submission exists the Flathub repository does
+# not, and it is the only mode.
 #
 # With an empty VERSION the version is the one the Release workflow derives with svu (allowed from
 # 1.0.0 on, scripts/release-policy.sh), read back from GitHub: an open release/vX.Y.Z pull request
@@ -44,12 +62,12 @@
 # current branch (as pushed) and waits for it, and does nothing else.
 #
 # Usage: scripts/release.sh [VERSION] [BASES | --dry-run]   (VERSION: default derived; BASES:
-# default beta)
+# default FLATHUB_BASE of build-aux/release.conf)
 #
-# Environment: ASSUME_YES=1 answers every prompt yes and ASSUME_YES=0 no (otherwise they are read
-# from the terminal, and no terminal is a no). For the tests: GH (default gh), FLATHUB_RELEASE (default
-# scripts/flathub-release.sh), REPOSITORY (default leinardi/gx52), TRUNK (default main)
-# and POLL_SECONDS (default 15).
+# Environment: FLATHUB (empty: the Flathub pull requests too; none: GitHub only), ASSUME_YES=1
+# answers every prompt yes and ASSUME_YES=0 no (otherwise they are read from the terminal, and no
+# terminal is a no). For the tests: GH (default gh), FLATHUB_RELEASE (default
+# flathub-release.sh beside this script), TRUNK (default main) and POLL_SECONDS (default 15).
 
 set -euo pipefail
 
@@ -58,20 +76,32 @@ die() {
 	exit 1
 }
 
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/release-conf.sh
+source "${SCRIPTS}/release-conf.sh"
+load_release_conf "${SCRIPTS}/.."
+
 GH="${GH:-gh}"
-REPOSITORY="${REPOSITORY:-leinardi/gx52}"
 TRUNK="${TRUNK:-main}"
+FLATHUB="${FLATHUB:-}"
+[[ -z "${FLATHUB}" || "${FLATHUB}" == none ]] ||
+	die "FLATHUB is empty (the Flathub pull requests too) or none (GitHub only), not '${FLATHUB}'"
 POLL_SECONDS="${POLL_SECONDS:-15}"
-FLATHUB_RELEASE="${FLATHUB_RELEASE:-$(dirname "${BASH_SOURCE[0]}")/flathub-release.sh}"
+FLATHUB_RELEASE="${FLATHUB_RELEASE:-${SCRIPTS}/flathub-release.sh}"
 
 [[ $# -le 2 ]] || die "usage: release.sh [VERSION] [BASES | --dry-run]"
 VERSION="${1:-}"
-BASES="${2:-beta}"
+BASES="${2:-${FLATHUB_BASE}}"
 DRY_RUN=false
 if [[ "${BASES}" == --dry-run ]]; then
 	DRY_RUN=true
-	BASES=beta
+	BASES="${FLATHUB_BASE}"
 fi
+# While Flathub has no repository for the application, its pull request cannot be opened: the
+# first release goes there by hand, so it is refused before GitHub.
+FIRST_SUBMISSION="${SCRIPTS}/../build-aux/flathub/first-submission"
+[[ "${DRY_RUN}" == true || -n "${FLATHUB}" || ! -e "${FIRST_SUBMISSION}" ]] ||
+	die "Flathub has no repository for the application yet (build-aux/flathub/first-submission): run with FLATHUB=none"
 VERSION_REGEX='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ -z "${VERSION}" || "${VERSION}" =~ ${VERSION_REGEX} ]] ||
 	die "the version must be X.Y.Z (got '${VERSION}')"
@@ -91,9 +121,9 @@ set_version() {
 	TAG="v${VERSION}"
 	BRANCH="release/${TAG}"
 	local base
-	[[ "${DRY_RUN}" == false && "${VERSION}" == 0.* ]] || return 0
+	[[ "${DRY_RUN}" == false && -z "${FLATHUB}" && "${VERSION}" == 0.* ]] || return 0
 	for base in "${BASE_LIST[@]}"; do
-		[[ "${base}" != master ]] || die "${TAG} is a 0.x release: it goes to beta only"
+		[[ "${base}" != master ]] || die "${TAG} is a 0.x release: it never goes to master, Flathub's stable"
 	done
 }
 [[ -z "${VERSION}" ]] || set_version
@@ -197,8 +227,8 @@ see_through() {
 			echo "${what} passed: ${url}"
 			return
 		fi
-		((reruns == 0)) || die "${what} failed again after a re-run (${url}): fix the cause" \
-			"(docs/internal/release.md, \"Recovering a failed run\"), then run make release again"
+		((reruns == 0)) || die "${what} failed again after a re-run (${url}): fix the cause," \
+			"then run make release again"
 		case "${conclusion}" in
 		cancelled)
 			confirm "${what} was cancelled (${url}). Re-run all its jobs?" ||
@@ -208,7 +238,7 @@ see_through() {
 			;;
 		*)
 			confirm "${what} failed (${url}). Re-run its failed jobs (a transient failure)?" ||
-				die "${what} failed: fix the cause (docs/internal/release.md, \"Recovering a failed run\"), then run make release again"
+				die "${what} failed: fix the cause, then run make release again"
 			"${GH}" run rerun "${id}" --repo "${REPOSITORY}" --failed
 			((reruns += 1))
 			;;
@@ -350,7 +380,7 @@ if [[ "${DRY_RUN}" == true ]]; then
 		die "${ref} is not pushed: a dry run runs the branch as GitHub has it"
 	mapfile -t inputs < <(version_input)
 	echo "Dispatching the dry run of ${TAG:-the version svu derives} on ${ref}."
-	id="$(dispatch release.yaml "${ref}" "${inputs[@]}")"
+	id="$(dispatch release.yaml "${ref}" "${inputs[@]}" dry_run=true)"
 	run="$(await_run_id "${id}")"
 	see_through "${run}" "the dry run"
 	exit 0
@@ -383,6 +413,13 @@ for _ in 1 2 3 4 5 6; do
 	[[ -n "$(open_bump)" ]] || die "the release workflow passed, but opened no pull request from ${BRANCH}"
 done
 release_exists || die "the release ${TAG} is still missing: run make release again"
+if [[ "${FLATHUB}" == none ]]; then
+	echo
+	echo "GitHub only (FLATHUB=none): nothing was looked up or pushed on Flathub. The Flathub steps,"
+	echo "by hand, once Flathub has the repository:"
+	echo "  make flathub-pr VERSION=${VERSION} FLATHUB_BASE=<beta or master>"
+	exit 0
+fi
 echo "A Flathub step that fails is resumed with: make release VERSION=${VERSION} FLATHUB_BASE='${BASES}'"
 
 for base in "${BASE_LIST[@]}"; do

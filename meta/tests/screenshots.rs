@@ -13,75 +13,58 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! The metainfo screenshots (docs/internal/release.md, "Screenshots"): every image the metainfo names is a
-//! PNG in `data/screenshots/`, committed with it, and that directory holds no other PNG.
+//! The metainfo screenshots (docs/internal/release.md, "Screenshots"): every image the metainfo names
+//! is a PNG in `data/screenshots/`, committed with it, that directory holds no other PNG, and every
+//! image is under the trunk URL the release gate rewrites off the trunk, so a dry run of a branch
+//! mirrors that branch's screenshots.
 
-use std::collections::BTreeSet;
-use std::fs;
-use std::sync::LazyLock;
-
-use meta::repo;
-use regex::Regex;
+use meta::{edited, repo};
+use repo_meta::flatpak::screenshot_problems;
+use repo_meta::report;
+use repo_meta::scratch::ScratchRepo;
 
 const METAINFO: &str = "data/com.leinardi.gx52.metainfo.xml.in.in";
 const SCREENSHOTS: &str = "data/screenshots";
+const TRUNK: &str = "https://raw.githubusercontent.com/leinardi/gx52/main/data/screenshots/";
 
-/// The PNG signature.
-const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
+#[test]
+fn every_metainfo_screenshot_is_a_committed_png() {
+    let problems = screenshot_problems(&repo(), METAINFO, SCREENSHOTS);
+    assert!(problems.is_empty(), "{}", report(&problems));
+}
 
-/// The repository path of an `<image>` URL under `data/screenshots/`.
-static IMAGE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"<image>[^<]*/(data/screenshots/[a-z0-9-]+\.png)</image>")
-        .unwrap_or_else(|error| panic!("invalid pattern: {error}"))
-});
+/// The negative control: the real metainfo in a repository that has none of its screenshots.
+#[test]
+fn missing_screenshots_are_refused() {
+    let scratch = ScratchRepo::new();
+    let metainfo = repo().read(METAINFO);
+    scratch.write(METAINFO, &metainfo);
+    let problems = screenshot_problems(&scratch.repo(), METAINFO, SCREENSHOTS);
+    assert_eq!(
+        problems.len(),
+        metainfo.matches("<image>").count(),
+        "{}",
+        report(&problems)
+    );
+}
 
-/// The repository paths of the metainfo's screenshots, in order.
-fn metainfo_screenshots(metainfo: &str) -> Vec<String> {
-    IMAGE
-        .captures_iter(metainfo)
-        .map(|captures| captures[1].to_owned())
+/// The images of the metainfo that are not under the trunk URL.
+fn elsewhere(metainfo: &str) -> Vec<&str> {
+    metainfo
+        .split("<image>")
+        .skip(1)
+        .filter(|image| !image.starts_with(TRUNK))
         .collect()
 }
 
 #[test]
-fn every_metainfo_screenshot_is_a_committed_png() {
-    let named = metainfo_screenshots(&repo::read(METAINFO));
-    assert!(!named.is_empty(), "{METAINFO}: no screenshot read");
-    let files: BTreeSet<String> = repo::tracked(&[SCREENSHOTS])
-        .into_iter()
-        .filter(|path| {
-            std::path::Path::new(path)
-                .extension()
-                .is_some_and(|extension| extension == "png")
-        })
-        .collect();
-    let mut problems = Vec::new();
-    for path in &named {
-        if !files.contains(path) {
-            problems.push(format!("{METAINFO} names {path}, which git does not have"));
-            continue;
-        }
-        let bytes = fs::read(repo::path(path))
-            .unwrap_or_else(|error| panic!("cannot read {path}: {error}"));
-        if !bytes.starts_with(PNG_MAGIC) {
-            problems.push(format!("{path} is not a PNG"));
-        }
-    }
-    let named: BTreeSet<&String> = named.iter().collect();
-    for path in &files {
-        if !named.contains(path) {
-            problems.push(format!("{path} is in no <screenshot> of {METAINFO}"));
-        }
-    }
-    assert!(problems.is_empty(), "{}", problems.join("\n"));
-}
-
-#[test]
-fn the_reading_finds_the_image_paths() {
-    let metainfo = "<image>https://example.org/raw/data/screenshots/leds.png</image>\n\
-                    <image>https://example.org/elsewhere/other.png</image>";
-    assert_eq!(
-        metainfo_screenshots(metainfo),
-        ["data/screenshots/leds.png"]
+fn the_screenshots_follow_the_trunk_url() {
+    let metainfo = repo().read(METAINFO);
+    assert!(
+        metainfo.contains("<image>"),
+        "the metainfo lists no screenshots"
     );
+    assert_eq!(elsewhere(&metainfo), Vec::<&str>::new());
+    let tagged = edited(&metainfo, "/main/data/", "/v1.0.0/data/");
+    assert_eq!(elsewhere(&tagged).len(), 1, "a tagged URL is accepted");
 }

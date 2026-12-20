@@ -50,6 +50,22 @@ repos:
       - id: markdownlint-cli2
         additional_dependencies:
           - markdownlint-rule-table-format@1.0.3
+  # Every relative link and fragment in the Markdown resolves, offline: external URLs are not fetched. A
+  # whole-tree check, so it always runs (renaming a heading or deleting a file breaks links in Markdown
+  # nobody touched) and takes its inputs from args rather than from the file list. Pinned to the
+  # pre-commit stage because always_run makes a hook eligible at every installed stage, commit-msg
+  # included. --hidden reaches .github and .agents, which the glob skips otherwise; .gitignore still
+  # applies.
+  - repo: https://github.com/lycheeverse/lychee
+    rev: lychee-v0.24.2
+    hooks:
+      - id: lychee
+        name: lychee
+        args: ["--offline", "--include-fragments", "--no-progress", "--hidden", "--extensions", "md", "."]
+        types: [markdown]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
   # Pinned rather than taken from the system, so a developer machine and CI run the same release.
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
@@ -69,7 +85,7 @@ repos:
   # Every governed source file carries the licence header .license-headers.conf asks for. The hook
   # reads the whole tree on every commit and skips make-common's own files.
   - repo: https://github.com/leinardi/make-common
-    rev: v1.21.0
+    rev: de8f6a84418c54414743055cab2be911fd7b17ab
     hooks:
       - id: check-license-headers
   - repo: local
@@ -134,18 +150,6 @@ repos:
         pass_filenames: false
         require_serial: true
         files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$)'
-      # Every relative link and fragment in the tracked Markdown resolves (meta/tests/docs.rs).
-      # Offline and GTK-free, so it runs on the bare CI runner too. Always runs: renaming a heading
-      # or deleting a file breaks links in Markdown nobody touched. Pinned to the pre-commit stage
-      # because always_run makes a hook eligible at every installed stage, commit-msg included.
-      - id: docs-links
-        name: docs links
-        entry: cargo test --manifest-path meta/Cargo.toml --locked --test docs
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [pre-commit]
       # Dependency-change check, and nothing more: it fires when the dependency graph changes,
       # needs the network for the advisory database, and catches a bad upgrade at the moment it is
       # made. It does not catch an advisory published against a crate nobody touched since: the

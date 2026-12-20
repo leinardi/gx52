@@ -19,28 +19,34 @@
 REPO_ROOT := $(shell git rev-parse --show-toplevel 2>/dev/null || pwd)
 
 MK_COMMON_REPO        ?= leinardi/make-common
-MK_COMMON_VERSION     ?= v1
+MK_COMMON_VERSION     ?= feat/app-release
 
 MK_COMMON_DIR         := $(REPO_ROOT)/.mk
 
 # Shared snippets coming from make-common
-MK_COMMON_FILES       := help.mk pre-commit.mk zensical.mk
+MK_COMMON_FILES       := help.mk pre-commit.mk zensical.mk meson.mk flatpak.mk flathub.mk app-release.mk
+
+# Scripts those snippets and the release workflows run, fetched into scripts/ and committed like the
+# snippets; build-aux/release.conf configures them
+MK_COMMON_SCRIPTS     := app-release-bump.sh flathub-manifest.sh flathub-refs.jq flathub-release.sh \
+  release-conf.sh release-policy.sh release.sh
 
 # zensical.mk in uv mode: the docs site's Zensical from tools/docs/uv.lock, run through uv
 # (make docs-build, make docs-serve); set before the include below
 DOCS_UV_PROJECT       := tools/docs
 
 # Repo-local snippets that are NOT in make-common
-MK_LOCAL_FILES        := audit-deps.mk flathub.mk flatpak.mk meson.mk release.mk rust.mk screenshots.mk verify.mk
+MK_LOCAL_FILES        := audit-deps.mk rust.mk screenshots.mk verify.mk
 
 MK_COMMON_BOOTSTRAP_SCRIPT := $(REPO_ROOT)/scripts/bootstrap-mk-common.sh
 
-# Bootstrap: the script will self-update and fetch the selected .mk snippets
+# Bootstrap: the script will self-update and fetch the selected .mk snippets and scripts
 MK_COMMON_BOOTSTRAP := $(shell "$(MK_COMMON_BOOTSTRAP_SCRIPT)" \
   "$(MK_COMMON_REPO)" \
   "$(MK_COMMON_VERSION)" \
   "$(MK_COMMON_DIR)" \
-  "$(MK_COMMON_FILES)")
+  "$(MK_COMMON_FILES)" \
+  "$(MK_COMMON_SCRIPTS)")
 
 # -----------------------------------------------------------------------------
 # Include shared make logic (fetched from make-common)
@@ -59,7 +65,8 @@ mk-common-update: ## Check for remote updates of shared .mk files
 	  "$(MK_COMMON_REPO)" \
 	  "$(MK_COMMON_VERSION)" \
 	  "$(MK_COMMON_DIR)" \
-	  "$(MK_COMMON_FILES)"
+	  "$(MK_COMMON_FILES)" \
+	  "$(MK_COMMON_SCRIPTS)"
 
 # -----------------------------------------------------------------------------
 # Adding new targets

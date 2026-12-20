@@ -42,8 +42,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # For the cargo-fmt hooks, cargo-machete and the language: system hook that builds meta (docs
-      # links).
+      # For the cargo-fmt hooks, cargo-machete and lychee, which pre-commit builds when its cache has no
+      # environment for it.
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
@@ -185,7 +185,7 @@ jobs:
 
   # cargo-deny with every check, the RustSec advisories included (the database needs the network),
   # on a pull request that changes what it reads or a path the rules do not know; Dependabot's cargo
-  # pull requests qualify. A push or a dispatch skips it: release-gate.yaml audits the commit a
+  # pull requests qualify. A push or a dispatch skips it: the release gate audits the commit a
   # release publishes, and scheduled-scan.yaml audits main weekly. Skipped only on an explicit
   # deps=false.
   audit:

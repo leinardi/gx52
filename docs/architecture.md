@@ -10,7 +10,7 @@ format is in [profiles.md](profiles.md).
 | --- | --- | --- |
 | `gx52` | the repository root (`Cargo.toml`, `src/`), next to `meson.build` | The application: GTK 4 + libadwaita UI, device service, profile store, tray, virtual mouse |
 | `x52` | `x52/` | Protocol encoding over a transport trait, device model (X52 Pro / X52 capabilities and LED set), MFD character set, evdev input map. Pure and unit-tested, no GTK dependency |
-| `meta` | `meta/` | Repository meta-tests: docs links, toolchain pins and hooks, vacuous flags, workspace lints, one version source. Run by cargo only, on the bare CI runner: they read the git checkout. A workspace of its own, see below |
+| `meta` | `meta/` | Repository meta-tests, on rust-common's `repo-meta`: CI and release wiring, toolchain pins and hooks, vacuous flags, workspace lints, one version source. Run by cargo only, on the bare CI runner: they read the git checkout. A workspace of its own, see below |
 
 - **Two workspaces:** `gx52` and `x52` share the root one; `meta` is its own, which the root
   excludes, with its own `Cargo.lock`, `deny.toml` and target directory. The dependencies of the

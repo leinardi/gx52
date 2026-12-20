@@ -1,41 +1,54 @@
 #!/usr/bin/env bash
 #
-# Copyright 2026 Roberto Leinardi.
+# MIT License
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Copyright (c) 2026 Roberto Leinardi
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
 #
-# Turns the stable manifest of a tagged tree (build-aux/com.leinardi.gx52.json) into the manifest
-# of the Flathub repository (docs/internal/release.md, "The Flathub check"). The release attaches it, and
-# every Flathub pull request (scripts/flathub-release.sh) carries it.
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 #
-# Only the app's own source changes: the one `dir` source of the `gx52` module becomes
+# Writes the payload of the Flathub repository from the stable manifest of a tagged tree
+# (build-aux/APP_ID.json). The release attaches it as flathub-payload.tar, and every Flathub pull
+# request (scripts/flathub-release.sh) carries it. A tagged git source of the application does not
+# supply the manifest's local files, so the payload holds them all, at their paths relative to the
+# manifest. APP_ID, MODULE and REPOSITORY are those of build-aux/release.conf:
 #
-#   {"type": "git", "url": "https://github.com/leinardi/gx52.git", "tag": TAG, "commit": COMMIT}
+#   - the manifest, in which only the app's own source changes: the one `dir` source of the MODULE
+#     module becomes
 #
-# in the same place. Everything else (the cargo-sources.json entry, the inline .cargo/config.toml
-# that vendors the crates, the runtime, the SDK extensions and the finish-args) is the tagged
-# manifest's, unchanged.
-# It fails unless the manifest has exactly one `gx52` module with exactly one `dir` source, and
-# leaves no `dir` source anywhere.
+#       {"type": "git", "url": "https://github.com/REPOSITORY.git", "tag": TAG, "commit": COMMIT,
+#        "disable-submodules": true}
 #
-# A dry run builds the result before a tag exists: with --source-dir PATH the `dir` source stays
-# as it is (its `skip` list included) but points at PATH (the checkout of the tree being released,
-# relative to where the manifest is written), and everything else is the same.
+#     in the same place (a submodule is not part of the payload); everything else (the
+#     cargo-sources.json entry, the inline .cargo/config.toml that vendors the crates, the runtime,
+#     the SDK extensions, the finish-args and the modules) is the tagged manifest's, unchanged;
+#   - every file it refers to, and every file those refer to (cargo-sources.json, module files and
+#     their patches), found by scripts/flathub-refs.jq.
 #
-# Usage: scripts/flathub-manifest.sh MANIFEST TAG COMMIT
-#        scripts/flathub-manifest.sh MANIFEST --source-dir PATH
-# Writes the manifest to stdout, indented with four spaces as Flathub's manifests are.
+# It fails unless the manifest has exactly one MODULE module with exactly one `dir` source, when a
+# `dir` source or another local source is left anywhere, when a referenced file is missing, and
+# when a path a file names leads outside the payload (absolute, or above the manifest's directory) or
+# is one flathub-release.sh would refuse: every file but the manifest and cargo-sources.json is under
+# modules/ or patches/.
+# The payload directory must not exist yet or be empty; nothing is left in it on a failure.
+#
+# Usage: scripts/flathub-manifest.sh MANIFEST TAG COMMIT PAYLOAD_DIR
+# Writes the manifest indented with four spaces, as Flathub's manifests are, and lists the payload.
 
 set -euo pipefail
 
@@ -44,37 +57,103 @@ die() {
 	exit 1
 }
 
-REPOSITORY_URL=https://github.com/leinardi/gx52.git
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/release-conf.sh
+source "${SCRIPTS}/release-conf.sh"
+load_release_conf "${SCRIPTS}/.."
 
-[[ $# -eq 3 ]] || die "usage: flathub-manifest.sh MANIFEST TAG COMMIT | MANIFEST --source-dir PATH"
+REPOSITORY_URL="https://github.com/${REPOSITORY}.git"
+REFS="${SCRIPTS}/flathub-refs.jq"
+
+[[ $# -eq 4 ]] || die "usage: flathub-manifest.sh MANIFEST TAG COMMIT PAYLOAD_DIR"
 MANIFEST="$1"
+TAG="$2"
+COMMIT="$3"
+PAYLOAD="$4"
 [[ -f "${MANIFEST}" ]] || die "${MANIFEST} is not a file"
+[[ "$(basename "${MANIFEST}")" == "${APP_ID}.json" ]] || die "the manifest is not called ${APP_ID}.json: ${MANIFEST}"
 command -v jq >/dev/null || die "jq is not on PATH"
-
-if [[ "$2" == --source-dir ]]; then
-	[[ -n "$3" ]] || die "--source-dir needs a path"
-	SOURCE="$(jq -n --arg path "$3" '{type: "dir", path: $path}')"
-else
-	TAG="$2"
-	COMMIT="$3"
-	[[ "${TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
-		die "the tag must be vX.Y.Z (got '${TAG}')"
-	[[ "${COMMIT}" =~ ^[0-9a-f]{40}$ ]] || die "the commit must be a full 40-hex SHA (got '${COMMIT}')"
-	SOURCE="$(jq -n --arg url "${REPOSITORY_URL}" --arg tag "${TAG}" --arg commit "${COMMIT}" \
-		'{type: "git", url: $url, tag: $tag, commit: $commit}')"
+[[ "${TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+	die "the tag must be vX.Y.Z (got '${TAG}')"
+[[ "${COMMIT}" =~ ^[0-9a-f]{40}$ ]] || die "the commit must be a full 40-hex SHA (got '${COMMIT}')"
+if [[ -e "${PAYLOAD}" ]]; then
+	[[ -d "${PAYLOAD}" && -z "$(ls -A "${PAYLOAD}")" ]] || die "${PAYLOAD} exists and is not an empty directory"
 fi
 
-jq --indent 4 --argjson source "${SOURCE}" '
+ROOT="$(cd "$(dirname "${MANIFEST}")" && pwd -P)"
+PAYLOAD="$(realpath -m "${PAYLOAD}")"
+NAME="$(basename "${MANIFEST}")"
+SOURCE="$(jq -n --arg url "${REPOSITORY_URL}" --arg tag "${TAG}" --arg commit "${COMMIT}" \
+	'{type: "git", url: $url, tag: $tag, commit: $commit, "disable-submodules": true}')"
+
+# Written into a staging directory next to the payload, moved there only once complete.
+mkdir -p "$(dirname "${PAYLOAD}")"
+STAGE="$(mktemp -d "${PAYLOAD}.stage.XXXXXX")"
+trap 'rm -rf "${STAGE}"' EXIT
+
+# -e: an empty file gives no result, which jq alone calls a success.
+jq -e --indent 4 --arg module "${MODULE}" --argjson source "${SOURCE}" '
 	def is_dir: type == "object" and .type == "dir";
 	if (.modules | type) != "array" then error("the manifest has no modules list") else . end
-	| ([.modules[] | select(type == "object" and .name == "gx52")] | length) as $apps
-	| if $apps != 1 then error("the manifest has \($apps) gx52 modules, expected 1") else . end
+	| ([.modules[] | select(type == "object" and .name == $module)] | length) as $apps
+	| if $apps != 1 then error("the manifest has \($apps) \($module) modules, expected 1") else . end
 	| .modules |= map(
-		if type == "object" and .name == "gx52" then
+		if type == "object" and .name == $module then
 			([.sources[]? | select(is_dir)] | length) as $dirs
-			| if $dirs != 1 then error("the gx52 module has \($dirs) dir sources, expected 1") else . end
-			| .sources |= map(if is_dir then (if $source.type == "dir" then . + {path: $source.path} else $source end) else . end)
+			| if $dirs != 1 then error("the \($module) module has \($dirs) dir sources, expected 1") else . end
+			| .sources |= map(if is_dir then $source else . end)
 		else . end)
-	| if $source.type != "dir" and ([.. | select(is_dir)] | length) > 0
-		then error("a dir source is left outside the gx52 module") else . end
-' "${MANIFEST}" || die "could not migrate ${MANIFEST}"
+' "${MANIFEST}" >"${STAGE}/${NAME}" || die "could not migrate ${MANIFEST}"
+
+# The files of the payload, relative to the manifest's directory: a queue of JSON files whose
+# references are read in turn. A path is resolved against the directory of the file naming it.
+# A file may be named both as it is and as JSON, so what is copied and what is read are kept apart.
+declare -A SEEN=(["${NAME}"]=1) READ=(["${NAME}"]=1)
+QUEUE=("${NAME}")
+while ((${#QUEUE[@]} > 0)); do
+	file="${QUEUE[0]}"
+	QUEUE=("${QUEUE[@]:1}")
+	# The migrated manifest is read from the stage, every other file from the tree.
+	if [[ "${file}" == "${NAME}" ]]; then
+		read_from="${STAGE}/${NAME}"
+	else
+		read_from="${ROOT}/${file}"
+	fi
+	# An empty file refers to nothing, and jq calls that a success.
+	jq -e -s 'length == 1' "${read_from}" >/dev/null || die "${file} does not hold one JSON document"
+	refs="$(jq -r -f "${REFS}" "${read_from}")" || die "${file} is not a JSON manifest or module file"
+	while IFS=$'\t' read -r kind path; do
+		[[ -n "${kind}" ]] || continue
+		[[ "${kind}" != local ]] || die "${file} names the local source '${path}', which a payload cannot hold"
+		[[ "${path}" != /* ]] || die "${file} names '${path}', outside the payload"
+		dir="$(dirname "${file}")"
+		# -s: the name the manifest uses, which the payload must have, not the one a symlink leads to.
+		relative="$(realpath -m -s --relative-to="${ROOT}" "${ROOT}/${dir}/${path}")"
+		[[ "${relative}" != .. && "${relative}" != ../* ]] ||
+			die "${file} names '${path}', outside the payload"
+		payload_file_allowed "${relative}" ||
+			die "${file} names '${path}', which a payload cannot hold: its files are ${APP_ID}.json, cargo-sources.json and what is under modules/ and patches/, with no hidden or oddly named one"
+		[[ -f "${ROOT}/${relative}" ]] || die "${file} names '${path}', which does not exist"
+		[[ "$(realpath "${ROOT}/${relative}")" == "${ROOT}/${relative}" ]] ||
+			die "${file} names '${path}', which is a symlink or behind one"
+		if [[ -z "${SEEN[${relative}]:-}" ]]; then
+			SEEN["${relative}"]=1
+			mkdir -p "${STAGE}/$(dirname "${relative}")"
+			cp "${ROOT}/${relative}" "${STAGE}/${relative}"
+		fi
+		if [[ "${kind}" == json && -z "${READ[${relative}]:-}" ]]; then
+			READ["${relative}"]=1
+			QUEUE+=("${relative}")
+		fi
+	done <<<"${refs}"
+done
+
+# No dir source may be left anywhere: the build would read a directory Flathub does not have.
+if (($(jq '[.. | objects | select(.type? == "dir")] | length' "${STAGE}/${NAME}") > 0)); then
+	die "a dir source is left outside the ${MODULE} module"
+fi
+
+mkdir -p "${PAYLOAD}"
+cp -R "${STAGE}/." "${PAYLOAD}/"
+echo "flathub-manifest: the payload of ${TAG} in ${PAYLOAD}:"
+(cd "${PAYLOAD}" && find . -type f -printf '%P\n' | LC_ALL=C sort)

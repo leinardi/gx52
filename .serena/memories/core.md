@@ -29,9 +29,10 @@ src/
   zones.rs                    # time zones for the MFD clocks (jiff)
 x52/src/            # no GTK: command (range-checked constructors), transport trait, charset
                     #   (MFD), clock, input codes, device ids, state
-meta/               # own workspace (Cargo.lock, deny.toml): repository meta-tests (headers, docs links, CI gates, version, translations)
+meta/               # own workspace (Cargo.lock, deny.toml): repository meta-tests on rust-common's repo-meta (CI gates, release wiring, version, translations)
 data/               # .blp UI, gresource, gschema, desktop, metainfo, icons
-build-aux/          # Flatpak manifests (stable + Devel), cargo-sources.json (generated)
+build-aux/          # Flatpak manifests (stable + Devel), cargo-sources.json (generated),
+                    #   release.conf (read by the shared release tooling; docs/internal/shared-code.md)
 docs/               # architecture, protocol, profiles, release, roadmap, rewrite-analysis, spikes
 ```
 

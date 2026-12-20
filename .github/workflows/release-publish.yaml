@@ -5,13 +5,14 @@ name: Release publish
 #
 #   decide   gh-reusable-workflows' release-on-merge: the push is the merge of the one bump commit
 #            of version-bump-pr's pull request, and CI passed on the merge commit.
-#   gate     release-gate.yaml on the merge commit: the Flathub-style build, meson test and the
-#            linters on x86_64 and aarch64, and the advisory audit. A failure stops here: no tag exists yet, so the version
-#            is never published and the next bump drops its metainfo entry.
-#   flathub  flathub-check.yaml, next to the gate: the Flathub manifest of the tag (git source)
-#            and cargo-sources.json, linted; pushed nowhere.
-#   assets   the bundles and the two Flathub files merged into the one flat artifact the release
-#            attaches.
+#   gate     flatpak-release-gate on the merge commit: the Flathub-style build, meson test and the
+#            linters on x86_64 and aarch64, and the advisory audit. A failure stops here: no tag
+#            exists yet, so the version is never published and the next bump drops its metainfo
+#            entry.
+#   flathub  flathub-check, next to the gate: the payload of the Flathub pull request (the manifest
+#            of the tag with a git source, and what it needs), linted; pushed nowhere.
+#   assets   flatpak-release-assets: the two bundles and the payload as the one artifact the release
+#            attaches, its list checked.
 #   publish  gh-reusable-workflows' simple-tag-and-release: the vX.Y.Z tag on the merge commit,
 #            created by publishing the release with its assets; a 0.x release is a pre-release.
 #
@@ -44,7 +45,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/release-on-merge.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
+    uses: leinardi/gh-reusable-workflows/.github/workflows/release-on-merge.yaml@ebe0cdc47f60e81a1cd267aa3dfdba19a0508fb3 # feat/flatpak-release
     with:
       version_command: make -s release-version
       allowed_files: Cargo.toml Cargo.lock meson.build data/com.leinardi.gx52.metainfo.xml.in.in
@@ -57,57 +58,39 @@ jobs:
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: read
-    uses: ./.github/workflows/release-gate.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@ebe0cdc47f60e81a1cd267aa3dfdba19a0508fb3 # feat/flatpak-release
+    with:
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      rust_toolchain: 1.100.1
+      # The newest flatpak-builder entry of ci.yaml; the gate saves none.
+      restore_cache: true
 
   flathub:
     needs: decide
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: read
-    uses: ./.github/workflows/flathub-check.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@ebe0cdc47f60e81a1cd267aa3dfdba19a0508fb3 # feat/flatpak-release
     with:
       tag: ${{ needs.decide.outputs.tag }}
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      # The payload names a tag that does not exist yet; the dry run builds it.
+      build_payload: false
 
   # simple-tag-and-release attaches the files of one artifact.
   assets:
     needs: [decide, gate, flathub]
     if: needs.decide.outputs.release == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions: {}
-
-    steps:
-      - name: Merge the release assets
-        uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-assets
-          pattern: "{gx52-bundle-*,flathub-files}"
-          retention-days: 7
-
-      # The merge only fails when nothing matches: a renamed or shrunk upload would still publish,
-      # with a missing asset under a tag that can never move. So the merged list is checked.
-      - name: Download the release assets
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: release-assets
-          path: release-assets
-
-      - name: Check the release assets
-        run: |
-          set -euo pipefail
-          want=$(printf '%s\n' cargo-sources.json com.leinardi.gx52.json gx52-aarch64.flatpak gx52-x86_64.flatpak | sort)
-          have=$(find release-assets -mindepth 1 -printf '%P\n' | sort)
-          if [ "$have" != "$want" ]; then
-            printf 'The release assets are:\n%s\nwant:\n%s\n' "$have" "$want" >&2
-            exit 1
-          fi
+    permissions:
+      contents: read
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@ebe0cdc47f60e81a1cd267aa3dfdba19a0508fb3 # feat/flatpak-release
 
   publish:
     needs: [decide, assets]
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/simple-tag-and-release.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
+    uses: leinardi/gh-reusable-workflows/.github/workflows/simple-tag-and-release.yaml@ebe0cdc47f60e81a1cd267aa3dfdba19a0508fb3 # feat/flatpak-release
     with:
       version: ${{ needs.decide.outputs.tag }}
       prerelease: ${{ startsWith(needs.decide.outputs.tag, 'v0.') }}
