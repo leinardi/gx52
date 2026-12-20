@@ -20,15 +20,17 @@
 
 use std::path::Path;
 
-use meta::{edited, repo};
+use meta::{document, edited, repo};
+use repo_meta::flatpak::newest_release;
 use repo_meta::report;
 use repo_meta::scratch::ScratchRepo;
 use repo_meta::toolchain::make_value;
-use repo_meta::yaml::{self, Value};
+use repo_meta::yaml::Value;
 use toml::Table;
 
 const CONF: &str = "build-aux/release.conf";
 const STABLE: &str = "build-aux/com.leinardi.gx52.json";
+const METAINFO: &str = "data/com.leinardi.gx52.metainfo.xml.in.in";
 const DEVEL: &str = "build-aux/com.leinardi.gx52.Devel.json";
 
 /// The files the scripts read, and the scripts.
@@ -38,17 +40,13 @@ const FILES: [&str; 10] = [
     "Cargo.toml",
     "Cargo.lock",
     "meson.build",
-    "data/com.leinardi.gx52.metainfo.xml.in.in",
+    METAINFO,
     "scripts/release-conf.sh",
     "scripts/release-policy.sh",
     "scripts/app-release-bump.sh",
     "scripts/flathub-manifest.sh",
 ];
 const REFS: &str = "scripts/flathub-refs.jq";
-
-fn manifest(file: &str) -> Value {
-    yaml::parse(file, &repo().read(file)).unwrap_or_else(|problem| panic!("{problem}"))
-}
 
 /// What `conf` says that the repository does not.
 fn conf_problems(conf: &str) -> Vec<String> {
@@ -69,11 +67,11 @@ fn conf_problems(conf: &str) -> Vec<String> {
     let key = |name: &str| make_value(conf, name).unwrap_or_default();
     let (app, module) = (key("APP_ID"), key("MODULE"));
     let id = |file: &str| {
-        let manifest = manifest(file);
+        let manifest = document(file);
         let id = manifest.get("id").or_else(|| manifest.get("app-id"));
         id.and_then(Value::as_str).unwrap_or_default().to_owned()
     };
-    let modules: Vec<Value> = manifest(STABLE)
+    let modules: Vec<Value> = document(STABLE)
         .get("modules")
         .and_then(Value::as_array)
         .cloned()
@@ -82,26 +80,71 @@ fn conf_problems(conf: &str) -> Vec<String> {
         .iter()
         .filter(|entry| entry.get("name").and_then(Value::as_str) == Some(module.as_str()))
         .count();
-    [
+    let metainfo = format!("data/{app}.metainfo.xml.in.in");
+    let mut agree = vec![
         ("APP_ID", app == id(STABLE)),
         ("APP_ID, with .Devel,", format!("{app}.Devel") == id(DEVEL)),
+        // The metainfo's own <id> is a placeholder, which Meson fills from this.
         (
             "APP_ID",
             repo()
-                .path(&format!("data/{app}.metainfo.xml.in.in"))
-                .is_file(),
+                .read("meson.build")
+                .contains(&format!("\nbase_id = '{app}'\n")),
         ),
+        ("APP_ID", repo().path(&metainfo).is_file()),
         ("MODULE", module == package("name")),
         ("MODULE", named == 1),
         (
             "REPOSITORY",
             format!("https://github.com/{}", key("REPOSITORY")) == package("repository"),
         ),
+    ];
+    // The version files of the workflows: the bump writes the metainfo of APP_ID.
+    for files in version_files() {
+        agree.push((
+            "APP_ID, in the workflows,",
+            files
+                .iter()
+                .any(|file| file.ends_with(".metainfo.xml.in.in"))
+                && files
+                    .iter()
+                    .all(|file| !file.ends_with(".metainfo.xml.in.in") || *file == metainfo),
+        ));
+    }
+    agree
+        .into_iter()
+        .filter(|(_, agrees)| !agrees)
+        .map(|(name, _)| format!("{CONF}: {name} is not this repository's"))
+        .collect()
+}
+
+/// The version files as the release workflows name them: the files the bump may change, those its merge
+/// may, and those whose push starts the publish run.
+fn version_files() -> [Vec<String>; 3] {
+    let release = document(".github/workflows/release.yaml");
+    let publish = document(".github/workflows/release-publish.yaml");
+    let allowed = |workflow: &Value, job: &str| {
+        workflow
+            .pointer(&format!("/jobs/{job}/with/allowed_files"))
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect()
+    };
+    let paths = publish
+        .pointer("/on/push/paths")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    [
+        allowed(&release, "bump"),
+        allowed(&publish, "decide"),
+        paths,
     ]
-    .into_iter()
-    .filter(|(_, agrees)| !agrees)
-    .map(|(name, _)| format!("{CONF}: {name} is not this repository's"))
-    .collect()
 }
 
 #[test]
@@ -115,6 +158,12 @@ fn the_release_configuration_names_this_application() {
     ] {
         assert!(!conf_problems(&edited(&conf, from, to)).is_empty(), "{to}");
     }
+    // Another APP_ID is refused for each of the three lists of the workflows too.
+    let other = conf_problems(&edited(&conf, "com.leinardi.gx52", "com.leinardi.other"));
+    let workflows = other
+        .iter()
+        .filter(|problem| problem.contains("in the workflows"));
+    assert_eq!(workflows.count(), 3, "{other:#?}");
 }
 
 /// A repository with the files a release reads, the real ones, at its last release. cargo-sources.json
@@ -141,10 +190,53 @@ fn release_repository() -> ScratchRepo {
     scratch
 }
 
-fn version() -> String {
-    make_value(&repo().read("Cargo.toml"), "version")
-        .map(|version| version.trim_matches('"').to_owned())
-        .expect("Cargo.toml has a version")
+/// The next patch release after `version`. Never made by adding a digit: 1.2.0 would give 1.2.00, which
+/// the scripts refuse, and this test would then fail on the merge of every X.Y.0 release.
+fn next_patch(version: &str) -> String {
+    let (line, patch) = version
+        .rsplit_once('.')
+        .unwrap_or_else(|| panic!("{version} is not X.Y.Z"));
+    let patch: u32 = patch
+        .parse()
+        .unwrap_or_else(|error| panic!("the patch of {version}: {error}"));
+    format!("{line}.{}", patch + 1)
+}
+
+#[test]
+fn the_next_patch_is_a_strict_version() {
+    for (version, want) in [("1.1.2", "1.1.3"), ("1.2.0", "1.2.1"), ("1.2.9", "1.2.10")] {
+        assert_eq!(next_patch(version), want);
+    }
+}
+
+/// [`release_repository`] with the version of the real files set to `version`.
+fn released(version: &str) -> ScratchRepo {
+    let current = newest_release(&repo().read(METAINFO)).expect("the metainfo has a release");
+    let scratch = release_repository();
+    for (file, quoted) in [
+        ("Cargo.toml", format!("\nversion = \"{current}\"")),
+        (
+            "Cargo.lock",
+            format!("name = \"gx52\"\nversion = \"{current}\""),
+        ),
+        ("meson.build", format!("version: '{current}'")),
+        (METAINFO, format!("<release version=\"{current}\"")),
+    ] {
+        let content = scratch.read(file);
+        assert!(content.contains(&quoted), "{file} lacks {quoted:?}");
+        let other = quoted.replace(&current, version);
+        scratch.write(file, &content.replacen(&quoted, &other, 1));
+    }
+    scratch.git(&["add", "-A"]);
+    scratch.git(&[
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(test): the version",
+    ]);
+    scratch.git(&["tag", &format!("v{version}")]);
+    scratch
 }
 
 /// Runs a script of `scratch` there: whether it succeeded, and what it printed.
@@ -155,25 +247,29 @@ fn run(scratch: &ScratchRepo, script: &str, args: &[&str]) -> (bool, String) {
 }
 
 /// The shared scripts take the real files: the configuration, the version policy after 1.0.0, the bump
-/// of the four version files, and the payload of the stable manifest.
+/// of the four version files, and the payload of the stable manifest. At the version the files carry, and
+/// at one ending in .0.
 #[test]
 fn the_shared_scripts_accept_the_real_files() {
-    let scratch = release_repository();
-    let version = version();
-    scratch.git(&["tag", &format!("v{version}")]);
-    let next = format!("{version}0");
+    let current = newest_release(&repo().read(METAINFO)).expect("the metainfo has a release");
+    for version in [current.as_str(), "7.8.0"] {
+        accept_the_real_files(&released(version), &next_patch(version));
+    }
+}
+
+fn accept_the_real_files(scratch: &ScratchRepo, next: &str) {
     let commit = "0123456789abcdef0123456789abcdef01234567";
     let tag = format!("v{next}");
     for (script, args) in [
         ("release-conf.sh", &[][..]),
         ("release-policy.sh", &[]),
-        ("app-release-bump.sh", &[next.as_str()]),
+        ("app-release-bump.sh", &[next]),
         (
             "flathub-manifest.sh",
             &[STABLE, tag.as_str(), commit, "payload"],
         ),
     ] {
-        let (succeeded, printed) = run(&scratch, script, args);
+        let (succeeded, printed) = run(scratch, script, args);
         assert!(succeeded, "{script}: {printed}");
     }
     let problems = [
@@ -183,10 +279,7 @@ fn the_shared_scripts_accept_the_real_files() {
             format!("name = \"gx52\"\nversion = \"{next}\""),
         ),
         ("meson.build", format!("version: '{next}'")),
-        (
-            "data/com.leinardi.gx52.metainfo.xml.in.in",
-            format!("<release version=\"{next}\""),
-        ),
+        (METAINFO, format!("<release version=\"{next}\"")),
         (
             "payload/com.leinardi.gx52.json",
             "\"url\": \"https://github.com/leinardi/gx52.git\"".to_owned(),

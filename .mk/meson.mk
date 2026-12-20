@@ -32,6 +32,10 @@ MK_COMMON_MESON_INCLUDED := 1
 
 # The application: APP_ID, MODULE and the rest of build-aux/release.conf (plain KEY=value lines; the
 # README, "The release configuration"). Without the file only the targets that need a key fail.
+# A FLATHUB_BASE from the environment wins over the file's, as one on the command line does.
+ifeq ($(origin FLATHUB_BASE),environment)
+override FLATHUB_BASE := $(FLATHUB_BASE)
+endif
 -include $(REPO_ROOT)/build-aux/release.conf
 # make would take what the scripts refuse (a key set twice, or one that does not exist), so the scripts'
 # own reader checks the file first. Without that script no key is read.

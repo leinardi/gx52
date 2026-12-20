@@ -85,7 +85,7 @@ repos:
   # Every governed source file carries the licence header .license-headers.conf asks for. The hook
   # reads the whole tree on every commit and skips make-common's own files.
   - repo: https://github.com/leinardi/make-common
-    rev: de8f6a84418c54414743055cab2be911fd7b17ab
+    rev: 18bc3458bc518ee791fba4ceb5b0b3530b29096b
     hooks:
       - id: check-license-headers
   - repo: local

@@ -171,7 +171,7 @@ the trunk was renamed `main` and `master` deleted.
 ## How to release
 
 ```bash
-make release-dry-run [VERSION=X.Y.Z]                # optional: the dry run of the current branch
+make release-dry-run [VERSION=X.Y.Z]                # the dry run; needed when the payload changed
 make release [VERSION=X.Y.Z]                        # beta (FLATHUB_BASE=master or "beta master")
 make flathub-merge                                  # after Flathub's test build of the beta PR
 make flathub-promote VERSION=X.Y.Z                  # 1.0.0 or later: the same release to stable
@@ -280,7 +280,8 @@ A dry run also builds the payload on both architectures from a clean directory, 
 checkout next to it, as Flathub will: the tag does not exist yet, so the app's source is a temporary
 local repository that holds the bumped tree. The gate builds the checkout, so only this proves that
 the payload is complete. The publish run leaves it out (`build_payload: false`): run the dry run
-before a release whose manifest changed. The check pushes nothing and reaches no secret.
+before a release that changes `Cargo.lock`, the manifests or anything in `build-aux/`. The check
+pushes nothing and reaches no secret.
 
 ## The Flathub pull requests
 
