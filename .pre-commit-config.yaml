@@ -52,7 +52,7 @@ repos:
           - markdownlint-rule-table-format@1.0.3
   # Pinned rather than taken from the system, so a developer machine and CI run the same release.
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         args: ["-x"]
