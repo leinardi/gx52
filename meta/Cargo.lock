@@ -305,7 +305,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 [[package]]
 name = "repo-meta"
 version = "4.2.0"
-source = "git+https://github.com/leinardi/rust-common?rev=f27d716b938aaca62df70ff56757130981c94bf3#f27d716b938aaca62df70ff56757130981c94bf3"
+source = "git+https://github.com/leinardi/rust-common?rev=5fef5b0ef81281b55fd7b2dbe8807a34c4356b91#5fef5b0ef81281b55fd7b2dbe8807a34c4356b91"
 dependencies = [
  "regex",
  "serde-saphyr",
@@ -444,7 +444,7 @@ dependencies = [
 [[package]]
 name = "testenv-core"
 version = "4.2.0"
-source = "git+https://github.com/leinardi/rust-common?rev=f27d716b938aaca62df70ff56757130981c94bf3#f27d716b938aaca62df70ff56757130981c94bf3"
+source = "git+https://github.com/leinardi/rust-common?rev=5fef5b0ef81281b55fd7b2dbe8807a34c4356b91#5fef5b0ef81281b55fd7b2dbe8807a34c4356b91"
 dependencies = [
  "jiff",
  "regex",
