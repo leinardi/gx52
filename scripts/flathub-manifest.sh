@@ -157,7 +157,9 @@ if (($(jq '[.. | objects | select(.type? == "dir")] | length' "${STAGE}/${NAME}"
 	die "a dir source is left outside the ${MODULE} module"
 fi
 
-mkdir -p "${PAYLOAD}"
-cp -R "${STAGE}/." "${PAYLOAD}/"
+# A rename, so a failure leaves no half-written payload that the next run would refuse.
+chmod "$(printf '%o' $((0777 & ~$(umask))))" "${STAGE}"
+[[ ! -d "${PAYLOAD}" ]] || rmdir "${PAYLOAD}"
+mv -T "${STAGE}" "${PAYLOAD}"
 echo "flathub-manifest: the payload of ${TAG} in ${PAYLOAD}:"
 (cd "${PAYLOAD}" && find . -type f -printf '%P\n' | LC_ALL=C sort)

@@ -76,8 +76,8 @@ Tick an item off, or delete it, in the commit that does it.
 - [x] `docs/internal/release.md`: the release specification (rewrite analysis, section 9).
 - [x] `.github/workflows/release.yaml`, implementing [release.md](release.md): `release.yaml`,
       `release-publish.yaml`, `release-gate.yaml` and `flathub-check.yaml`, on gh-reusable-workflows'
-      version-bump-pr, release-on-merge and simple-tag-and-release (M8). The gate and the Flathub check
-      have since moved there too ([shared-code.md](shared-code.md)).
+      version-bump-pr, release-on-merge and simple-tag-and-release (M8). The gate and the Flathub
+      check have since moved there too ([shared-code.md](shared-code.md)).
 - [x] `scheduled-scan.yaml`: cargo-deny on the trunk every week, and a check that fails when
       Flathub has a newer GNOME runtime than the manifests (rewrite analysis, section 8). On
       `main` since M9 ([release.md](release.md#dispatching)).

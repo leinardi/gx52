@@ -413,9 +413,11 @@ ${failed}"
 	while read -r line; do
 		echo "  ${line}"
 	done <<<"${checks}"
+	# Only the link of Flathub's bot for this application: anyone may comment on the pull request.
 	local ref
-	ref="$("${GH}" pr view "${url}" --repo "${FLATHUB_REPO}" --json comments --jq '.comments[].body' |
-		grep -oE 'https://dl\.flathub\.org/build-repo/[0-9]+/[^ )>"]+\.flatpakref' | tail -n 1 || true)"
+	ref="$("${GH}" pr view "${url}" --repo "${FLATHUB_REPO}" --json comments \
+		--jq '.comments[] | select(.author.login == "flathubbot") | .body' |
+		grep -oE "https://dl\.flathub\.org/build-repo/[0-9]+/${APP_ID//./\\.}\.flatpakref" | tail -n 1 || true)"
 	if [[ -n "${ref}" ]]; then
 		echo "Try the test build: flatpak install --user ${ref}"
 	fi
