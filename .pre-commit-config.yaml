@@ -81,12 +81,13 @@ repos:
         additional_dependencies: ["prettier@3.9.9"]
         files: \.(yml|yaml)$
         args: ["--write"]
-  # The Rust workspace. Every command is workspace-wide, so every member is held to the same lints,
-  # and --locked, so Cargo.lock is what gets tested. clippy and the tests need the GTK 4 and
+  # The two Rust workspaces: the application's (gx52, x52) and, in the -meta hooks, the meta-tests'.
+  # Every command is workspace-wide, so every member is held to the same lints, and --locked, so
+  # each Cargo.lock is what gets tested. The application's clippy and tests need the GTK 4 and
   # libadwaita development files on the host; CI skips these two in its pre-commit job and runs
-  # clippy inside the GNOME SDK (sdk-checks), the tests of gx52 and x52 in the Flatpak build's
-  # meson test (flatpak) and the meta-tests on the bare runner (meta). The toolchain comes from
-  # rust-toolchain.toml.
+  # clippy inside the GNOME SDK (sdk-checks) and the tests in the Flatpak build's meson test
+  # (flatpak). It skips the meta-tests' two as well, which run in a job of their own (meta). The
+  # toolchain comes from rust-toolchain.toml.
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -95,6 +96,13 @@ repos:
         language: system
         pass_filenames: false
         files: '(\.rs$|^rustfmt\.toml$|^rust-toolchain\.toml$)'
+        exclude: ^meta/
+      - id: cargo-fmt-meta
+        name: cargo fmt (meta)
+        entry: cargo fmt --manifest-path meta/Cargo.toml --all --check
+        language: system
+        pass_filenames: false
+        files: '(^meta/.*\.rs$|^rustfmt\.toml$|^rust-toolchain\.toml$)'
       - id: cargo-clippy
         name: cargo clippy
         entry: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -102,9 +110,26 @@ repos:
         pass_filenames: false
         require_serial: true
         files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^clippy\.toml$|^rust-toolchain\.toml$)'
+        exclude: ^meta/
+      - id: cargo-clippy-meta
+        name: cargo clippy (meta)
+        entry: cargo clippy --manifest-path meta/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: '(^meta/.*\.rs$|^meta/Cargo\.(toml|lock)$|^clippy\.toml$|^rust-toolchain\.toml$)'
       - id: cargo-test
         name: cargo test
         entry: cargo test --workspace --locked
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$)'
+        exclude: ^meta/
+      # Every Rust source and manifest triggers it, not only meta's: the meta-tests read them all.
+      - id: cargo-test-meta
+        name: cargo test (meta)
+        entry: cargo test --manifest-path meta/Cargo.toml --workspace --locked
         language: system
         pass_filenames: false
         require_serial: true
@@ -115,7 +140,7 @@ repos:
       # because always_run makes a hook eligible at every installed stage, commit-msg included.
       - id: docs-links
         name: docs links
-        entry: cargo test --locked -p meta --test docs
+        entry: cargo test --manifest-path meta/Cargo.toml --locked --test docs
         language: system
         pass_filenames: false
         always_run: true
@@ -133,7 +158,15 @@ repos:
         pass_filenames: false
         require_serial: true
         files: '((^|/)Cargo\.(toml|lock)$|^deny\.toml$)'
-  # Unused dependencies in every workspace member's Cargo.toml. Upstream triggers it on manifest
+        exclude: ^meta/
+      - id: cargo-deny-meta
+        name: cargo deny (meta)
+        entry: cargo deny --manifest-path meta/Cargo.toml --workspace check
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: ^meta/(Cargo\.(toml|lock)|deny\.toml)$
+  # Unused dependencies in every Cargo.toml, of both workspaces. Upstream triggers it on manifest
   # changes only; deleting the last `use` of a crate in a .rs file is what usually makes a
   # dependency unused, so Rust sources trigger it too.
   - repo: https://github.com/bnjbvr/cargo-machete

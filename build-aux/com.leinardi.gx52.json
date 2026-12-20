@@ -22,7 +22,7 @@
             "buildsystem": "meson",
             "builddir": true,
             "sources": [
-                { "type": "dir", "path": "..", "skip": ["_build", "_flathub", "_flatpak", "target"] },
+                { "type": "dir", "path": "..", "skip": ["_build", "_flathub", "_flatpak", "meta/target", "target"] },
                 "cargo-sources.json",
                 {
                     "type": "inline",

@@ -9,7 +9,8 @@ Tick an item off, or delete it, in the commit that does it.
 
 ## Needs the Cargo workspace
 
-- [x] Root `Cargo.toml` with the `gx52` (root package), `x52` and `meta` members, `rust-version`
+- [x] Root `Cargo.toml` with the `gx52` (root package) and `x52` members (`meta` has its own
+      workspace), `rust-version`
       equal to `rust-toolchain.toml`, and `[workspace.lints]` ported from `swarm-device-access`.
       The three crates are empty stubs (`fn main() {}` and two doc-only libraries) so the cargo
       hooks have something to check.
@@ -23,8 +24,8 @@ Tick an item off, or delete it, in the commit that does it.
       `meson.build` agree, and the newest metainfo `<release>` too once the version is not `0.0.0`,
       [release.md](release.md#one-version-source)), `workspace_lints`, `vacuous_flags`. No Dockerfile
       tests. Then:
-  - [x] add the `docs-links` hook (`cargo test --locked -p meta --test docs`) to
-        `.pre-commit-config.yaml`;
+  - [x] add the `docs-links` hook (`cargo test --manifest-path meta/Cargo.toml --locked --test docs`)
+        to `.pre-commit-config.yaml`;
   - [x] point the "Run" column of the validation matrix in `AGENTS.md` and §6 of the
         `adversarial-review` skill at the meta-tests, as `swarm-device-access` does;
 - [x] The `ci_gates` meta-test (every job in `ci-result.needs`, every skipped hook mapped to the

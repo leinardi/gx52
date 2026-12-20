@@ -17,8 +17,9 @@
 // Apache-2.0-licensed, Copyright (c) 2026 Roberto Leinardi
 
 //! The repository's tooling pins: one exact Rust release across rust-toolchain.toml, the
-//! workspace's `rust-version` and every CI toolchain step; the whole-tree hooks running once; and
-//! no meta-test that skips on a missing tool. `vacuous_flags.rs` checks the rest of the gates.
+//! `rust-version` of both workspaces and every CI toolchain step; the whole-tree hooks running
+//! once; and no meta-test that skips on a missing tool. `vacuous_flags.rs` checks the rest of the
+//! gates.
 //!
 //! The Rust release is the one of the `org.freedesktop.Sdk.Extension.rust-stable` extension the
 //! Flatpak builds use (docs/architecture.md): Cargo refuses a `rust-version` newer than its
@@ -40,7 +41,7 @@ fn regex(pattern: &str) -> Regex {
 
 /// rust-toolchain.toml's channel, which must name one exact release.
 static RUST_CHANNEL: LazyLock<Regex> = LazyLock::new(|| regex(r#"(?m)^channel = "([^"]*)"$"#));
-/// The workspace's rust-version in the root Cargo.toml.
+/// A workspace's rust-version, in its root Cargo.toml.
 static RUST_VERSION: LazyLock<Regex> = LazyLock::new(|| regex(r#"(?m)^rust-version = "([^"]*)"$"#));
 /// A Rust release with its patch: 1.98.1, never 1.98 or stable.
 static EXACT_RUST: LazyLock<Regex> = LazyLock::new(|| regex(r"^\d+\.\d+\.\d+$"));
@@ -149,9 +150,24 @@ fn rust_step_problems(steps: &[ActionStep], want: &str) -> Vec<String> {
         .collect()
 }
 
+/// The root manifests of the two workspaces, each with a rust-version of its own.
+const WORKSPACE_MANIFESTS: [&str; 2] = ["Cargo.toml", "meta/Cargo.toml"];
+
+/// What is wrong with the rust-version of `file`, whose text is `manifest`: it must be `want`.
+fn rust_version_problem(file: &str, manifest: &str, want: &str) -> Option<String> {
+    match RUST_VERSION.captures(manifest) {
+        Some(version) if version[1] == *want => None,
+        Some(version) => Some(format!(
+            "{file}'s rust-version is {:?}, but rust-toolchain.toml says {want}",
+            &version[1]
+        )),
+        None => Some(format!("{file} sets no rust-version")),
+    }
+}
+
 /// One exact Rust release, patch included, is shared by rust-toolchain.toml's channel, the
-/// workspace's rust-version and every CI toolchain step (the bare-runner jobs of ci.yaml; the
-/// Flatpak jobs use the SDK extension's Rust, which the pin follows), so the toolchain a
+/// rust-version of both workspaces and every CI toolchain step (the bare-runner jobs of ci.yaml;
+/// the Flatpak jobs use the SDK extension's Rust, which the pin follows), so the toolchain a
 /// developer, a hook and CI build with is one compiler.
 #[test]
 fn rust_line_is_one_release() {
@@ -163,14 +179,8 @@ fn rust_line_is_one_release() {
         .expect("rust-toolchain.toml names an exact release (channel = \"X.Y.Z\")");
 
     let mut problems = Vec::new();
-    let manifest = repo::read("Cargo.toml");
-    match RUST_VERSION.captures(&manifest) {
-        Some(version) if version[1] == want => {}
-        Some(version) => problems.push(format!(
-            "Cargo.toml's rust-version is {:?}, but rust-toolchain.toml says {want}",
-            &version[1]
-        )),
-        None => problems.push("the root Cargo.toml sets no rust-version".to_owned()),
+    for manifest in WORKSPACE_MANIFESTS {
+        problems.extend(rust_version_problem(manifest, &repo::read(manifest), &want));
     }
     let steps = github_steps();
     if !steps
@@ -228,6 +238,17 @@ fn rust_line_reading() {
         .captures("[workspace.package]\nrust-version = \"1.98\"\n")
         .map(|captures| captures[1].to_owned());
     assert_eq!(version.as_deref(), Some("1.98"));
+    for (manifest, accepted) in [
+        ("rust-version = \"1.98.1\"\n", true),
+        ("rust-version = \"1.98.0\"\n", false),
+        ("rust-version.workspace = true\n", false),
+    ] {
+        assert_eq!(
+            rust_version_problem("sample", manifest, "1.98.1").is_none(),
+            accepted,
+            "{manifest:?}"
+        );
+    }
     for inexact in ["stable", "1.98", "nightly-2026-10-01", "1.98.1-x86_64"] {
         assert!(
             !EXACT_RUST.is_match(inexact),
@@ -415,7 +436,12 @@ static TOOL_LOOKUP: LazyLock<Regex> = LazyLock::new(|| {
 /// without it.
 #[test]
 fn no_meta_test_skips_on_a_missing_tool() {
-    let sources = repo::files_under("meta", &[".rs"]);
+    // Not all of meta/: its target directory holds the sources build scripts generate.
+    let sources = [
+        repo::files_under("meta/src", &[".rs"]),
+        repo::files_under("meta/tests", &[".rs"]),
+    ]
+    .concat();
     assert!(
         sources.iter().any(|path| path == "meta/tests/toolchain.rs"),
         "the walk did not reach meta/tests: {sources:?}"

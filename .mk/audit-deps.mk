@@ -22,16 +22,18 @@ ifndef MK_LOCAL_AUDIT_DEPS_INCLUDED
 MK_LOCAL_AUDIT_DEPS_INCLUDED := 1
 
 # Local snippet (NOT part of make-common): check every Rust dependency against the RustSec
-# advisory database, with cargo-deny as configured in deny.toml. It is not reachability-aware: any
-# advisory against a crate in the graph counts, which is why every ignore in deny.toml carries a
-# reason. It needs the network for the database, so it runs when Cargo.toml, Cargo.lock or
-# deny.toml change (the cargo-deny hook, with every check), on a pull request that changes a
-# dependency input (.github/ci-changes.rules), on every release (release-gate.yaml) and weekly
-# (scheduled-scan.yaml), and deliberately here. CARGO comes from rust.mk; rust-deny there runs every cargo-deny
-# check, this only the advisories.
+# advisory database, with cargo-deny as configured in deny.toml and, for the meta-tests' workspace,
+# in meta/deny.toml. It is not reachability-aware: any advisory against a crate in the graph counts,
+# which is why every ignore there carries a reason. It needs the network for the database, so it
+# runs when a Cargo.toml, Cargo.lock or deny.toml changes (the cargo-deny hooks, with every check),
+# on a pull request that changes a dependency input (.github/ci-changes.rules), on every release
+# (release-gate.yaml) and weekly (scheduled-scan.yaml), and deliberately here. CARGO and
+# META_MANIFEST come from rust.mk; rust-deny there runs every cargo-deny check, this only the
+# advisories.
 
 .PHONY: audit-deps
 audit-deps: ## Check every Rust dependency against the RustSec advisories (cargo-deny; network required)
 	$(CARGO) deny --workspace check advisories
+	$(CARGO) deny --manifest-path $(META_MANIFEST) --workspace check advisories
 
 endif  # MK_LOCAL_AUDIT_DEPS_INCLUDED

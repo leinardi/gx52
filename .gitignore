@@ -29,6 +29,7 @@ desktop.ini
 
 # --- Rust build outputs ---
 /target/
+/meta/target/
 
 # --- Meson build directories ---
 /_build/

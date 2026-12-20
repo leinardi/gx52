@@ -52,6 +52,21 @@ updates:
         patterns:
           - "*"
 
+  # meta: the repository meta-tests, a workspace with a lock file of its own. chore, not fix: nothing
+  # in it reaches the application, so a bump must not release one.
+  - package-ecosystem: "cargo"
+    directory: "/meta"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore(deps)"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "ci"]
+    groups:
+      cargo-meta-crates:
+        patterns:
+          - "*"
+
   # tools/docs: the Zensical that builds the docs site (make docs-build / docs-serve, uv mode).
   # chore, not fix: the site is not part of the application release.
   - package-ecosystem: "uv"

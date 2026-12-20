@@ -50,10 +50,12 @@ const CONDITIONS: [(&str, &str); 8] = [
 ];
 
 /// The files `make rust-deny` reads, besides every member's Cargo.toml and the make fragments.
-const AUDIT_INPUTS: [&str; 7] = [
+const AUDIT_INPUTS: [&str; 9] = [
     "Cargo.lock",
     "Cargo.toml",
     "deny.toml",
+    "meta/Cargo.lock",
+    "meta/deny.toml",
     "Makefile",
     "rust-toolchain.toml",
     "scripts/bootstrap-mk-common.sh",
@@ -179,17 +181,26 @@ fn verdict_problems(ci: &Value) -> Vec<String> {
     problems
 }
 
-/// Every change runs cargo-deny offline, and only the audit jobs read the advisories: ci.yaml's, the
-/// release gate's and the weekly scan's.
+/// What the deny job fetches before the offline check, one lock file at a time: without its own
+/// fetch, a workspace is checked only where the cache happens to hold its crates.
+const FETCHES: [&str; 2] = [
+    "cargo fetch --locked",
+    "cargo fetch --locked --manifest-path meta/Cargo.toml",
+];
+
+/// Every change runs cargo-deny offline over both workspaces, and only the audit jobs read the
+/// advisories: ci.yaml's, the release gate's and the weekly scan's.
 fn audit_problems(ci: &Value, scan: &Value, gate: &Value) -> Vec<String> {
     let mut problems = Vec::new();
     let deny = &ci["jobs"]["deny"];
-    let fetched = place(deny, "cargo fetch --locked");
     let checked = place(deny, "make rust-deny-offline");
-    if fetched.is_none() || checked.is_none() || checked < fetched {
-        problems.push(
-            "deny does not run cargo fetch --locked and then make rust-deny-offline".to_owned(),
-        );
+    for fetch in FETCHES {
+        let fetched = place(deny, fetch);
+        if fetched.is_none() || checked.is_none() || checked < fetched {
+            problems.push(format!(
+                "deny does not run {fetch} and then make rust-deny-offline"
+            ));
+        }
     }
     for (file, workflow, name) in [
         (CI, ci, "audit"),
@@ -408,18 +419,26 @@ fn every_file_has_a_rule() {
 #[test]
 fn rules_are_checked() {
     let rules = repo::read(RULES);
-    let paths = ["x52/Cargo.toml", ".mk/rust.mk", "new-file"].map(str::to_owned);
+    let paths = [
+        "x52/Cargo.toml",
+        "meta/Cargo.toml",
+        "meta/Cargo.lock",
+        "meta/deny.toml",
+        ".mk/rust.mk",
+        "new-file",
+    ]
+    .map(str::to_owned);
     assert_eq!(rule_problems(&rules, &paths), ["no rule matches new-file"]);
     let hidden = format!(
-        "none  x52/*\n{}",
+        "none  x52/*\nnone  meta/*\n{}",
         rules.replace("deps  .mk/*", "none  .mk/*")
     );
     assert_eq!(
-        rule_problems(&hidden, &paths[..2]),
-        [
-            "a change to x52/Cargo.toml does not run the audit",
-            "a change to .mk/rust.mk does not run the audit",
-        ]
+        rule_problems(&hidden, &paths[..5]),
+        paths[..5]
+            .iter()
+            .map(|path| format!("a change to {path} does not run the audit"))
+            .collect::<Vec<String>>()
     );
 }
 
@@ -456,9 +475,14 @@ const BREAKS: &[(&str, &str, &str)] = &[
     ("      - sdk-checks\n", "", "but expects"),
     ("audit:deps", "audit,deny:deps", "accepts the skips"),
     (
-        "run: cargo fetch --locked",
-        "run: cargo fetch",
-        "deny does not run cargo fetch --locked",
+        "run: cargo fetch --locked\n",
+        "run: cargo fetch\n",
+        "deny does not run cargo fetch --locked and then",
+    ),
+    (
+        "run: cargo fetch --locked --manifest-path meta/Cargo.toml\n",
+        "run: cargo fetch --locked\n",
+        "deny does not run cargo fetch --locked --manifest-path meta/Cargo.toml and then",
     ),
     (
         "run: make rust-deny-offline",

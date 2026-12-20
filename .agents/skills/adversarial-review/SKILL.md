@@ -43,7 +43,7 @@ green. Load only what the diff touches.
 
 | Changed path | Load skill | It owns |
 | --- | --- | --- |
-| any `**/*.rs`, `Cargo.toml` (any member), `Cargo.lock`, `clippy.toml`, `rustfmt.toml`, `rust-toolchain.toml`, `deny.toml` | user-level `rust-review` and `rust-best-practices`, plus `AGENTS.md` | idiom, error handling, the lint set and `#[expect]` |
+| any `**/*.rs`, `Cargo.toml` (any member), `Cargo.lock`, `clippy.toml`, `rustfmt.toml`, `rust-toolchain.toml`, `deny.toml` (the `meta/` ones included) | user-level `rust-review` and `rust-best-practices`, plus `AGENTS.md` | idiom, error handling, the lint set and `#[expect]` |
 | Rust code that uses `gtk::`/`adw::`/`glib::`, `**/*.blp`, `**/*.ui`, `data/**` (desktop file, metainfo, GSettings schema, GResource, icons), `meson.build`, `po/**`, the Flatpak manifests | user-level `gtk-rs-review` (and `gtk-rs-development` for the rules it cites) | main-thread blocking, reference cycles and leaked signal handlers, `RefCell` borrows across callbacks and `await`, GObject subclassing, list-factory recycling, deprecated APIs, i18n and accessibility, Meson/Flatpak/GResource/GSettings configuration |
 | the `x52` crate (protocol, device model, key maps, MFD charset) | `rust-review` + `docs/protocol.md` | the bytes sent to the device; no GTK dependency |
 | `meta/**` | `AGENTS.md`; the comment heading each test | a meta-test that can skip or pass on nothing is a finding |
@@ -181,20 +181,20 @@ and the one the reviewer did not read is the one that keeps the bug.
 ## Gates
 
 Do not re-run the repository's gates (`make verify`, `make rust-deny`, `make check`, `cargo test
---locked -p meta`, `pre-commit run actionlint --all-files`). The implementer is expected to run them
-and CI runs them again, but do not assume either happened: report the verification evidence you
-actually have (under adversarial-review-loop, `verification.txt` when supplied, which is the
-implementer's claim and not proof; when invoked directly, the CI status or gate output in the PR or
-session) and what is missing, such as a manifest or `Cargo.lock` change with no `make rust-deny`
-result (it needs network), or a change under `meta/**`, `.license-headers.conf`, `.github/**`,
-`.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no `meta` test result. Judge what is missing
-against `AGENTS.md`'s *Validation matrix*: every changed path owes the checks its row names. A
-failure in that evidence caused by the change is a confirmed finding. Never say that a check you did
-not see passed, and a skipped test is not a pass. Judge whether the change's tests prove it: a
-behaviour change needs a test that fails on the old code. When invoked directly, one focused test
-(`cargo test --locked -p <crate> <module>::tests::<name>`) may be run to confirm a single suspected
-finding, never a full suite or gate. A candidate that is neither reproduced nor traced end to end is
-dropped: a vague "consider" is not a finding.
+--manifest-path meta/Cargo.toml --locked`, `pre-commit run actionlint --all-files`). The implementer
+is expected to run them and CI runs them again, but do not assume either happened: report the
+verification evidence you actually have (under adversarial-review-loop, `verification.txt` when
+supplied, which is the implementer's claim and not proof; when invoked directly, the CI status or
+gate output in the PR or session) and what is missing, such as a manifest or `Cargo.lock` change
+with no `make rust-deny` result (it needs network), or a change under `meta/**`,
+`.license-headers.conf`, `.github/**`, `.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no
+`meta` test result. Judge what is missing against `AGENTS.md`'s *Validation matrix*: every changed
+path owes the checks its row names. A failure in that evidence caused by the change is a confirmed
+finding. Never say that a check you did not see passed, and a skipped test is not a pass. Judge
+whether the change's tests prove it: a behaviour change needs a test that fails on the old code.
+When invoked directly, one focused test (`cargo test --locked -p <crate> <module>::tests::<name>`)
+may be run to confirm a single suspected finding, never a full suite or gate. A candidate that is
+neither reproduced nor traced end to end is dropped: a vague "consider" is not a finding.
 
 A change to the `x52` crate's device paths gets the hands-on check on a real X52 Pro
 (`docs/internal/history/hands-on.md`) when one is available. Hardware is never something you run:

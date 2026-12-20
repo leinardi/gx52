@@ -18,11 +18,14 @@
 # Copyright (c) 2026 Roberto Leinardi.
 #
 # The workspace: the root package is the gx52 application (src/, next to the Meson build), x52 the
-# device library with no GTK dependency, meta the repository meta-tests (docs/internal/tooling-todo.md).
+# device library with no GTK dependency.
 
 [workspace]
 # Listed explicitly, never as a glob, so a new member is a reviewed change.
-members = [".", "meta", "x52"]
+members = [".", "x52"]
+# The repository meta-tests are a workspace of their own, so what they depend on never enters this
+# Cargo.lock, nor the cargo-sources.json of the Flathub build.
+exclude = ["meta"]
 resolver = "3"
 
 [workspace.package]
@@ -33,8 +36,9 @@ license = "GPL-3.0-or-later"
 authors = ["Roberto Leinardi"]
 repository = "https://github.com/leinardi/gx52"
 
-# The lint set lives here once. Every member opts in with `[lints] workspace = true` (a member does
-# not inherit it otherwise), and every clippy run is workspace-wide.
+# The lint set of this workspace lives here. Every member opts in with `[lints] workspace = true` (a
+# member does not inherit it otherwise), and every clippy run is workspace-wide. meta/Cargo.toml has
+# the same set, and a meta-test compares the two.
 [workspace.lints.rust]
 # deny, not forbid: only #[expect] can lift a denied lint, should one audited module ever need it.
 unsafe_code = "deny"

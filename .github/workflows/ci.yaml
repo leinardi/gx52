@@ -29,9 +29,9 @@ jobs:
   # The authoritative lint gate: every pre-commit hook over every file, on the bare runner. Skipped
   # here, each because a dedicated job below runs it (meta/tests/ci_gates.rs keeps the two lists
   # in step): the hooks that need GTK 4, libadwaita, blueprint-compiler or a Meson as new as the
-  # GNOME SDK's run in sdk-checks, cargo-test is split between flatpak (meson test) and meta,
-  # cargo-deny runs in deny (offline) and in audit (the advisories, which need the network), and
-  # flatpak-builder-lint in flatpak, where the linter is.
+  # GNOME SDK's run in sdk-checks, cargo-test in flatpak (meson test), cargo-clippy-meta and
+  # cargo-test-meta in meta, the two cargo-deny hooks in deny (offline) and in audit (the advisories,
+  # which need the network), and flatpak-builder-lint in flatpak, where the linter is.
   pre-commit-all:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -42,18 +42,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # For the cargo-fmt and cargo-machete hooks and the language: system hooks that run cargo
-      # (docs links).
+      # For the cargo-fmt hooks, cargo-machete and the language: system hook that builds meta (docs
+      # links).
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
           toolchain: 1.100.1
           components: clippy, rustfmt
 
-      # A key of its own, so no other job races to save it; saved only on main, as in meta.
+      # A key of its own, so no other job races to save it; saved only on main, as in meta. Of the two
+      # workspaces only meta is built here.
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          workspaces: meta
           shared-key: ci-pre-commit
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
@@ -79,7 +81,7 @@ jobs:
 
       - name: Run every pre-commit hook on every file
         env:
-          SKIP: cargo-clippy,cargo-test,cargo-deny,blueprint-format,meson-format,flatpak-builder-lint
+          SKIP: cargo-clippy,cargo-clippy-meta,cargo-test,cargo-test-meta,cargo-deny,cargo-deny-meta,blueprint-format,meson-format,flatpak-builder-lint
         run: pre-commit run --all-files --show-diff-on-failure
 
       # pre-commit fails a hook that modifies a tracked file, which covers the auto-fixing hooks
@@ -90,9 +92,10 @@ jobs:
           git diff --exit-code
           test -z "$(git status --porcelain)"
 
-  # The meta-tests, the half of the cargo-test hook that needs no GTK: they read the git checkout
-  # (git ls-files, scratch repositories), which a Flatpak build does not have. The cache is saved
-  # only on main, the one ref whose caches every pull request can restore.
+  # The meta-tests, with the clippy and rustdoc gates of their workspace (meta/Cargo.toml), which
+  # needs no GTK: they read the git checkout (git ls-files, scratch repositories), which a Flatpak
+  # build does not have. The cache is saved only on main, the one ref whose caches every pull request
+  # can restore.
   meta:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -107,15 +110,23 @@ jobs:
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
           toolchain: 1.100.1
+          components: clippy
 
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          workspaces: meta
           shared-key: ci
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run the meta-tests
-        run: cargo test --locked -p meta
+        run: cargo test --manifest-path meta/Cargo.toml --workspace --locked
+
+      - name: Lint the meta-tests
+        run: cargo clippy --manifest-path meta/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
+
+      - name: Check the documentation of the meta-tests
+        run: make rust-doc-meta
 
   # What the run may skip: the audit, unless the change touches what cargo-deny reads. The action
   # compares the merge commit the run checked out with its first parent, so it needs both, and reads
@@ -139,8 +150,8 @@ jobs:
         id: changes
         uses: leinardi/gh-composite-actions/ci-changes@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
 
-  # cargo-deny's licences, bans and sources over the whole workspace, on every change. Offline
-  # (--frozen, after the fetch) and without the advisories, so one published against a crate the
+  # cargo-deny's licences, bans and sources over both workspaces, on every change. Offline (--frozen,
+  # after a fetch of each lock) and without the advisories, so one published against a crate the
   # change did not touch cannot fail it: the audit job runs them.
   deny:
     runs-on: ubuntu-26.04
@@ -162,6 +173,9 @@ jobs:
 
       - name: Fetch the locked dependencies
         run: cargo fetch --locked
+
+      - name: Fetch the locked dependencies of the meta-tests
+        run: cargo fetch --locked --manifest-path meta/Cargo.toml
 
       - name: Set up cargo-deny
         uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
@@ -251,10 +265,11 @@ jobs:
   # The checks that need the GNOME SDK, run in it directly: the runner's GTK is older than the
   # runtime, and the image ships the SDK but not the Rust extension, the one thing installed here.
   # Each command is the one of a hook pre-commit-all skips (cargo-clippy, blueprint-format,
-  # meson-format), plus the rustdoc gate of make verify; the tests of gx52 and x52 run in the
-  # flatpak job's meson test. Cargo's target directory and home are in the checkout, so they are
-  # cached between runs, keyed on the architecture, Cargo.lock and the toolchain pin, and saved on
-  # main only, like the other build caches.
+  # meson-format), plus the rustdoc gate of make verify, all for the application's workspace: the
+  # meta job checks the other one, and the tests of gx52 and x52 run in the flatpak job's meson test.
+  # Cargo's target directory and home are in the checkout, so they are cached between runs, keyed on
+  # the architecture, Cargo.lock and the toolchain pin, and saved on main only, like the other build
+  # caches.
   sdk-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
@@ -301,7 +316,7 @@ jobs:
           set -eux
           cd "$1"
           cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-          make rust-doc
+          make rust-doc-app
           blueprint-compiler format data
           meson format --check-diff meson.options $(find . -name meson.build -not -path './_*' -not -path './.*' -not -path './target/*')
           CHECKS
