@@ -1,2 +1,2 @@
-leinardi/make-common@feat/app-release 18bc3458bc518ee791fba4ceb5b0b3530b29096b
+leinardi/make-common@feat/app-release 952415f3d7212c6563c5805fa1ac31945d70688c
 scripts: app-release-bump.sh flathub-manifest.sh flathub-refs.jq flathub-release.sh release-conf.sh release-policy.sh release.sh

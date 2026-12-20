@@ -38,9 +38,8 @@ MK_COMMON_APP_RELEASE_INCLUDED := 1
 ifeq ($(origin FLATHUB_BASE),environment)
 override FLATHUB_BASE := $(FLATHUB_BASE)
 endif
--include $(REPO_ROOT)/build-aux/release.conf
 # make would take what the scripts refuse (a key set twice, or one that does not exist), so the scripts'
-# own reader checks the file first. Without that script no key is read.
+# own reader checks the file first, and without that script make does not read it at all.
 ifneq ($(wildcard $(REPO_ROOT)/build-aux/release.conf),)
 ifeq ($(wildcard $(REPO_ROOT)/scripts/release-conf.sh),)
 MK_RELEASE_CONF_UNCHECKED := 1
@@ -51,6 +50,7 @@ endif
 ifneq ($(MK_RELEASE_CONF_PROBLEM),)
 $(error $(MK_RELEASE_CONF_PROBLEM))
 endif
+include $(REPO_ROOT)/build-aux/release.conf
 endif
 endif
 release_conf = $(if $(MK_RELEASE_CONF_UNCHECKED),$(error add release-conf.sh to MK_COMMON_SCRIPTS: it checks build-aux/release.conf))$(or $($(1)),$(error build-aux/release.conf does not set $(1)))

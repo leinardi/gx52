@@ -40,7 +40,8 @@
 #   - every file it refers to, and every file those refer to (cargo-sources.json, module files and
 #     their patches), found by scripts/flathub-refs.jq.
 #
-# It fails unless the manifest has exactly one MODULE module with exactly one `dir` source, when a
+# It fails unless the manifest has exactly one MODULE module with exactly one `dir` source, when that
+# module already has a git source of the application's repository, when a
 # `dir` source or another local source is left anywhere, when a referenced file is missing, and
 # when a path a file names leads outside the payload (absolute, or above the manifest's directory) or
 # is one flathub-release.sh would refuse: every file but the manifest and cargo-sources.json is under
@@ -101,6 +102,9 @@ jq -e --indent 4 --arg module "${MODULE}" --argjson source "${SOURCE}" '
 		if type == "object" and .name == $module then
 			([.sources[]? | select(is_dir)] | length) as $dirs
 			| if $dirs != 1 then error("the \($module) module has \($dirs) dir sources, expected 1") else . end
+			| if any(.sources[]?; type == "object" and .type == "git"
+				and ((.url // "") | rtrimstr("/") | rtrimstr(".git")) == ($source.url | rtrimstr(".git")))
+				then error("the \($module) module already has a git source of \($source.url)") else . end
 			| .sources |= map(if is_dir then $source else . end)
 		else . end)
 ' "${MANIFEST}" >"${STAGE}/${NAME}" || die "could not migrate ${MANIFEST}"
