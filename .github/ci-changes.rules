@@ -3,11 +3,14 @@
 # job runs on every change, documentation included, which the tests read (docs/protocol.md). A path
 # no rule matches runs everything (meta/tests/ci_wiring.rs).
 
-# What make rust-deny reads: the graph, its policy, the make targets, the toolchain, the workflow.
+# What make rust-deny reads: the graph and the policy of both workspaces, the make targets, the
+# toolchain, the workflow.
 deps  Cargo.lock
 deps  Cargo.toml
 deps  */Cargo.toml
+deps  */Cargo.lock
 deps  deny.toml
+deps  meta/deny.toml
 deps  Makefile
 deps  .mk/*
 deps  .cargo/*

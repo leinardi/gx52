@@ -16,17 +16,20 @@ that is decided but not set up yet is tracked in
 [`docs/internal/tooling-todo.md`](docs/internal/tooling-todo.md).
 
 Layout (rewrite analysis, section 1 and 5): a Cargo workspace with `x52` (protocol, device
-model, key maps, MFD charset; no GTK), `gx52` (the application) and `meta` (repository hygiene
-tests), built by Meson following the GNOME Rust app layout, with Blueprint templates, a GResource
-bundle, a GSettings schema and gettext from the first commit.
+model, key maps, MFD charset; no GTK) and `gx52` (the application), and a second one for `meta`
+(repository hygiene tests), built by Meson following the GNOME Rust app layout, with Blueprint
+templates, a GResource bundle, a GSettings schema and gettext from the first commit.
 The root package `gx52` in `src/` is the libadwaita application, built by Meson (`meson.build`,
 `data/`, `po/`, Flatpak manifests in `build-aux/`); `x52/` is the device library and `meta/` holds
-the repository meta-tests (`meta/tests/`).
+the repository meta-tests (`meta/tests/`), in a workspace of its own with its own `Cargo.lock` and
+`deny.toml`: the root excludes it, so nothing it depends on enters the application's lock file or
+`cargo-sources.json`. A bare `cargo` command at the root therefore leaves `meta/` out; the make
+targets run in both.
 
 ## Architecture
 
-[`docs/architecture.md`](docs/architecture.md) describes how the app is built: the workspace
-(`gx52`, `x52`, `meta`), the threads (GTK main thread, device writer, evdev reader, virtual-mouse
+[`docs/architecture.md`](docs/architecture.md) describes how the app is built: the workspaces
+(`gx52` and `x52`, `meta`), the threads (GTK main thread, device writer, evdev reader, virtual-mouse
 loop, device watch, ksni tray) and the channels between them, the state model (device type, active
 mode mapped to a profile per type, clocks, overrides), persistence, errors and logging, the sandbox
 permissions, the test strategy and the 1.x extension points. What the device does, and the only
@@ -38,15 +41,17 @@ Build / test / lint — Make wrappers around `cargo`, `meson`, `flatpak` and `pr
 
 ```bash
 make verify        # verify-rust and meson-test: every check a change has to pass
+# Each rust-*, deny and audit target runs its command in both workspaces: as written here, and with
+# --manifest-path meta/Cargo.toml.
 make verify-rust   # rust-build, rust-fmt-check, rust-clippy (-D warnings), rust-test, rust-doc
 make rust-build    # cargo build --workspace --all-targets --all-features --locked
-make rust-test     # cargo test --workspace --locked (meta-tests included)
+make rust-test     # cargo test --workspace --locked (meta-tests: in their own workspace)
 make rust-clippy   # cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 make rust-fmt      # cargo fmt --all
 make rust-fmt-check  # cargo fmt --all --check
 make rust-doc      # cargo doc --workspace --all-features --no-deps --locked, warnings as errors
 make rust-deny     # cargo deny --workspace check (network required)
-make rust-deny-offline  # the same without the advisories, offline (after cargo fetch --locked)
+make rust-deny-offline  # the same without the advisories, offline (after fetching both locks)
 make audit-deps    # cargo deny --workspace check advisories (network required)
 make check         # pre-commit on all files: the authoritative local gate
 make check-stage   # pre-commit on staging area only
@@ -167,21 +172,21 @@ Run before considering an edit done. `make check` applies to every row.
 | You edited | Run |
 | --- | --- |
 | `**/*.rs`, `clippy.toml`, `rustfmt.toml` | `make verify`, then `make check-stage` |
-| a `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `deny.toml` | `make verify`, `make rust-deny` (network) |
+| a `Cargo.toml`, `Cargo.lock` or `deny.toml` (`meta/` included), `rust-toolchain.toml` | `make verify`, `make rust-deny` (network) |
 | `**/*.blp`, `meson.build`, `meson.options`, `data/**`, `po/**` | `make meson-test`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
 | `build-aux/*.json` | `make flatpak-lint-manifest`, `make flatpak-install` |
 | `.mk/meson.mk`, `.mk/flatpak.mk` | `make help`, and the targets the edit touched |
 | `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose` |
-| `scripts/release-bump.sh`, `scripts/release-policy.sh`, `scripts/flathub-manifest.sh` | `cargo test --locked -p meta --test release_bump --test release_policy --test flathub_manifest`; `make release-bump VERSION=X.Y.Z` on a scratch clone |
-| `scripts/release.sh`, `scripts/flathub-release.sh`, `build-aux/flathub/**` | `cargo test --locked -p meta --test release_driver --test flathub_release`; for `flathub-release.sh`, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
+| `scripts/release-bump.sh`, `scripts/release-policy.sh`, `scripts/flathub-manifest.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_bump --test release_policy --test flathub_manifest`; `make release-bump VERSION=X.Y.Z` on a scratch clone |
+| `scripts/release.sh`, `scripts/flathub-release.sh`, `build-aux/flathub/**` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_driver --test flathub_release`; for `flathub-release.sh`, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
 | `meta/**` | `make verify` |
-| `meson.build`, `data/com.leinardi.gx52.metainfo.xml.in.in` (the version) | `cargo test --locked -p meta --test version` |
-| `.github/ci-changes.rules` | `cargo test --locked -p meta --test ci_wiring`; a `none` rule must be for a path `make rust-deny` does not read |
-| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --locked -p meta` (vacuous flags, whole-tree hooks), `make help` |
-| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --locked -p meta` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches) |
+| `meson.build`, `data/com.leinardi.gx52.metainfo.xml.in.in` (the version) | `cargo test --manifest-path meta/Cargo.toml --locked --test version` |
+| `.github/ci-changes.rules` | `cargo test --manifest-path meta/Cargo.toml --locked --test ci_wiring`; a `none` rule must be for a path `make rust-deny` does not read |
+| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks), `make help` |
+| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --manifest-path meta/Cargo.toml --locked` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches) |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
-| `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, then look at every changed PNG in `data/screenshots/` and `cargo test --locked -p meta --test screenshots` |
-| `README.md`, `docs/**/*.md`, other Markdown | `cargo test --locked -p meta --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
+| `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, then look at every changed PNG in `data/screenshots/` and `cargo test --manifest-path meta/Cargo.toml --locked --test screenshots` |
+| `README.md`, `docs/**/*.md`, other Markdown | `cargo test --manifest-path meta/Cargo.toml --locked --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
 | `.agents/skills/**` | the Markdown row |
 
 ## Commit messages

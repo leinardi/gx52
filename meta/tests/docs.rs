@@ -17,8 +17,8 @@
 // Copyright (c) 2026 Roberto Leinardi
 
 //! The offline documentation check: every relative link and fragment in the tracked Markdown
-//! resolves. The docs-links pre-commit hook runs this file (`cargo test --locked -p meta --test
-//! docs`).
+//! resolves. The docs-links pre-commit hook runs this file
+//! (`cargo test --manifest-path meta/Cargo.toml --locked --test docs`).
 
 use std::fs;
 

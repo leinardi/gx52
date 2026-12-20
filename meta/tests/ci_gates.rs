@@ -18,8 +18,8 @@
 
 //! Every CI gate is required: each job of ci.yaml that is a gate rather than an annotation is
 //! needed by `ci-result`, the one required check, and `pre-commit-all` skips only the hooks that
-//! needed jobs run instead. The cargo-test hook is split between two jobs, and together they test
-//! every workspace member.
+//! needed jobs run instead. Together, the flatpak and the meta job test every member of the two
+//! Cargo workspaces, and the meta job runs every gate of the meta-tests' own.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
@@ -36,6 +36,14 @@ const META_JOB: &str = "meta";
 const FLATPAK_JOB: &str = "flatpak";
 const FLATPAK_BUILDER_ACTION: &str = "flatpak/flatpak-github-actions/flatpak-builder";
 const MESON_TESTS: &str = "src/meson.build";
+/// The gates of the meta-tests' workspace, as the meta job runs them: whole commands, so one that
+/// narrows them to some tests, or allows warnings, is not taken for them.
+const META_GATES: [&str; 3] = [
+    "cargo test --manifest-path meta/Cargo.toml --workspace --locked",
+    "cargo clippy --manifest-path meta/Cargo.toml --workspace --all-targets --all-features --locked \
+     -- -D warnings",
+    "make rust-doc-meta",
+];
 
 /// The `test('cargo-test', ...)` call of src/meson.build, up to its closing parenthesis.
 static MESON_CARGO_TEST: LazyLock<Regex> = LazyLock::new(|| {
@@ -51,16 +59,17 @@ static MESON_PACKAGE: LazyLock<Regex> = LazyLock::new(|| {
 /// For each hook `pre-commit-all` may skip, the ci.yaml jobs that run it instead. A skip is only
 /// safe when every one of those jobs exists and `ci-result` needs it.
 ///
-/// cargo-test runs `cargo test --workspace` locally, but CI cannot run it in one place: gx52 and
-/// x52 need GTK 4 and libadwaita, which only the GNOME SDK has, so they are tested by the meson
-/// test of the flatpak job (src/meson.build's cargo-test); the meta-tests read the git checkout,
-/// which a Flatpak build lacks, so they run in the meta job on the bare runner.
-/// `cargo_test_jobs_cover_the_workspace` checks that the packages the two test are, together,
-/// every workspace member.
+/// The application's tests need GTK 4 and libadwaita, which only the GNOME SDK has, so they run in
+/// the meson test of the flatpak job (src/meson.build's cargo-test). The meta-tests read the git
+/// checkout, which a Flatpak build lacks, so they run in the meta job on the bare runner.
+/// `cargo_test_jobs_cover_the_workspaces` checks that both run whole.
 const SKIPPED_HOOK_RUNNERS: &[(&str, &[&str])] = &[
     ("cargo-clippy", &[SDK_JOB]),
-    ("cargo-test", &[FLATPAK_JOB, META_JOB]),
+    ("cargo-clippy-meta", &[META_JOB]),
+    ("cargo-test", &[FLATPAK_JOB]),
+    ("cargo-test-meta", &[META_JOB]),
     ("cargo-deny", &["deny", "audit"]),
+    ("cargo-deny-meta", &["deny", "audit"]),
     ("blueprint-format", &[SDK_JOB]),
     ("meson-format", &[SDK_JOB]),
     ("flatpak-builder-lint", &["flatpak"]),
@@ -201,23 +210,6 @@ fn skip_problems(jobs: &BTreeMap<String, Job>, hooks: &str) -> Vec<String> {
     problems
 }
 
-/// The packages the `cargo test` commands of `job` name with `-p`.
-fn tested_packages(job: &Job) -> BTreeSet<String> {
-    let mut packages = BTreeSet::new();
-    for line in job.runs.iter().flat_map(|run| run.lines()) {
-        let words: Vec<&str> = line.split_whitespace().collect();
-        if !words.windows(2).any(|pair| pair == ["cargo", "test"]) {
-            continue;
-        }
-        for pair in words.windows(2) {
-            if pair[0] == "-p" || pair[0] == "--package" {
-                packages.insert(pair[1].to_owned());
-            }
-        }
-    }
-    packages
-}
-
 /// The packages the cargo-test of src/meson.build (`meson_tests`) names with `-p`.
 fn meson_tested_packages(meson_tests: &str) -> BTreeSet<String> {
     MESON_CARGO_TEST
@@ -231,9 +223,10 @@ fn meson_tested_packages(meson_tests: &str) -> BTreeSet<String> {
         })
 }
 
-/// What is wrong with the split of cargo-test between the flatpak job's meson test, whose
-/// cargo-test is in `meson_tests`, and the meta job: together they must test exactly `members`.
-fn cargo_test_split_problems(
+/// What CI leaves untested: the flatpak job's meson test, whose cargo-test is in `meson_tests`,
+/// must test exactly `members`, the packages of the application's workspace, and the meta job must
+/// run every gate of the meta-tests' workspace.
+fn cargo_test_problems(
     jobs: &BTreeMap<String, Job>,
     meson_tests: &str,
     members: &BTreeSet<String>,
@@ -242,30 +235,17 @@ fn cargo_test_split_problems(
     let mut problems = Vec::new();
     match jobs.get(FLATPAK_JOB) {
         Some(job) if job.runs_flatpak_tests => {
-            let packages = meson_tested_packages(meson_tests);
-            if packages.is_empty() {
+            tested = meson_tested_packages(meson_tests);
+            if tested.is_empty() {
                 problems.push(format!(
                     "{MESON_TESTS} has no cargo-test naming its packages with -p"
                 ));
             }
-            tested.extend(packages);
         }
         Some(_) => problems.push(format!(
             "the {FLATPAK_JOB} job has no {FLATPAK_BUILDER_ACTION} step with run-tests: true"
         )),
         None => problems.push(format!("the CI workflow has no {FLATPAK_JOB} job")),
-    }
-    match jobs.get(META_JOB) {
-        Some(job) => {
-            let packages = tested_packages(job);
-            if packages.is_empty() {
-                problems.push(format!(
-                    "the {META_JOB} job runs no cargo test -p <package>"
-                ));
-            }
-            tested.extend(packages);
-        }
-        None => problems.push(format!("the CI workflow has no {META_JOB} job")),
     }
     for missing in members.difference(&tested) {
         problems.push(format!(
@@ -275,10 +255,19 @@ fn cargo_test_split_problems(
     for unknown in tested.difference(members) {
         problems.push(format!("CI tests {unknown}, which is no workspace member"));
     }
+    let Some(meta) = jobs.get(META_JOB) else {
+        problems.push(format!("the CI workflow has no {META_JOB} job"));
+        return problems;
+    };
+    for gate in META_GATES {
+        if !meta.runs.iter().any(|run| run.trim() == gate) {
+            problems.push(format!("the {META_JOB} job does not run {gate:?}"));
+        }
+    }
     problems
 }
 
-/// The package names of the workspace members.
+/// The package names of the members of the application's workspace.
 fn workspace_packages() -> BTreeSet<String> {
     let parse = |relative: &str| -> toml::Table {
         repo::read(relative)
@@ -330,16 +319,16 @@ fn pre_commit_all_skips_only_hooks_run_elsewhere() {
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
-/// The two jobs that share the cargo-test hook test every workspace member between them, so a new
-/// member cannot fall out of CI.
+/// The flatpak and the meta job test every member of the two workspaces, so a new member cannot fall
+/// out of CI.
 #[test]
-fn cargo_test_jobs_cover_the_workspace() {
+fn cargo_test_jobs_cover_the_workspaces() {
     let members = workspace_packages();
     assert!(
-        members.len() >= 3,
+        members.len() >= 2,
         "the workspace members were not read: {members:?}"
     );
-    let problems = cargo_test_split_problems(
+    let problems = cargo_test_problems(
         &parse_ci(&repo::read(CI_WORKFLOW)),
         &repo::read(MESON_TESTS),
         &members,
@@ -355,7 +344,7 @@ fn ci_structure_rules() {
   pre-commit-all:
     steps:
       - env:
-          SKIP: cargo-test,cargo-clippy,unknown-hook,meson-format
+          SKIP: cargo-test,cargo-test-meta,cargo-clippy,unknown-hook,meson-format
   sdk-checks:
     steps:
       - run: cargo clippy --workspace -- -D warnings
@@ -365,8 +354,7 @@ fn ci_structure_rules() {
         with:
           run-tests: true
   meta:
-    steps:
-      - run: cargo test --locked -p meta
+    steps: []
   test:
     steps: []
   markdownlint:
@@ -375,7 +363,8 @@ fn ci_structure_rules() {
     needs: [pre-commit-all, sdk-checks, flatpak, test]
 ",
     );
-    let hooks = "      - id: cargo-test\n      - id: cargo-clippy\n      - id: meson-format\n";
+    let hooks = "      - id: cargo-test\n      - id: cargo-test-meta\n      - id: cargo-clippy\n      \
+                 - id: meson-format\n";
 
     // meta is a gate ci-result does not need; markdownlint only annotates.
     let problems = ci_result_problems(&jobs);
@@ -384,12 +373,12 @@ fn ci_structure_rules() {
         "want one problem naming meta, got {problems:?}"
     );
 
-    // cargo-test is run by flatpak and by meta, which ci-result does not need; cargo-clippy and
-    // meson-format by sdk-checks, which it does; unknown-hook is not a hook at all.
+    // cargo-test-meta is run by meta, which ci-result does not need; cargo-test by flatpak,
+    // cargo-clippy and meson-format by sdk-checks, which it does; unknown-hook is no hook at all.
     let problems = skip_problems(&jobs, hooks);
     assert_eq!(problems.len(), 2, "{problems:#?}");
     assert!(
-        problems[0].contains("cargo-test") && problems[0].contains("the meta job"),
+        problems[0].contains("cargo-test-meta") && problems[0].contains("the meta job"),
         "{problems:#?}"
     );
 
@@ -420,90 +409,81 @@ fn ci_structure_rules() {
     );
 }
 
-/// The negative control of the cargo-test split: x52 dropped from src/meson.build is tested by
-/// neither job, a package that is no member is refused, and so are a flatpak job that skips the
-/// tests and a meta job that runs none.
+/// The negative control of the test coverage: x52 dropped from src/meson.build is tested by no job, a
+/// package that is no member is refused, and so are a flatpak job that skips the tests and a meta job
+/// that drops a gate, narrows it or allows warnings.
 #[test]
-fn cargo_test_split_rules() {
-    let jobs = parse_ci(
-        "jobs:
-  flatpak:
-    steps:
-      - uses: flatpak/flatpak-github-actions/flatpak-builder@0123456789abcdef0123456789abcdef01234567
-        with:
-          run-tests: true
-  meta:
-    steps:
-      - run: cargo test --locked -p meta
-",
-    );
-    let members: BTreeSet<String> = ["gx52", "meta", "x52"].map(str::to_owned).into();
+fn cargo_test_rules() {
+    let workflow = repo::read(CI_WORKFLOW);
+    let jobs = parse_ci(&workflow);
+    let members: BTreeSet<String> = ["gx52", "x52"].map(str::to_owned).into();
     let meson_tests = repo::read(MESON_TESTS);
     assert_eq!(
         meson_tested_packages(&meson_tests),
-        ["gx52", "x52"].map(str::to_owned).into(),
+        members,
         "{MESON_TESTS}'s cargo-test was not read"
     );
     assert_eq!(
-        cargo_test_split_problems(&jobs, &meson_tests, &members),
+        cargo_test_problems(&jobs, &meson_tests, &members),
         Vec::<String>::new()
     );
     let without_x52 = meson_tests.replacen(", '-p', 'x52'", "", 1);
-    assert_ne!(without_x52, meson_tests, "the sample is the file itself");
-    let problems = cargo_test_split_problems(&jobs, &without_x52, &members);
-    assert!(
-        problems.len() == 1 && problems[0].contains("x52"),
-        "{problems:#?}"
-    );
     let ghost = meson_tests.replacen("'-p', 'x52'", "'-p', 'x52', '-p', 'ghost'", 1);
-    let problems = cargo_test_split_problems(&jobs, &ghost, &members);
-    assert!(
-        problems.len() == 1 && problems[0].contains("ghost"),
-        "{problems:#?}"
-    );
-    let no_tests = parse_ci(
-        "jobs:\n  flatpak:\n    steps:\n      - uses: \
-         flatpak/flatpak-github-actions/flatpak-builder@v6\n  meta:\n    steps:\n      - run: \
-         cargo test -p meta\n",
-    );
-    let problems = cargo_test_split_problems(&no_tests, &meson_tests, &members);
-    assert!(
-        problems
-            .iter()
-            .any(|problem| problem.contains("run-tests: true")),
-        "{problems:#?}"
-    );
-    let empty_meta = parse_ci(
-        "jobs:\n  flatpak:\n    steps:\n      - uses: \
-         flatpak/flatpak-github-actions/flatpak-builder@v6\n        with:\n          run-tests: \
-         true\n  meta:\n    steps:\n      - run: cargo build\n",
-    );
-    let problems = cargo_test_split_problems(&empty_meta, &meson_tests, &members);
-    assert!(
-        problems
-            .iter()
-            .any(|problem| problem.contains("the meta job runs no cargo test")),
-        "{problems:#?}"
-    );
+    for (altered, want) in [(without_x52, "x52"), (ghost, "ghost")] {
+        assert_ne!(altered, meson_tests, "the sample for {want} is the file");
+        let problems = cargo_test_problems(&jobs, &altered, &members);
+        assert!(
+            problems.len() == 1 && problems[0].contains(want),
+            "{problems:#?}"
+        );
+    }
+    let mut breaks = vec![
+        ("run-tests: true", "run-tests: false", "run-tests: true"),
+        ("\n  meta:\n", "\n  other:\n", "has no meta job"),
+        (
+            "meta/Cargo.toml --workspace --locked\n",
+            "meta/Cargo.toml --workspace --locked --test docs\n",
+            META_GATES[0],
+        ),
+    ];
+    breaks.extend(META_GATES.map(|gate| (gate, "echo none", gate)));
+    for (from, to, want) in breaks {
+        let altered = workflow.replacen(from, to, 1);
+        assert_ne!(altered, workflow, "{from:?} is gone");
+        let problems = cargo_test_problems(&parse_ci(&altered), &meson_tests, &members);
+        assert!(
+            problems.iter().any(|problem| problem.contains(want)),
+            "{from:?} -> {to:?}: {problems:#?}"
+        );
+    }
 }
 
-/// Rustdoc warnings must fail both the local verify target and the sdk-checks job, which runs
-/// `make rust-doc` in the GNOME SDK.
+/// Rustdoc warnings must fail the local verify target and CI, for each workspace: the sdk-checks job
+/// runs `make rust-doc-app` in the GNOME SDK, and the meta job `make rust-doc-meta`.
 fn rustdoc_gate_present(fragment: &str, workflow: &str) -> bool {
+    const DOC: &str = "RUSTDOCFLAGS=\"$(RUSTDOCFLAGS) -D warnings\" $(CARGO) doc";
+    const SCOPE: &str = "--workspace --all-features --no-deps --locked";
+    let has = |rule: &str| fragment.contains(&format!("\n{rule}\n"));
     let verify = fragment.lines().any(|line| {
         line.starts_with("verify-rust:")
             && line.split_whitespace().any(|target| target == "rust-doc")
     });
-    let recipe = fragment.contains(
-        "rust-doc: ## Check Rust documentation, warnings as errors\n\tRUSTDOCFLAGS=\"$(RUSTDOCFLAGS) -D warnings\" $(CARGO) doc --workspace --all-features --no-deps --locked\n",
-    );
-    let ci = parse_ci(workflow).get(SDK_JOB).is_some_and(|job| {
-        job.runs
-            .iter()
-            .flat_map(|run| run.lines())
-            .any(|line| line.trim() == "make rust-doc")
-    });
-    verify && recipe && ci
+    let recipes =
+        has("rust-doc: rust-doc-app rust-doc-meta ## Check Rust documentation, warnings as errors")
+            && has(&format!("rust-doc-app:\n\t{DOC} {SCOPE}"))
+            && has(&format!(
+                "rust-doc-meta:\n\t{DOC} --manifest-path $(META_MANIFEST) {SCOPE}"
+            ));
+    let jobs = parse_ci(workflow);
+    let runs = |job: &str, command: &str| {
+        jobs.get(job).is_some_and(|job| {
+            job.runs
+                .iter()
+                .flat_map(|run| run.lines())
+                .any(|line| line.trim() == command)
+        })
+    };
+    verify && recipes && runs(SDK_JOB, "make rust-doc-app") && runs(META_JOB, "make rust-doc-meta")
 }
 
 #[test]
@@ -519,13 +499,28 @@ fn rust_documentation_is_a_required_gate() {
 fn weakened_rustdoc_gates_are_refused() {
     let fragment = repo::read(".mk/rust.mk");
     let workflow = repo::read(CI_WORKFLOW);
-    for broken in [
-        fragment.replace("rust-test rust-doc", "rust-test"),
-        fragment.replace(" -D warnings", ""),
+    for (from, to) in [
+        ("rust-test rust-doc", "rust-test"),
+        (
+            " -D warnings\" $(CARGO) doc --workspace",
+            "\" $(CARGO) doc --workspace",
+        ),
+        (
+            " -D warnings\" $(CARGO) doc --manifest",
+            "\" $(CARGO) doc --manifest",
+        ),
+        (
+            "rust-doc: rust-doc-app rust-doc-meta",
+            "rust-doc: rust-doc-app",
+        ),
     ] {
-        assert!(!rustdoc_gate_present(&broken, &workflow));
+        let broken = fragment.replace(from, to);
+        assert_ne!(broken, fragment, "{from:?} is gone");
+        assert!(!rustdoc_gate_present(&broken, &workflow), "{from:?}");
     }
-    let without = workflow.replace("make rust-doc\n", "echo missing documentation gate\n");
-    assert_ne!(without, workflow, "the workflow runs no make rust-doc line");
-    assert!(!rustdoc_gate_present(&fragment, &without));
+    for command in ["make rust-doc-app\n", "make rust-doc-meta\n"] {
+        let without = workflow.replace(command, "echo missing documentation gate\n");
+        assert_ne!(without, workflow, "the workflow runs no {command:?} line");
+        assert!(!rustdoc_gate_present(&fragment, &without), "{command:?}");
+    }
 }

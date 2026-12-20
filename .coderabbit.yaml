@@ -34,6 +34,7 @@ reviews:
     - "!src/tray/gtk-shell.xml"
     - "!x52/tests/testdata/input/*.evtest"
     - "!Cargo.lock"
+    - "!meta/Cargo.lock"
     - "!tools/docs/uv.lock"
 
   # The commit hooks and CI already run these, with the repository's own configuration.

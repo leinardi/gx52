@@ -17,6 +17,46 @@
 # Adapted from swarm-device-access/meta/Cargo.toml at 4cd31c4, originally Apache-2.0-licensed,
 # Copyright (c) 2026 Roberto Leinardi.
 
+# A workspace of its own, which the root one excludes: the meta-tests' dependencies stay out of the
+# application's Cargo.lock and of cargo-sources.json. Its lock file, target directory and deny.toml
+# are next to this file; clippy.toml, rustfmt.toml and rust-toolchain.toml are the root's.
+
+[workspace]
+members = ["."]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+# The release rust-toolchain.toml pins, as in the root manifest.
+rust-version = "1.100.1"
+license = "GPL-3.0-or-later"
+authors = ["Roberto Leinardi"]
+repository = "https://github.com/leinardi/gx52"
+
+# A copy of the root manifest's lint set, kept equal by tests/workspace_lints.rs.
+[workspace.lints.rust]
+# deny, not forbid: only #[expect] can lift a denied lint, should one audited module ever need it.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Only `#[expect(lint, reason = "...")]` may silence a lint: it fails once the lint stops firing,
+# and the reason is mandatory.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+# No panics outside tests; clippy.toml allows both in tests.
+unwrap_used = "deny"
+expect_used = "deny"
+# Output goes through tracing, or an explicit writeln! to a handle.
+print_stdout = "deny"
+print_stderr = "deny"
+# A match on an enum names every variant, so a new variant is a compile-time decision everywhere.
+wildcard_enum_match_arm = "deny"
+# Descriptive names; clippy's default allow-list applies.
+min_ident_chars = "deny"
+# Any ban added to clippy.toml is only enforced if the lint is.
+disallowed_methods = "deny"
+
 [package]
 name = "meta"
 version = "0.0.0"
@@ -41,3 +81,12 @@ tempfile = "3.27.0"
 [dev-dependencies]
 serde_yaml_ng = "0.10"
 toml = "1.1.8"
+
+# As in the root manifest: the tests read many files with regular expressions, so the dependencies
+# are optimized.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false

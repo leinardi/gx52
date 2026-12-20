@@ -47,6 +47,7 @@
                         "_build",
                         "_flathub",
                         "_flatpak",
+                        "meta/target",
                         "target"
                     ]
                 }

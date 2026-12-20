@@ -8,7 +8,7 @@ Flathub stable; 0.99.x went to beta). The legacy Python app is gone; its 0.7.x t
 ## Source map
 
 ```
-Cargo.toml          # workspace: "." (gx52 app, src/), x52, meta; [workspace.lints]
+Cargo.toml          # workspace: "." (gx52 app, src/), x52; [workspace.lints]; excludes meta
 src/
   main.rs, config.rs          # entry; build constants from Meson env (Devel defaults for cargo)
   application.rs, application/  # AdwApplication: actions, autostart + background (ashpd portal),
@@ -29,7 +29,7 @@ src/
   zones.rs                    # time zones for the MFD clocks (jiff)
 x52/src/            # no GTK: command (range-checked constructors), transport trait, charset
                     #   (MFD), clock, input codes, device ids, state
-meta/               # repository meta-tests (headers, docs links, CI gates, version, translations)
+meta/               # own workspace (Cargo.lock, deny.toml): repository meta-tests (headers, docs links, CI gates, version, translations)
 data/               # .blp UI, gresource, gschema, desktop, metainfo, icons
 build-aux/          # Flatpak manifests (stable + Devel), cargo-sources.json (generated)
 docs/               # architecture, protocol, profiles, release, roadmap, rewrite-analysis, spikes

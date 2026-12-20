@@ -231,7 +231,7 @@ fn vacuous_flags_are_recognized() {
         "        entry: cargo clippy --workspace --all-targets --locked -- --deny=warnings",
         "        name: cargo clippy",
         "      - name: Lint with clippy",
-        "        entry: cargo test --locked -p meta --test docs",
+        "        entry: cargo test --manifest-path meta/Cargo.toml --locked --test docs",
     ] {
         let hits = sample_hits(sample);
         assert!(hits.is_empty(), "{sample:?} was flagged: {hits:?}");
