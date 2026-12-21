@@ -25,6 +25,7 @@ use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
+use crate::i18n::join_list;
 use crate::model::{ProfileObject, ProfileState};
 use crate::profile::ProfileId;
 use crate::window::Window;
@@ -540,5 +541,5 @@ fn accessible_label(item: &ProfileObject) -> String {
         // Translators: read by a screen reader after a profile's name: its file cannot be read.
         ProfileState::Damaged => parts.push(gettext("damaged")),
     }
-    parts.join(", ")
+    join_list(&parts)
 }

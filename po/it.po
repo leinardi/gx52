@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 12:45+0100\n"
+"POT-Creation-Date: 2026-12-21 13:50+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Italian\n"
@@ -1165,10 +1165,23 @@ msgid "Buttons pressed: none."
 msgstr "Pulsanti premuti: nessuno."
 
 #. Translators: read by a screen reader on the input tester; {buttons} is a list of
-#. button names separated by commas.
+#. button names.
 #: src/device/tester.rs
 msgid "Buttons pressed: {buttons}."
 msgstr "Pulsanti premuti: {buttons}."
+
+#. Translators: read by a screen reader on the input tester; {pressed} is the sentence
+#. "Buttons pressed: Fire.", {mode} is "Mode 2".
+#: src/device/tester.rs
+msgid "{pressed} {mode}."
+msgstr "{pressed} {mode}."
+
+#. Translators: what separates the items of a list, with its space: "Gear, Flaps". Chinese uses 、
+#. and no space.
+#: src/i18n.rs
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
 
 #. Translators: a date format: day, month and year, two digits each.
 #: src/profile/clocks.rs

@@ -31,6 +31,7 @@ use x52::input::Mode;
 use x52::state::DeviceState;
 
 use super::{MFD_LINES, MFD_TEXT_MAX_CHARS, MfdLineSource, ProfileId, ProfileKind};
+use crate::i18n::join_list;
 
 /// Minutes in a day.
 const DAY_MINUTES: i32 = 1440;
@@ -151,7 +152,7 @@ impl TextInfo {
             .collect();
         Self {
             count: charset::encode(text).len(),
-            substitutions: substitutions.join(", "),
+            substitutions: join_list(&substitutions),
         }
     }
 
@@ -441,8 +442,8 @@ pub(crate) fn accessible_label(preview: &MfdPreview) -> String {
     fill(
         &template,
         &[
-            ("indicators", &indicators.join(", ")),
-            ("lines", &lines.join(", ")),
+            ("indicators", &join_list(&indicators)),
+            ("lines", &join_list(&lines)),
             ("number", &preview.shown_clock.number().to_string()),
             ("time", &time),
             ("date", &preview.date),
