@@ -522,10 +522,13 @@ fn menu(item: &ProfileObject) -> gio::Menu {
 fn accessible_label(item: &ProfileObject) -> String {
     let mut parts = vec![item.title()];
     if item.active() {
+        // Translators: read by a screen reader after a profile's name: the profile in use.
         parts.push(gettext("active"));
     }
     if item.per_mode() {
         parts.push(match item.mode_shown() {
+            // Translators: read by a screen reader after a profile's name: the profile has its own
+            // settings for each of the three modes.
             0 => gettext("per-mode"),
             // Translators: {mode} is the mode the device shows, 1, 2 or 3.
             mode => gettext("per-mode, mode {mode}").replace("{mode}", &mode.to_string()),
@@ -534,6 +537,7 @@ fn accessible_label(item: &ProfileObject) -> String {
     match item.state() {
         ProfileState::Usable => {}
         ProfileState::Newer => parts.push(gettext("made by a newer GX52")),
+        // Translators: read by a screen reader after a profile's name: its file cannot be read.
         ProfileState::Damaged => parts.push(gettext("damaged")),
     }
     parts.join(", ")

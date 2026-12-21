@@ -127,10 +127,12 @@ impl LedChoice {
     /// The name shown, translated.
     pub(crate) fn label(self) -> String {
         match self {
+            // Translators: the state of an LED that is not lit.
             Self::Off => gettext("Off"),
             Self::Green => gettext("Green"),
             Self::Amber => gettext("Amber"),
             Self::Red => gettext("Red"),
+            // Translators: the state of a lit LED that has only one colour.
             Self::On => gettext("On"),
         }
     }

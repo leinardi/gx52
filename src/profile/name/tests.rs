@@ -13,7 +13,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+use x52::device::DeviceType;
+use x52::input::Mode;
+
 use super::*;
+use crate::profile::{LiveValues, MfdLineSource, Profile, schema};
 
 fn chars(count: usize) -> String {
     "x".repeat(count)
@@ -86,4 +90,80 @@ fn a_cut_never_leaves_a_space_before_the_suffix() {
     let base = format!("{} {}", chars(59), chars(4));
     let second = unique(&base, |name| name == base);
     assert_eq!(second, format!("{} (2)", chars(59)));
+}
+
+/// The names the app generates, in Chinese.
+fn chinese() -> [(String, &'static str); 3] {
+    [
+        ("默认".to_owned(), "Default"),
+        ("新配置".to_owned(), "New profile"),
+        ("未命名配置".to_owned(), "Unnamed profile"),
+    ]
+}
+
+#[test]
+fn the_mfd_shows_a_generated_name_it_has_no_letters_for_in_english() {
+    assert_eq!(for_mfd("默认", &chinese()), "Default");
+    assert_eq!(for_mfd("新配置 (2)", &chinese()), "New profile (2)");
+}
+
+#[test]
+fn a_generated_name_keeps_its_whole_suffix_on_the_mfd() {
+    let shown = ["(2)", "(3)", "(10)"].map(|counter| {
+        let name = for_mfd(&format!("未命名配置 {counter}"), &chinese());
+        assert_eq!(MfdText::fit(&name).preview(), name, "it fits a line");
+        name
+    });
+    assert_eq!(
+        shown,
+        ["Unnamed prof (2)", "Unnamed prof (3)", "Unnamed pro (10)"]
+    );
+}
+
+#[test]
+fn a_name_the_user_gave_is_shown_as_it_is() {
+    for name in [
+        "夜间飞行",
+        "默认飞行",
+        "默认 (1)",
+        "默认 (02)",
+        "默认 (x)",
+        "Night flying",
+    ] {
+        assert_eq!(for_mfd(name, &chinese()), name);
+    }
+    // The name alone does not say who wrote it: one typed like a generated name counts as one.
+    assert_eq!(for_mfd("默认", &chinese()), "Default");
+}
+
+#[test]
+fn a_generated_name_the_mfd_can_show_stays_translated() {
+    let italian = [("Predefinito".to_owned(), "Default")];
+    assert_eq!(for_mfd("Predefinito", &italian), "Predefinito");
+    let french = [("Par défaut".to_owned(), "Default")];
+    assert_eq!(for_mfd("Par défaut (2)", &french), "Par défaut (2)");
+}
+
+#[test]
+fn an_untranslated_name_is_cut_to_a_line() {
+    assert_eq!(mfd_text("Unnamed profile").preview(), "Unnamed profile");
+    assert_eq!(
+        mfd_text("A name of twenty-one!").preview(),
+        "A name of twenty"
+    );
+}
+
+#[test]
+fn showing_a_generated_name_in_english_leaves_the_saved_profile_alone() {
+    let mut profile = Profile::builtin(DeviceType::X52Pro, "默认 (2)".to_owned());
+    profile.settings.for_mode_mut(Mode::One).mfd_lines[0] = MfdLineSource::ProfileName;
+    let saved = schema::write(&profile);
+
+    assert_eq!(for_mfd(&profile.name, &chinese()), "Default (2)");
+    let state = profile.to_device_state(Mode::One, &LiveValues::default());
+    assert_ne!(state.mfd_lines[0], MfdText::EMPTY);
+
+    let after = schema::write(&profile);
+    assert_eq!(after.as_bytes(), saved.as_bytes());
+    assert!(after.contains("name = \"默认 (2)\""), "{after}");
 }

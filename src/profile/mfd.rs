@@ -106,6 +106,7 @@ impl LineSource {
             Self::CustomText => gettext("Custom text"),
             Self::ProfileName => gettext("Profile name"),
             Self::LastButton => gettext("Last button"),
+            // Translators: the choice that leaves an MFD line blank.
             Self::Empty => gettext("Empty"),
         }
     }
@@ -409,6 +410,7 @@ pub(crate) fn accessible_label(preview: &MfdPreview) -> String {
         .lines
         .iter()
         .map(|line| match line.trim() {
+            // Translators: read by a screen reader for an MFD line that shows nothing.
             "" => gettext("blank"),
             text => text.to_owned(),
         })

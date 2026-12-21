@@ -261,8 +261,8 @@ The schematic layout of [spike S7](research/spikes/07-led-editor.md#design-for-t
   | Source | Shows |
   | --- | --- |
   | Custom text | The text typed in an `adw::EntryRow` below it (shown only for this source); a counter "n/16" counts converted bytes, the entry stops accepting input at 16 bytes or 64 typed characters, whichever comes first (a paste is cut to the room left, and the text already there is never cut), and the row lists the characters that will be replaced ("ő → o") |
-  | Profile name | The active profile's name |
-  | Last button | The name of the button being held, POV 1 directions included: its [custom name](#names-view) in the mode shown, else the built-in name. The mode selector positions never count. The line clears on release, except after a wheel notch, which stays for 0.7 s ([profiles.md](../profiles.md#mfd-lines)) |
+  | Profile name | The active profile's name; a generated one the MFD has no letters for is shown in English ([profiles.md](../profiles.md#mfd-lines)) |
+  | Last button | The name of the button being held, POV 1 directions included: its [custom name](#names-view) in the mode shown, else the built-in name, in English where the MFD cannot show its translation. The mode selector positions never count. The line clears on release, except after a wheel notch, which stays for 0.7 s ([profiles.md](../profiles.md#mfd-lines)) |
   | Empty | Nothing |
 
   A line switched from Custom text to another source keeps its text for the session: switching it
