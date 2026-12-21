@@ -45,7 +45,7 @@ jobs:
       # For the cargo-fmt hooks, cargo-machete and lychee, which pre-commit builds when its cache has no
       # environment for it.
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.100.1
           components: clippy, rustfmt
@@ -107,7 +107,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.100.1
           components: clippy
@@ -148,7 +148,7 @@ jobs:
 
       - name: Decide what the change can affect
         id: changes
-        uses: leinardi/gh-composite-actions/ci-changes@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+        uses: leinardi/gh-composite-actions/ci-changes@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
 
   # cargo-deny's licences, bans and sources over both workspaces, on every change. Offline (--frozen,
   # after a fetch of each lock) and without the advisories, so one published against a crate the
@@ -167,7 +167,7 @@ jobs:
 
       # cargo-deny reads the graph through cargo metadata, with the pinned toolchain.
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.100.1
 
@@ -178,7 +178,7 @@ jobs:
         run: cargo fetch --locked --manifest-path meta/Cargo.toml
 
       - name: Set up cargo-deny
-        uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+        uses: leinardi/gh-composite-actions/setup-cargo-deny@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
 
       - name: Check dependencies with cargo-deny (licences, bans, sources)
         run: make rust-deny-offline
@@ -203,12 +203,12 @@ jobs:
           persist-credentials: false
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.100.1
 
       - name: Set up cargo-deny
-        uses: leinardi/gh-composite-actions/setup-cargo-deny@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+        uses: leinardi/gh-composite-actions/setup-cargo-deny@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
 
       - name: Check the Rust dependencies with cargo-deny
         run: make rust-deny
@@ -514,7 +514,7 @@ jobs:
 
     steps:
       - name: Check the needed jobs
-        uses: leinardi/gh-composite-actions/ci-result@653088eb158889f64905968d2a1a11d42436d5f4 # v1.6.0
+        uses: leinardi/gh-composite-actions/ci-result@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
         with:
           needs: ${{ toJSON(needs) }}
           jobs: pre-commit-all meta changes deny audit flatpak sdk-checks conventional-commits
