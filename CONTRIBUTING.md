@@ -15,11 +15,11 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 ## Prerequisites
 
 - Linux with GTK 4 and libadwaita at the versions the GNOME 51 runtime ships, the SQLite
-  development files, Meson, `blueprint-compiler` and the two validators `meson setup` refuses to
-  run without (`desktop-file-validate`, `appstreamcli`). On Ubuntu 26.04:
+  development files, Meson, `blueprint-compiler`, gettext and the two validators `meson setup`
+  refuses to run without (`desktop-file-validate`, `appstreamcli`). On Ubuntu 26.04:
 
   ```bash
-  sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler meson \
+  sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler meson gettext \
       desktop-file-utils appstream
   ```
 
@@ -27,8 +27,8 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 - [`pre-commit`](https://pre-commit.com/): install the hooks once with `make pre-commit-install`
   (it installs both the `pre-commit` and the `commit-msg` hook).
 - For the Flatpak builds: `flatpak` with the `org.flatpak.Builder` Flatpak from Flathub.
-- For `make screenshots`: `weston` (`sudo apt install weston`) and `python3`, next to the Flatpak
-  prerequisites.
+- For `make screenshots` and `make locale-screenshots`: `weston` (`sudo apt install weston`) and
+  `python3`, next to the Flatpak prerequisites.
 
 To reach the HOTAS from a development build, the host needs the udev rule the application
 shows when it cannot open the device; the rule is explained in
@@ -108,13 +108,33 @@ release notes in the metainfo file. See [docs/internal/release.md](docs/internal
 ## Translations
 
 Every translatable source is listed in `po/POTFILES.in` (a meta-test checks the list is complete).
-To add a language, add its code to `po/LINGUAS` and its `.po` file to `po/`; to refresh the
-template after string changes:
+After changing a string, refresh the template `po/gx52.pot` and merge it into the catalogs:
 
 ```bash
-meson compile -C _build gx52-pot
-meson compile -C _build gx52-update-po
+make i18n-update   # writes po/gx52.pot and po/*.po
+make i18n-check    # part of make meson-test
 ```
+
+Do not use Meson's own `gx52-pot` and `gx52-update-po` targets: with the gettext of the GNOME SDK they
+drop messages from the Rust sources (`scripts/i18n.sh` says why).
+
+Every catalog is complete: a change that adds or edits a string translates it in every language of
+`po/LINGUAS`, and the checks refuse a missing, empty or fuzzy message
+(`meta/tests/translations.rs`). If you do not speak them all, say so in the pull request and the
+maintainer fills in the rest. Corrections to a translation are welcome on their own.
+
+To add a language:
+
+1. Add its code to `po/LINGUAS` and create `po/<code>.po` with `msginit`, or by copying the template.
+2. Add its row to `EXPECTED_FORMS` in `meta/tests/translations.rs`: which plural form some
+   numbers take.
+3. Translate. Keep every `{placeholder}`, one mnemonic `_` where the English has one, and the names
+   printed on the joystick. The button names of `src/device/names.rs` are also shown on the MFD,
+   which has 16 characters and no Cyrillic or Chinese; a longer one, or one it cannot show, appears
+   there in English ([docs/profiles.md](docs/profiles.md#mfd-lines)).
+4. Look at every page with `make locale-screenshots LOCALE=<code>`, which writes them into
+   `_locale-screenshots/<code>/`. A code without a territory needs its locale in
+   `scripts/screenshots.sh` (`ja` is `ja_JP.UTF-8`).
 
 ## Reused code
 

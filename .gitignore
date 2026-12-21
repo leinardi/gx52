@@ -56,6 +56,9 @@ desktop.ini
 # The demo video (make demo)
 /_demo/
 
+# The pages in one language (make locale-screenshots)
+/_locale-screenshots/
+
 # An interrupted make screenshots (scripts/screenshots.sh)
 data/screenshots/.capture.*
 

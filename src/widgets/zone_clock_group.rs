@@ -236,7 +236,7 @@ impl ZoneClockGroup {
     }
 
     /// Opens the search dialog for the clock of the profile shown.
-    fn open_dialog(&self) {
+    pub(crate) fn open_dialog(&self) {
         let imp = self.imp();
         let (Some(app), Some(clock)) = (crate::widgets::app_of(self), self.clock()) else {
             return;

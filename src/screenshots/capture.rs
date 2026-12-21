@@ -20,6 +20,7 @@
 //! shot up, polls its readiness, waits for frames and saves the window as a PNG.
 
 mod driver;
+mod locale;
 mod stage;
 
 use std::cell::{Cell, RefCell};
@@ -40,7 +41,6 @@ use crate::application::Application;
 use crate::device::access::AccessState;
 use crate::device::monotonic::{Monotonic, SystemMonotonic};
 use crate::profile::active;
-use crate::widgets::PreferencesDialog;
 use crate::window::Window;
 
 /// How long a shot may take to become ready.
@@ -86,13 +86,13 @@ struct Shot {
 }
 
 /// The screenshots, in the order they are taken.
-const SHOTS: [Shot; 7] = [
+static SHOTS: [Shot; 7] = [
     Shot {
         name: "leds",
-        set_up: |_, window| show_view(window, "leds", WIDE),
+        set_up: |_, window| show_view(window, "leds", wide()),
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             check(
                 window.imp().led_editor.is_mapped(),
                 "the LED editor is mapped",
@@ -101,10 +101,10 @@ const SHOTS: [Shot; 7] = [
     },
     Shot {
         name: "mfd",
-        set_up: |_, window| show_view(window, "mfd", WIDE),
+        set_up: |_, window| show_view(window, "mfd", wide()),
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             let editor = &window.imp().mfd_editor;
             check(editor.is_mapped(), "the MFD editor is mapped")?;
             let (lines, time) = editor.display().shown_text();
@@ -119,10 +119,10 @@ const SHOTS: [Shot; 7] = [
     },
     Shot {
         name: "clocks",
-        set_up: |_, window| show_view(window, "clocks", WIDE),
+        set_up: |_, window| show_view(window, "clocks", wide()),
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             let editor = &window.imp().clock_editor;
             check(editor.is_mapped(), "the clock editor is mapped")?;
             check(editor.times_shown(), "every clock shows its time")
@@ -131,12 +131,12 @@ const SHOTS: [Shot; 7] = [
     Shot {
         name: "names",
         set_up: |_, window| {
-            show_view(window, "names", WIDE);
+            show_view(window, "names", wide());
             window.reveal_name(NAMES_FOCUSED);
         },
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             let editor = &window.imp().names_editor;
             check(editor.is_mapped(), "the Names editor is mapped")?;
             check(editor.rows_built(), "the name rows are built")?;
@@ -178,13 +178,13 @@ const SHOTS: [Shot; 7] = [
     Shot {
         name: "preferences",
         set_up: |app, window| {
-            resize(window, WIDE);
+            resize(window, wide());
             window.imp().split_view.set_show_content(true);
             app.activate_action("preferences", None);
         },
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             let dialog = app.preferences_dialog();
             check(
                 dialog.as_ref().is_some_and(WidgetExt::is_mapped),
@@ -210,13 +210,13 @@ const SHOTS: [Shot; 7] = [
                 dialog.force_close();
             }
             super::backend::show_pose();
-            resize(window, WIDE);
+            resize(window, wide());
             window.open_tester();
             window.imp().split_view.set_show_content(true);
         },
         ready: |app, window| {
             device_ready(app)?;
-            sized(window, WIDE)?;
+            sized(window, wide())?;
             check(
                 app.preferences_dialog()
                     .is_none_or(|dialog| !dialog.is_mapped()),
@@ -227,12 +227,7 @@ const SHOTS: [Shot; 7] = [
                     .is_held(x52_input::Input::Button(Button::TriggerStage1)),
                 "the pose's buttons are held",
             )?;
-            check(
-                app.axis_values()
-                    .get(Axis::StickX)
-                    .is_some_and(|state| state.value == POSE_STICK_X),
-                "the pose's axes are read",
-            )?;
+            pose_read(app)?;
             check(
                 window.imp().input_tester.shows_current(app),
                 "the input tester shows the pose",
@@ -245,6 +240,12 @@ const SHOTS: [Shot; 7] = [
 #[cfg(test)]
 pub(crate) fn shot_names() -> impl Iterator<Item = &'static str> {
     SHOTS.iter().map(|shot| shot.name)
+}
+
+/// The names of the shots of a run in another language, in order.
+#[cfg(test)]
+pub(crate) fn locale_shot_names() -> impl Iterator<Item = &'static str> {
+    locale::shots().into_iter().map(|shot| shot.name)
 }
 
 /// `Ok` when `condition` holds, else `name`.
@@ -278,9 +279,19 @@ fn device_ready(app: &Application) -> Readiness {
     )
 }
 
+/// Whether the axes of the input tester's pose are read.
+fn pose_read(app: &Application) -> Readiness {
+    check(
+        app.axis_values()
+            .get(Axis::StickX)
+            .is_some_and(|state| state.value == POSE_STICK_X),
+        "the pose's axes are read",
+    )
+}
+
 /// Whether `dialog` is drawn at its full size in `window`: its opening animation, which runs even
 /// with the animations off, scales it up from less.
-fn fully_open(dialog: &PreferencesDialog, window: &Window) -> bool {
+fn fully_open(dialog: &impl IsA<adw::Dialog>, window: &Window) -> bool {
     let Some(child) = dialog.child() else {
         return false;
     };
@@ -301,6 +312,14 @@ fn sized(window: &Window, (width, height): (i32, i32)) -> Readiness {
         window.width() == width && window.height() == height,
         "the window has the shot's size",
     )
+}
+
+/// The window size of the wide shots: whole pages in a run that shows a translation.
+fn wide() -> (i32, i32) {
+    match super::run() {
+        Some(Run::Locale) => locale::WIDE,
+        Some(Run::Screenshots | Run::Demo) | None => WIDE,
+    }
 }
 
 /// Resizes the window to `size`.
@@ -325,29 +344,33 @@ fn demo_frame(index: usize) -> u16 {
 }
 
 impl Run {
+    /// The shots of the run, in order; none for the demo, whose frames the stage sets up.
+    fn shots(self) -> Vec<&'static Shot> {
+        match self {
+            Self::Screenshots => SHOTS.iter().collect(),
+            Self::Locale => locale::shots(),
+            Self::Demo => Vec::new(),
+        }
+    }
+
     /// What the driver needs to know of every shot, in order.
     fn plans(self) -> Vec<ShotPlan> {
+        let plan = |name| ShotPlan {
+            name,
+            timeout: SHOT_TIMEOUT,
+        };
         match self {
-            Self::Screenshots => SHOTS
-                .iter()
-                .map(|shot| ShotPlan {
-                    name: shot.name,
-                    timeout: SHOT_TIMEOUT,
-                })
-                .collect(),
-            Self::Demo => (0..demo::FRAMES)
-                .map(|_| ShotPlan {
-                    name: "demo",
-                    timeout: SHOT_TIMEOUT,
-                })
-                .collect(),
+            Self::Screenshots | Self::Locale => {
+                self.shots().iter().map(|shot| plan(shot.name)).collect()
+            }
+            Self::Demo => (0..demo::FRAMES).map(|_| plan("demo")).collect(),
         }
     }
 
     /// How long the whole run may take.
     const fn deadline(self) -> Duration {
         match self {
-            Self::Screenshots => RUN_DEADLINE,
+            Self::Screenshots | Self::Locale => RUN_DEADLINE,
             Self::Demo => DEMO_DEADLINE,
         }
     }
@@ -355,7 +378,7 @@ impl Run {
     /// How often a shot is polled.
     const fn poll_interval(self) -> Duration {
         match self {
-            Self::Screenshots => POLL_INTERVAL,
+            Self::Screenshots | Self::Locale => POLL_INTERVAL,
             Self::Demo => DEMO_POLL_INTERVAL,
         }
     }
@@ -363,7 +386,7 @@ impl Run {
     /// The name of shot `index`'s PNG, without the extension.
     fn file_name(self, index: usize) -> String {
         match self {
-            Self::Screenshots => SHOTS[index].name.to_owned(),
+            Self::Screenshots | Self::Locale => self.shots()[index].name.to_owned(),
             Self::Demo => format!("demo-{index:04}"),
         }
     }
@@ -371,7 +394,7 @@ impl Run {
     /// How the window is drawn in the PNGs.
     const fn framing(self) -> Framing {
         match self {
-            Self::Screenshots => Framing {
+            Self::Screenshots | Self::Locale => Framing {
                 size: 1.0,
                 margin: SHADOW_MARGIN,
                 radius: CORNER_RADIUS,
@@ -394,8 +417,8 @@ impl Run {
         stage: &RefCell<Stage>,
     ) -> Result<(), String> {
         match self {
-            Self::Screenshots => {
-                (SHOTS[index].set_up)(app, window);
+            Self::Screenshots | Self::Locale => {
+                (self.shots()[index].set_up)(app, window);
                 Ok(())
             }
             Self::Demo => stage.borrow_mut().step(demo_frame(index), window),
@@ -411,7 +434,15 @@ impl Run {
         stage: &RefCell<Stage>,
     ) -> Readiness {
         match self {
-            Self::Screenshots => (SHOTS[index].ready)(app, window),
+            Self::Screenshots => (self.shots()[index].ready)(app, window),
+            Self::Locale => {
+                (self.shots()[index].ready)(app, window)?;
+                // Once, before the first picture: the language does not change after it.
+                if index == 0 {
+                    locale::translated(window)?;
+                }
+                Ok(())
+            }
             Self::Demo => stage.borrow().ready(app, window, demo_frame(index)),
         }
     }
@@ -466,7 +497,7 @@ impl Runner {
     /// Saves shot `index`.
     fn capture(&self, index: usize, window: &Window) -> Result<(), String> {
         let overlay = |snapshot: &gtk::Snapshot| match self.run {
-            Run::Screenshots => {}
+            Run::Screenshots | Run::Locale => {}
             Run::Demo => self
                 .stage
                 .borrow()

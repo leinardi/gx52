@@ -263,7 +263,7 @@ pub(crate) fn parse(bytes: &[u8], schema: Schema) -> Result<Parsed, ParseError> 
 
 /// The name a profile is shown under when its file has no usable one.
 pub(crate) fn fallback_name() -> String {
-    gettext("Unnamed profile")
+    name::GeneratedName::Unnamed.text()
 }
 
 /// Converts the fields of a document, collecting the problems.

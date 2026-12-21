@@ -92,3 +92,27 @@ fn tester_names_follow_the_prototype() {
     assert_eq!(full_name(Button::Up), "Select wheel up");
     assert_eq!(full_name(Button::Fire), "Fire");
 }
+
+#[test]
+fn the_mfd_shows_a_translation_only_when_it_can_show_it_whole() {
+    let english = "Trigger stage 1";
+    for translated in ["Abzug, Stufe 1", "Détente niveau 1", "Spoušť, stupeň 1"] {
+        assert_eq!(for_mfd(translated, english), translated);
+    }
+    for (translated, problem) in [
+        ("Grilletto, 1º stadio", "too long"),
+        ("Przełącznik", "no glyph for ł"),
+        ("Курок, ступень 1", "Cyrillic"),
+        ("扳机第一段", "Chinese"),
+    ] {
+        assert_eq!(for_mfd(translated, english), english, "{problem}");
+    }
+}
+
+#[test]
+fn the_mfd_name_is_the_built_in_one_without_a_translation() {
+    let trigger = Input::Button(Button::TriggerStage1);
+    assert_eq!(mfd_name(trigger).preview(), "Trigger stage 1");
+    let up = Input::Pov1(Pov1Direction::Up);
+    assert_eq!(mfd_name(up).preview(), "POV 1 up");
+}

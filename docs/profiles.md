@@ -131,16 +131,31 @@ Each of the three lines has a **source** (decided in the M4 UI session, [ui.md](
 | --- | --- | --- |
 | `"text"` | `text`: at most 16 bytes **after** conversion through the [MFD character set](protocol.md#mfd-character-set), and at most 64 characters as typed | The text. Characters without a glyph are stored as typed and converted (with the protocol.md fallback) when sent; the length is checked on the converted bytes. Combining marks take no byte on the MFD, so the 64-character limit is what keeps a line (and the file) small. The editor's entry stops accepting input at either limit, so it never saves a line the store would reject; a file with a longer text reports it out of range and the line shows nothing |
 | `"empty"` |  | Nothing |
-| `"profile_name"` |  | The active profile's name |
-| `"last_button"` |  | The name of the most recently pressed button that is still held (the names of [protocol.md](protocol.md#hats-and-names), shortened to fit a line: "Trigger stage 1", "Scroll press", "Thr. hat left"; translated), POV 1 directions included; the mode selector positions (keys 715–717, always one held) never count. The control's [custom name](#control-names) in the mode shown replaces the built-in one. Empty when none is held, except that a wheel notch stays on the line for 0.7 s after its release ([Control names](#control-names)) |
+| `"profile_name"` |  | The active profile's name; one the app made up in a language the MFD has no letters for is shown in English (below) |
+| `"last_button"` |  | The name of the most recently pressed button that is still held (the names of [protocol.md](protocol.md#hats-and-names), shortened to fit a line: "Trigger stage 1", "Scroll press", "Thr. hat left"; translated where the MFD can show the translation), POV 1 directions included; the mode selector positions (keys 715–717, always one held) never count. The control's [custom name](#control-names) in the mode shown replaces the built-in one. Empty when none is held, except that a wheel notch stays on the line for 0.7 s after its release ([Control names](#control-names)) |
 
 The dynamic sources are resolved on the main thread into the desired device state
 ([architecture.md](architecture.md#state-model)), which still carries three lines of text. **Every
 dynamic value** (profile name, button name, in any language) is converted through the MFD
 character set with its fallback and then cut to 16 bytes, at a character boundary of the converted
-bytes, before it goes into the state. The English button names all fit; a longer translation or
-profile name is shown cut, and the UI's simulated display shows the same cut text, so nothing
+bytes, before it goes into the state. The UI's simulated display shows the same text, so nothing
 differs from the device.
+
+The MFD has no Cyrillic or Chinese letters and no `ł` or `ß`: they would all be `?`. So text the app
+makes up falls back to English there, while the rest of the UI stays translated:
+
+- **Button names:** the English names all fit a line. A translation that is longer than 16 bytes, or
+  that has a character shown as `?`, is replaced by the English name. A letter shown as its base
+  letter (`š` as `s`) is fine.
+- **Profile names the app generates** ("Default", "New profile" and "Unnamed profile", with or
+  without a `(2)` suffix): when the translation has a character shown as `?`, the line shows the
+  English name with the same suffix. The suffix is never cut, the name before it is:
+  "Unnamed prof (2)". The saved name does not change.
+
+Every other profile name is the user's own text and is shown as it is, `?` included. The saved name
+alone does not say who wrote it, which has two effects: a name the user typed that equals a generated
+one in the current language counts as generated; and once the desktop's language changes, a name
+generated in the old language counts as the user's.
 
 The `"mode"` source ("Mode 2" on a line) was retired on 2026-11-10, before any release: the MFD
 always shows the mode selector's position in its own MODE area, so a text line repeated it. A file
@@ -181,7 +196,8 @@ writes no `names` table for a set without names.
 - **Per mode:** names are a mode setting, so changing the kind copies or drops them like the rest.
   The clocks stay the only shared settings.
 - **Shown by** the `"last_button"` line, which shows the custom name of the held control in the
-  mode shown, else its built-in name, through the same conversion and 16-byte cut; and by the input
+  mode shown, else its built-in name (in English where the MFD cannot show the translation,
+  [MFD lines](#mfd-lines)), through the same conversion and 16-byte cut; and by the input
   tester, next to the built-in name. No name changes while the pinkie is held: GX52 maps no
   controls, so a second name would not match a second action.
 - **Wheel notches** (`scroll_down`, `scroll_up`, `page_up`, `page_down`, `up`, `down`) are a
