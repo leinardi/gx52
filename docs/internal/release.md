@@ -302,9 +302,10 @@ release's merge is the released one.
 | `make flathub-beta` | once: creates `beta` from the passed test build of `gx52/vX.Y.Z-master`, and closes that pull request |
 
 A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of its
-`flathub-payload.tar`, `build-aux/flathub/flathub.json`, and the base's `README.md`. Everything else
-goes, which is what migrates the legacy tree (the Python modules, `pypi-dependencies.json`, the
-submodules), and a runtime bump or a finish-args change reaches Flathub the same way as a new tag.
+`flathub-payload.tar`, `build-aux/flathub/flathub.json`, and the base's `README.md` and `.github/`
+(its issue template config sends issues to this repository). Everything else goes, which is what
+migrates the legacy tree (the Python modules, `pypi-dependencies.json`, the submodules), and a
+runtime bump or a finish-args change reaches Flathub the same way as a new tag.
 The payload is downloaded and checked before the clone is touched: it may hold only the manifest,
 `cargo-sources.json` and files under `modules/` and `patches/`, and the manifest must name the tag
 and the commit the tag points at, so a refused release leaves the clone as it was. A re-run rebuilds
