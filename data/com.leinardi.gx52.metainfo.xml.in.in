@@ -68,6 +68,29 @@
   <!-- Newest first. The release workflow adds the entry for each new version (docs/internal/release.md);
        the 0.7.x entries are the legacy Python application's history. -->
   <releases>
+    <release version="1.2.0" date="2026-12-21">
+      <description translate="no">
+        <ul>
+          <li>Bump the cargo-crates group across 1 directory with 3 updates</li>
+          <li>Replace the yanked pin-project-lite 0.2.17 with 0.2.19</li>
+          <li>Update serde to 1.0.230, replacing the yanked 1.0.229</li>
+          <li>Bump the cargo-crates group with 6 updates</li>
+          <li>Add the Italian translation</li>
+          <li>Add the German translation</li>
+          <li>Add the French translation</li>
+          <li>Add the Spanish translation</li>
+          <li>Add the Dutch translation</li>
+          <li>Add the Brazilian Portuguese translation</li>
+          <li>Add the Swedish translation</li>
+          <li>Draw the simulated display in one font in every language</li>
+          <li>Add the Polish translation</li>
+          <li>Add the Czech translation</li>
+          <li>Add the Russian translation</li>
+          <li>Add the Ukrainian translation</li>
+          <li>Add the Simplified Chinese translation</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.2" date="2026-12-01">
       <description translate="no">
         <ul>
