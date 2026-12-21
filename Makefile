@@ -19,7 +19,7 @@
 REPO_ROOT := $(shell git rev-parse --show-toplevel 2>/dev/null || pwd)
 
 MK_COMMON_REPO        ?= leinardi/make-common
-MK_COMMON_VERSION     ?= feat/app-release
+MK_COMMON_VERSION     ?= v1
 
 MK_COMMON_DIR         := $(REPO_ROOT)/.mk
 

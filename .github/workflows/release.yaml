@@ -83,7 +83,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       version: ${{ inputs.version }}
       dry_run: ${{ inputs.dry_run }}
@@ -97,7 +97,7 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       rust_toolchain: 1.100.1
@@ -110,7 +110,7 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       tag: ${{ needs.bump.outputs.tag }}
       container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
@@ -124,7 +124,7 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
 
   summary:
     needs: [bump, gate, flathub, assets]

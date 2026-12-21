@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/release-on-merge.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/release-on-merge.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       version_command: make -s release-version
       allowed_files: Cargo.toml Cargo.lock meson.build data/com.leinardi.gx52.metainfo.xml.in.in
@@ -58,7 +58,7 @@ jobs:
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       rust_toolchain: 1.100.1
@@ -70,7 +70,7 @@ jobs:
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       tag: ${{ needs.decide.outputs.tag }}
       container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
@@ -83,14 +83,14 @@ jobs:
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: read
-    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
 
   publish:
     needs: [decide, assets]
     if: needs.decide.outputs.release == 'true'
     permissions:
       contents: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/simple-tag-and-release.yaml@648b3a01f1b846f04454a49522209810030b0973 # feat/flatpak-release
+    uses: leinardi/gh-reusable-workflows/.github/workflows/simple-tag-and-release.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       version: ${{ needs.decide.outputs.tag }}
       prerelease: ${{ startsWith(needs.decide.outputs.tag, 'v0.') }}
