@@ -34,6 +34,8 @@ while GX52 runs.
 - **Profiles:** one set of settings or one per mode, with custom control names and TOML files.
 - **Input tester and virtual mouse:** every axis and button live, and a ministick pointer.
 - **Runs in the background:** a tray icon, starting on login, with guidance for the udev rule.
+- **Languages:** English, Brazilian Portuguese, Dutch, French, German, Italian, Spanish and Swedish.
+  The translations are made by machine: [corrections](CONTRIBUTING.md#translations) are welcome.
 
 ## 📦 Installation
 

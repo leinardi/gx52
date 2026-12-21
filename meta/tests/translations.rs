@@ -310,14 +310,18 @@ fn linguas_problems(linguas: &str, files: &BTreeSet<String>) -> Vec<Problem> {
         .iter()
         .filter_map(|name| name.strip_suffix(".po"))
         .collect();
-    named
-        .symmetric_difference(&present)
-        .map(|language| {
+    // With no language, every check of a catalog would pass without checking anything.
+    let empty = named
+        .is_empty()
+        .then(|| Problem::at("po/LINGUAS", "names no language".to_owned()));
+    empty
+        .into_iter()
+        .chain(named.symmetric_difference(&present).map(|language| {
             Problem::at(
                 "po/LINGUAS",
                 format!("{language} is only in one of LINGUAS and po/*.po"),
             )
-        })
+        }))
         .collect()
 }
 
@@ -335,7 +339,16 @@ fn linguas_names_every_catalog() {
 fn a_catalog_linguas_does_not_name_is_refused() {
     let files = BTreeSet::from(["de.po", "gx52.pot"].map(str::to_owned));
     assert_eq!(linguas_problems("# comment\nde\n", &files), []);
-    for linguas in ["", "de\nfr\n"] {
+    let problems = linguas_problems("de\nfr\n", &files);
+    assert_eq!(problems.len(), 1, "{}", report(&problems));
+    let problems = linguas_problems("nl\n", &files);
+    assert_eq!(problems.len(), 2, "{}", report(&problems));
+}
+
+#[test]
+fn a_linguas_without_a_language_is_refused() {
+    let files = BTreeSet::from(["gx52.pot".to_owned()]);
+    for linguas in ["", "# comment\n"] {
         let problems = linguas_problems(linguas, &files);
         assert_eq!(problems.len(), 1, "{}", report(&problems));
     }
