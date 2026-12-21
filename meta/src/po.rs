@@ -242,8 +242,8 @@ enum Token {
 }
 
 /// The operators, the longer ones first.
-const OPERATORS: [&str; 17] = [
-    "||", "&&", "==", "!=", "<=", ">=", "<", ">", "+", "-", "*", "/", "%", "?", ":", "(", ")",
+const OPERATORS: [&str; 18] = [
+    "||", "&&", "==", "!=", "<=", ">=", "<", ">", "!", "+", "-", "*", "/", "%", "?", ":", "(", ")",
 ];
 
 /// The binary operators by precedence, the loosest first.
@@ -284,8 +284,8 @@ fn tokenize(expression: &str) -> Result<Vec<Token>, String> {
     Ok(tokens)
 }
 
-/// The evaluation of a plural expression for one number. Both branches of a `?` are evaluated, which
-/// changes nothing: an expression has no side effects, and a division by zero is an error either way.
+/// The evaluation of a plural expression for one number. Every operand is read, and has no value when
+/// it divides by zero; that matters only where C would evaluate the operand.
 struct Evaluation<'tokens> {
     tokens: &'tokens [Token],
     number: u64,
@@ -309,7 +309,7 @@ impl Evaluation<'_> {
             .ok_or_else(|| format!("expected {operator:?} at {:?}", self.tokens))
     }
 
-    fn conditional(&mut self) -> Result<u64, String> {
+    fn conditional(&mut self) -> Result<Option<u64>, String> {
         let condition = self.binary(0)?;
         if self.take(&["?"]).is_none() {
             return Ok(condition);
@@ -317,23 +317,25 @@ impl Evaluation<'_> {
         let yes = self.conditional()?;
         self.expect(":")?;
         let no = self.conditional()?;
-        Ok(if condition == 0 { no } else { yes })
+        Ok(condition.and_then(|condition| if condition == 0 { no } else { yes }))
     }
 
-    fn binary(&mut self, level: usize) -> Result<u64, String> {
+    fn binary(&mut self, level: usize) -> Result<Option<u64>, String> {
         let Some(operators) = LEVELS.get(level) else {
             return self.primary();
         };
         let mut left = self.binary(level + 1)?;
         while let Some(operator) = self.take(operators) {
             let right = self.binary(level + 1)?;
-            left = apply(operator, left, right)
-                .ok_or_else(|| format!("{left} {operator} {right} has no value"))?;
+            left = apply(operator, left, right);
         }
         Ok(left)
     }
 
-    fn primary(&mut self) -> Result<u64, String> {
+    fn primary(&mut self) -> Result<Option<u64>, String> {
+        if self.take(&["!"]).is_some() {
+            return Ok(self.primary()?.map(|value| u64::from(value == 0)));
+        }
         if self.take(&["("]).is_some() {
             let value = self.conditional()?;
             self.expect(")")?;
@@ -345,27 +347,35 @@ impl Evaluation<'_> {
             .ok_or("the expression ends early")?;
         self.tokens = rest;
         match token {
-            Token::Number(number) => Ok(*number),
-            Token::Count => Ok(self.number),
+            Token::Number(number) => Ok(Some(*number)),
+            Token::Count => Ok(Some(self.number)),
             Token::Operator(operator) => Err(format!("unexpected {operator:?}")),
         }
     }
 }
 
-/// `left operator right`, as C computes it.
-fn apply(operator: &str, left: u64, right: u64) -> Option<u64> {
+/// `left operator right`, as C computes it on unsigned numbers; `None` when an operand it evaluates has
+/// no value, or for a division by zero.
+fn apply(operator: &str, left: Option<u64>, right: Option<u64>) -> Option<u64> {
+    let left = left?;
+    // C does not evaluate the right operand when the left one decides.
+    match operator {
+        "||" if left != 0 => return Some(1),
+        "&&" if left == 0 => return Some(0),
+        _ => {}
+    }
+    let right = right?;
     Some(match operator {
-        "||" => u64::from(left != 0 || right != 0),
-        "&&" => u64::from(left != 0 && right != 0),
+        "||" | "&&" => u64::from(right != 0),
         "==" => u64::from(left == right),
         "!=" => u64::from(left != right),
         "<" => u64::from(left < right),
         ">" => u64::from(left > right),
         "<=" => u64::from(left <= right),
         ">=" => u64::from(left >= right),
-        "+" => left.checked_add(right)?,
-        "-" => left.checked_sub(right)?,
-        "*" => left.checked_mul(right)?,
+        "+" => left.wrapping_add(right),
+        "-" => left.wrapping_sub(right),
+        "*" => left.wrapping_mul(right),
         "/" => left.checked_div(right)?,
         "%" => left.checked_rem(right)?,
         _ => return None,
@@ -409,6 +419,7 @@ impl PluralForms {
         if !evaluation.tokens.is_empty() {
             return Err(format!("unexpected {:?}", evaluation.tokens));
         }
+        let value = value.ok_or_else(|| format!("{number} divides by zero"))?;
         usize::try_from(value)
             .ok()
             .filter(|form| *form < self.count)
@@ -466,6 +477,25 @@ mod tests {
         assert_eq!(forms, [2, 0, 1, 2, 2, 0, 1, 2]);
         let only = PluralForms::parse("nplurals=1; plural=0;").unwrap();
         assert_eq!(only.form(7), Ok(0));
+    }
+
+    #[test]
+    fn every_way_to_write_a_plural_expression_gives_the_same_forms() {
+        for value in [
+            "nplurals=2; plural=n != 1;",
+            "nplurals=2; plural=!(n == 1);",
+            // Unsigned: 0 - 1 is the largest number, not an error.
+            "nplurals=2; plural=(n - 1) != 0;",
+            // The branch and the operands that C does not evaluate may divide by zero.
+            "nplurals=2; plural=n == 1 ? 0 : 1 / (n != 1);",
+            "nplurals=2; plural=n != 1 && 1 / (n != 1);",
+            "nplurals=2; plural=!(n == 1 || !(1 / (n != 1)));",
+        ] {
+            let forms = PluralForms::parse(value).unwrap();
+            for (number, form) in [(0, 1), (1, 0), (2, 1), (21, 1)] {
+                assert_eq!(forms.form(number), Ok(form), "{value} for {number}");
+            }
+        }
     }
 
     #[test]
