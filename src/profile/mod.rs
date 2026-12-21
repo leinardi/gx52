@@ -399,7 +399,7 @@ impl Profile {
     /// The built-in values of `device_type`'s default profile (docs/profiles.md, "Defaults"),
     /// named "Default".
     pub(crate) fn builtin_default(device_type: DeviceType) -> Self {
-        Self::builtin(device_type, gettext("Default"))
+        Self::builtin(device_type, name::GeneratedName::Default.text())
     }
 
     /// The built-in values for `device_type` under `name`, as a single profile: the value a
@@ -441,10 +441,10 @@ impl Profile {
                 MfdText::EMPTY
             }),
             MfdLineSource::Empty => MfdText::EMPTY,
-            MfdLineSource::ProfileName => MfdText::fit(&self.name),
+            MfdLineSource::ProfileName => name::mfd_text(&self.name),
             MfdLineSource::LastButton => live.last_input.map_or(MfdText::EMPTY, |input| {
                 settings.names.get(&input).map_or_else(
-                    || MfdText::fit(&crate::device::names::input_name(input)),
+                    || crate::device::names::mfd_name(input),
                     |name| MfdText::fit(name),
                 )
             }),

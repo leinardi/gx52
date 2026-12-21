@@ -64,10 +64,14 @@ make meson-test    # meson test: cargo test -p gx52 -p x52, desktop, metainfo an
 make meson-run     # meson devenv -C _build ./src/gx52: run uninstalled
 make meson-install # meson install -C _build
 
+make i18n-update   # extract the strings into po/gx52.pot and merge them into every catalog
+make i18n-check    # the template matches the sources, the catalogs are well formed (in meson-test)
+
 make flatpak-build # Devel Flatpak into _flatpak/repo via org.flatpak.Builder (runs meson test)
 make flatpak-install  # the same without the tests, installed: flatpak run com.leinardi.gx52.Devel
 make flatpak-bundle   # _flatpak/com.leinardi.gx52.Devel.flatpak
 make screenshots   # flatpak-install, then the metainfo screenshots into data/screenshots (weston)
+make locale-screenshots LOCALE=de  # every page in one language, into _locale-screenshots/de (weston)
 make demo          # flatpak-install, then the demo video into _demo/gx52-demo.mp4 (weston, ffmpeg)
 make flatpak-lint-manifest  # flatpak-builder-lint on both manifests (also a pre-commit hook)
 make flatpak-lint-repo      # flatpak-builder-lint on _flatpak/repo (a release gate; locally may report unmirrored screenshots)
@@ -90,13 +94,13 @@ make flathub-beta [VERSION=X.Y.Z] # create the Flathub beta branch from the pass
 The cargo and Meson targets need the GTK 4, libadwaita and SQLite development files on the host, at
 the versions the crate features require (see
 [`docs/internal/research/spikes/06-build-and-release.md`](docs/internal/research/spikes/06-build-and-release.md)),
-plus Meson, `blueprint-compiler` and the two validators `meson setup` refuses to run without
+plus Meson, `blueprint-compiler`, gettext and the two validators `meson setup` refuses to run without
 (`desktop-file-validate`, `appstreamcli`). SQLite is linked from the system (the GNOME SDK in the
 Flatpak) for the GX52 0.7 import. On Ubuntu 26.04:
 
 ```bash
-sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler meson desktop-file-utils \
-    appstream
+sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler meson gettext \
+    desktop-file-utils appstream
 ```
 
 The `flathub-*` targets need `jq`, `curl`, and git and `gh` logins that can push to the Flathub
@@ -134,6 +138,9 @@ itself.
   service's worker or in async tasks; the UI talks to them through channels.
 - Every user-visible string is translatable from the first commit, and every interactive widget
   has an accessible label.
+- Every catalog in `po/` is complete: a change to a string runs `make i18n-update` and translates it
+  in every language of `po/LINGUAS`, in the same change. Never run Meson's `gx52-pot` and
+  `gx52-update-po`: they extract other messages (`scripts/i18n.sh`).
 - The app ID is `com.leinardi.gx52`; development builds use `com.leinardi.gx52.Devel` so both
   can be installed side by side.
 - Prose in Markdown wraps at 100 columns (markdownlint in `make check`).
@@ -179,6 +186,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `**/*.rs`, `clippy.toml`, `rustfmt.toml` | `make verify`, then `make check-stage` |
 | a `Cargo.toml`, `Cargo.lock` or `deny.toml` (`meta/` included), `rust-toolchain.toml` | `make verify`, `make rust-deny` (network) |
 | `**/*.blp`, `meson.build`, `meson.options`, `data/**`, `po/**` | `make meson-test`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
+| a translatable string, `po/**`, `scripts/i18n.sh` | `make i18n-update`, then `make meson-test` and `cargo test --manifest-path meta/Cargo.toml --locked --test translations`; `make locale-screenshots LOCALE=<tag>` for a changed translation, and look at the pages it is on |
 | `build-aux/*.json` | `make flatpak-lint-manifest`, `make flatpak-build` (which runs the tests; `make flatpak-install` does not) |
 | `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose` |
 | `build-aux/release.conf`, `build-aux/flathub/**`, the fetched make fragments and scripts (`make mk-common-update`) | `cargo test --manifest-path meta/Cargo.toml --locked --test release_conf`, `make help`; `make release-bump VERSION=X.Y.Z` on a scratch clone; when `flathub-release.sh` changed, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
@@ -188,7 +196,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks), `make help` |
 | `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --manifest-path meta/Cargo.toml --locked` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches, release wiring); `make release-dry-run` for the release ones |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
-| `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, then look at every changed PNG in `data/screenshots/` and `cargo test --manifest-path meta/Cargo.toml --locked --test screenshots` |
+| `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, `make locale-screenshots LOCALE=<tag>` when `capture/locale.rs` or the script changed, then look at every changed PNG in `data/screenshots/` and `cargo test --manifest-path meta/Cargo.toml --locked --test screenshots` |
 | `README.md`, `docs/**/*.md`, other Markdown | `pre-commit run lychee --all-files` (relative links and fragments); prose wraps at 100 columns (markdownlint in `make check`) |
 | `.agents/skills/**` | the Markdown row |
 

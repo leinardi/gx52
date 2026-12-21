@@ -5,7 +5,7 @@ ships):
 
 ```bash
 sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler \
-    meson desktop-file-utils appstream
+    meson gettext desktop-file-utils appstream
 git clone https://github.com/leinardi/gx52.git
 cd gx52
 meson setup _build

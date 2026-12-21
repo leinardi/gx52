@@ -570,7 +570,7 @@ fn point(left: f64, top: f64) -> graphene::Point {
 }
 
 /// The first widget of type `T` under `root` that `wanted` accepts.
-fn find<T: IsA<gtk::Widget>>(
+pub(super) fn find<T: IsA<gtk::Widget>>(
     root: &impl IsA<gtk::Widget>,
     wanted: &dyn Fn(&T) -> bool,
 ) -> Option<T> {

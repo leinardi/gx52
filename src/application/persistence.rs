@@ -30,7 +30,7 @@ use x52::device::DeviceType;
 
 use super::Application;
 use crate::profile::exchange::ImportPreview;
-use crate::profile::name::{self, NameProblem};
+use crate::profile::name::{self, GeneratedName, NameProblem};
 use crate::profile::removals::{DeleteEnd, PutBack};
 use crate::profile::store::{Entry, SaveJob, StoreError};
 use crate::profile::writes::{Command, DEBOUNCE, Op, Outcome};
@@ -76,7 +76,7 @@ enum Placement {
 
 /// The name a new profile is offered under.
 fn new_profile_name() -> String {
-    gettext("New profile")
+    GeneratedName::New.text()
 }
 
 impl Application {

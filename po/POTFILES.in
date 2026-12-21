@@ -24,12 +24,14 @@ src/application/persistence.rs
 src/device/names.rs
 src/device/status.rs
 src/device/tester.rs
+src/i18n.rs
 src/profile/clocks.rs
 src/profile/exchange.rs
 src/profile/leds.rs
 src/profile/legacy.rs
 src/profile/mfd.rs
 src/profile/mod.rs
+src/profile/name.rs
 src/profile/names.rs
 src/profile/schema.rs
 src/tray.rs

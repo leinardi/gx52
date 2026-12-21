@@ -25,6 +25,7 @@ use x52::input::{Button, Input, InputMap, Mode, Pov1Direction};
 use super::mfd::SettingsSet;
 use super::{ProfileId, mode_index};
 use crate::device::tester;
+use crate::i18n::join_list;
 
 /// A group of nameable controls, by part of the device, as the Names view lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -203,7 +204,7 @@ pub(crate) fn group_summary(names: &[&str]) -> String {
         count_of(names.len()),
     )
     .replace("{count}", &names.len().to_string())
-    .replace("{names}", &names.join(", "))
+    .replace("{names}", &join_list(names))
 }
 
 /// How many names edits each set of mode settings has had, so an Undo can tell whether a later

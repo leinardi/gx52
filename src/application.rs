@@ -37,6 +37,7 @@ use crate::device::notch::{self, HoldTimer, NOTCH_HOLD, NotchHold};
 use crate::device::reader::HeldChange;
 use crate::device::status::DeviceStatus;
 use crate::device::{DeviceEvent, DeviceService, access};
+use crate::i18n::join_list;
 use crate::model::{ProfileObject, splice};
 use crate::preferences;
 use crate::profile::legacy::{self, FileWriter};
@@ -624,7 +625,7 @@ impl Application {
                 count,
             )
             .replace("{count}", &count.to_string())
-            .replace("{files}", &files.join(", "));
+            .replace("{files}", &join_list(&files));
             self.toast(&message);
         }
     }

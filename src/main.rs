@@ -21,6 +21,7 @@
 mod application;
 mod config;
 mod device;
+mod i18n;
 mod model;
 mod preferences;
 mod profile;
@@ -90,12 +91,7 @@ fn main() -> glib::ExitCode {
         }
     };
 
-    // Screenshots bind the domain to an empty directory, so the strings stay untranslated.
-    let locale_dir = session.as_ref().map_or_else(
-        || PathBuf::from(config::LOCALEDIR),
-        screenshots::Session::locale_dir,
-    );
-    init_i18n(&locale_dir);
+    init_i18n(Path::new(config::LOCALEDIR));
 
     let path = match resources_path() {
         Ok(path) => path,
@@ -132,6 +128,11 @@ fn main() -> glib::ExitCode {
 fn init_i18n(locale_dir: &Path) {
     if let Err(err) = gettextrs::bindtextdomain(config::GETTEXT_PACKAGE, locale_dir) {
         tracing::warn!("Unable to bind the text domain: {err}");
+    }
+    // gettext-rs panics on a translation that is not UTF-8, which is what a locale such as
+    // de_DE (ISO-8859-1) would get.
+    if let Err(err) = gettextrs::bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8") {
+        tracing::warn!("Unable to set the text domain's encoding: {err}");
     }
     if let Err(err) = gettextrs::textdomain(config::GETTEXT_PACKAGE) {
         tracing::warn!("Unable to switch to the text domain: {err}");

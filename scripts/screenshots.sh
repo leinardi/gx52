@@ -20,9 +20,17 @@
 # environment built from scratch, so the host's desktop, locale, theme and scale never reach the
 # shots. Every PNG the metainfo names must come out of the run.
 #
+# With --locale it captures every page and dialog in one language of po/LINGUAS instead, whole, to review
+# its translation. The app compares two labels with the catalog before the first picture, so a run
+# whose translation is not on screen fails rather than saving English pictures. --lc-all runs it under
+# another locale of that language, such as de_DE, which is not UTF-8. The pictures show the translations of
+# the installed app: after editing a catalog, use `make locale-screenshots`, which installs it first.
+#
 # With --demo it captures the frames of the demo video instead, and encodes them with ffmpeg.
 #
 # Usage: scripts/screenshots.sh [OUTPUT_DIR]          (default: data/screenshots)
+#        scripts/screenshots.sh --locale TAG [--lc-all LOCALE] [OUTPUT_DIR]
+#                                                     (default: _locale-screenshots/TAG)
 #        scripts/screenshots.sh --demo [OUTPUT_FILE]  (default: _demo/gx52-demo.mp4)
 
 set -euo pipefail
@@ -31,9 +39,6 @@ readonly APP_ID=com.leinardi.gx52.Devel
 readonly METAINFO=data/com.leinardi.gx52.metainfo.xml.in.in
 # How long weston gets to accept a client, polled every 100 ms.
 readonly WESTON_TRIES=100
-# The output is larger than the widest shot (src/screenshots/mod.rs, WIDE), at scale 1.
-readonly WESTON_WIDTH=1600
-readonly WESTON_HEIGHT=1200
 
 die() {
     printf 'screenshots: %s\n' "$*" >&2
@@ -43,11 +48,44 @@ die() {
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 run=--screenshots
 limit=180
-[[ ${1:-} == --demo ]] && run=--demo && limit=960 && shift
+# What the app runs under; an untranslated run is in English because gettext looks nothing up in C.
+locale=C.UTF-8
+expected=()
+# The output is larger than the widest shot (src/screenshots/mod.rs, WIDE), at scale 1.
+weston_width=1600
+weston_height=1200
+if [[ ${1:-} == --demo ]]; then
+    run=--demo
+    limit=960
+    shift
+elif [[ ${1:-} == --locale ]]; then
+    run=--locale-screenshots
+    # The shots are taller (src/screenshots/capture/locale.rs, NAMES_WIDE).
+    weston_height=4100
+    language=${2:-}
+    shift "$(($# < 2 ? $# : 2))"
+    grep -v '^#' "$repo/po/LINGUAS" | tr -s ' ' '\n' | grep -qxF -- "$language" ||
+        die "\"$language\" is not a language of po/LINGUAS (LOCALE=TAG)"
+    case $language in
+        cs) locale=cs_CZ.UTF-8 ;;
+        sv) locale=sv_SE.UTF-8 ;;
+        uk) locale=uk_UA.UTF-8 ;;
+        *_*) locale=$language.UTF-8 ;;
+        de | es | fr | it | nl | pl | ru) locale=${language}_${language^^}.UTF-8 ;;
+        *) locale='' ;;
+    esac
+    if [[ ${1:-} == --lc-all ]]; then
+        locale=${2:?--lc-all needs a locale}
+        shift 2
+    fi
+    [[ -n $locale ]] || die "no locale is known for $language: add it above, or pass --lc-all"
+fi
 # A relative output is the caller's; the default is the repository's.
 if [[ $run == --demo ]]; then
     video=$(realpath -m "${1:-$repo/_demo/gx52-demo.mp4}")
     out=$(dirname "$video")
+elif [[ $run == --locale-screenshots ]]; then
+    out=$(realpath -m "${1:-$repo/_locale-screenshots/$language}")
 else
     out=$(realpath -m "${1:-$repo/data/screenshots}")
 fi
@@ -60,6 +98,24 @@ command -v flatpak >/dev/null || die "flatpak is not installed"
 command -v python3 >/dev/null || die "python3 is not installed"
 if [[ $run == --demo ]]; then
     command -v ffmpeg >/dev/null || die "ffmpeg is not installed"
+fi
+
+# The translation of $1 in the catalog of $language; fails when it is missing or the English.
+translation() {
+    msgfmt --output-file=- "po/$language.po" | python3 -I -c '
+import gettext, sys
+text = gettext.GNUTranslations(sys.stdin.buffer).gettext(sys.argv[1])
+if text == sys.argv[1]:
+    sys.exit(1)
+sys.stdout.buffer.write(text.encode())
+' "$1" || die "po/$language.po does not translate \"$1\", which shows that the run is translated"
+}
+
+if [[ $run == --locale-screenshots ]]; then
+    command -v msgfmt >/dev/null || die "msgfmt is not installed (gettext)"
+    test_input=$(translation 'Test input')
+    green=$(translation Green)
+    expected=("--env=GX52_EXPECT_TEST_INPUT=$test_input" "--env=GX52_EXPECT_GREEN=$green")
 fi
 
 mapfile -t shots < <(grep -oE 'data/screenshots/[a-z0-9-]+\.png' "$METAINFO" | sed 's|.*/||')
@@ -94,7 +150,7 @@ cleanup() {
 trap cleanup EXIT
 
 env -i "${base_env[@]}" weston --no-config --backend=headless --socket="$SOCKET" \
-    --width="$WESTON_WIDTH" --height="$WESTON_HEIGHT" --scale=1 --idle-time=0 \
+    --width="$weston_width" --height="$weston_height" --scale=1 --idle-time=0 \
     >"$weston_log" 2>&1 &
 weston_pid=$!
 
@@ -119,9 +175,10 @@ $ready || weston_failed "weston did not accept a client in $((WESTON_TRIES / 10)
 
 # Every variable the app reads is set or unset here, over anything the sandbox would pass on. An
 # empty GTK_THEME is not the same as none: it drops the libadwaita and app stylesheets.
-env -i "${base_env[@]}" WAYLAND_DISPLAY="$SOCKET" \
+# LC_ALL is flatpak's own: in the C locale it refuses the expected labels, which are not ASCII.
+env -i "${base_env[@]}" LC_ALL=C.UTF-8 WAYLAND_DISPLAY="$SOCKET" \
     timeout --kill-after=10 "$limit" flatpak run \
-    --env=LC_ALL=C.UTF-8 --env=LANG=C.UTF-8 --unset-env=LANGUAGE \
+    --env=LC_ALL="$locale" --env=LANG="$locale" --unset-env=LANGUAGE "${expected[@]}" \
     --env=GSETTINGS_BACKEND=memory --env=GDK_BACKEND=wayland --env=GSK_RENDERER=cairo \
     --unset-env=GTK_THEME --unset-env=GDK_SCALE --unset-env=GDK_DPI_SCALE \
     --unset-env=GTK_DEBUG \
@@ -152,6 +209,17 @@ if [[ $run == --demo ]]; then
     encode "$capture/demo.mp4" || die "the video could not be encoded"
     mv -f "$capture/demo.mp4" "$video"
     printf 'screenshots: saved %s\n' "$video"
+    exit 0
+fi
+
+if [[ $run == --locale-screenshots ]]; then
+    # Pictures of an earlier run, whose shots may have had other names, would be reviewed as current.
+    # Only in the default directory, which holds nothing else: another directory is the caller's, so the
+    # names of this run's pictures are printed, to tell them from what was there.
+    [[ $out == "$repo/_locale-screenshots/$language" ]] && rm -f "$out"/*.png
+    pages=("$capture"/*.png)
+    mv "${pages[@]}" "$out/"
+    printf 'screenshots: saved the pages in %s: %s into %s\n' "$locale" "${pages[*]##*/}" "$out"
     exit 0
 fi
 

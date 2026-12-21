@@ -392,6 +392,27 @@ longer to record it. The device's part is in `src/screenshots/demo.rs`, the poin
 captions' in `src/screenshots/capture/stage.rs`; the cues find widgets by their English labels, and
 a run stops with the missing one when a label changes.
 
+### Pages in one language
+
+`make locale-screenshots LOCALE=<tag>` captures every page in a language of `po/LINGUAS`, to review
+its translation, into `_locale-screenshots/<tag>/` (not in git): the scenes above in a taller
+window, the Names page with every group open, the editors and the input tester at 420 pixels, the
+time zone search, the shortcuts, About, and the udev, virtual mouse and Start on Login help pages
+(`src/screenshots/capture/locale.rs`). A narrow page, the Names page or a help page that does not
+fit its window whole fails the run.
+
+An English window is as ready for its picture as a translated one, so the script reads two
+translations from the catalog and the app compares them with its widgets before the first picture:
+"Test input" in the sidebar, which comes from a template, and the "Green" toggle of an LED, which
+comes from Rust. The run fails when they differ, when the catalog does not have them, or when it
+leaves them in English.
+
+`LC_ALL_OVERRIDE=de_DE` runs German in a locale that is not UTF-8, which the app has to survive.
+
+The Devel Flatpak holds every language (`separate-locales` in its manifest). libadwaita's own texts,
+such as "Search shortcuts", come from the GNOME runtime and are in English unless its translation for
+that language is installed (`flatpak config --user --set languages`).
+
 ## Recovering a failed run
 
 The recovery path is **`make release VERSION=X.Y.Z` again**, unchanged, once the cause is fixed

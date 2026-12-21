@@ -28,6 +28,7 @@ use gettextrs::gettext;
 use x52::input::{Button, HeldInputs, Input, InputMap, Mode, Pov1Direction};
 
 use super::names;
+use crate::i18n::join_list;
 use crate::profile;
 
 /// A group of buttons on the tester's Buttons card, by part of the device.
@@ -259,11 +260,15 @@ pub(crate) fn summary(
         gettext("Buttons pressed: none.")
     } else {
         // Translators: read by a screen reader on the input tester; {buttons} is a list of
-        // button names separated by commas.
-        gettext("Buttons pressed: {buttons}.").replace("{buttons}", &buttons.join(", "))
+        // button names.
+        gettext("Buttons pressed: {buttons}.").replace("{buttons}", &join_list(&buttons))
     };
     match mode {
-        Some(mode) => format!("{pressed} {}.", profile::mode_text(mode)),
+        // Translators: read by a screen reader on the input tester; {pressed} is the sentence
+        // "Buttons pressed: Fire.", {mode} is "Mode 2".
+        Some(mode) => gettext("{pressed} {mode}.")
+            .replace("{mode}", &profile::mode_text(mode))
+            .replace("{pressed}", &pressed),
         None => pressed,
     }
 }

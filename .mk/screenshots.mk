@@ -29,6 +29,14 @@ DEMO_FILE ?= _demo/gx52-demo.mp4
 screenshots: flatpak-install ## Regenerate the metainfo screenshots into data/screenshots (needs weston)
 	scripts/screenshots.sh $(SCREENSHOTS_DIR)
 
+# The language to review, a tag of po/LINGUAS; LC_ALL_OVERRIDE runs it under another locale (de_DE).
+LOCALE ?=
+LC_ALL_OVERRIDE ?=
+
+.PHONY: locale-screenshots
+locale-screenshots: flatpak-install ## Every page in one language, to review it: LOCALE=TAG (needs weston)
+	scripts/screenshots.sh --locale "$(LOCALE)" $(if $(LC_ALL_OVERRIDE),--lc-all "$(LC_ALL_OVERRIDE)")
+
 .PHONY: demo
 demo: flatpak-install ## Record the demo video into _demo/gx52-demo.mp4 (needs weston and ffmpeg)
 	scripts/screenshots.sh --demo $(DEMO_FILE)

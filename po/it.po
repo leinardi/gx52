@@ -1,0 +1,2120 @@
+# Italian translation for GX52.
+# Copyright (C) 2026 Roberto Leinardi
+# This file is distributed under the same license as the gx52 package.
+# Machine translation; corrections are welcome: https://github.com/leinardi/gx52/issues
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gx52\n"
+"Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
+"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"PO-Revision-Date: 2026-12-21 13:30+0100\n"
+"Last-Translator: Machine translation\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/resources/ui/autostart-page.blp
+#: data/resources/ui/preferences-dialog.blp
+msgid "Start on Login"
+msgstr "Avvio all’accesso"
+
+#: data/resources/ui/autostart-page.blp
+msgid "On GNOME"
+msgstr "Su GNOME"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Open Settings → Apps → GX52"
+msgstr "Aprire Impostazioni → Applicazioni → GX52"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Turn background running back on"
+msgstr "Riattivare l’esecuzione in background"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Other Desktops"
+msgstr "Altri desktop"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Turn it on in the desktop’s app permission settings"
+msgstr ""
+"Attivare l’esecuzione in background nei permessi delle applicazioni del "
+"desktop"
+
+#: data/resources/ui/autostart-page.blp
+msgid "In a Terminal"
+msgstr "In un terminale"
+
+#: data/resources/ui/autostart-page.blp data/resources/ui/udev-guide.blp
+#: data/resources/ui/uinput-page.blp
+msgid "Copy Command"
+msgstr "Copia comando"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Install the Portal"
+msgstr "Installare il portale"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Install and run xdg-desktop-portal with your desktop’s backend"
+msgstr ""
+"Installare ed eseguire xdg-desktop-portal con il backend del proprio desktop"
+
+#: data/resources/ui/autostart-page.blp
+msgid ""
+"For example xdg-desktop-portal-gnome or xdg-desktop-portal-kde. Builds "
+"outside Flatpak need xdg-desktop-portal 1.19 or newer."
+msgstr ""
+"Per esempio xdg-desktop-portal-gnome o xdg-desktop-portal-kde. Le versioni "
+"non Flatpak richiedono xdg-desktop-portal 1.19 o successivo."
+
+#: data/resources/ui/autostart-page.blp
+msgid "GX52 can’t tell when this is fixed. After fixing it, try again."
+msgstr ""
+"GX52 non può sapere quando il problema è risolto. Dopo averlo risolto, "
+"riprovare."
+
+#: data/resources/ui/autostart-page.blp data/resources/ui/udev-guide.blp
+#: src/widgets/autostart_page.rs
+msgid "_Try Again"
+msgstr "_Riprova"
+
+#: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
+msgid "Clock 1"
+msgstr "Orologio 1"
+
+#. Translators: where the clock takes its time from: local time or UTC.
+#. Translators: where the clock takes its time from: a time zone or a fixed offset.
+#: data/resources/ui/clock-editor.blp data/resources/ui/zone-clock-group.blp
+msgid "Source"
+msgstr "Origine"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Clock 1 source"
+msgstr "Origine dell’orologio 1"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Local Time"
+msgstr "Ora locale"
+
+#: data/resources/ui/clock-editor.blp
+msgid "UTC"
+msgstr "UTC"
+
+#: data/resources/ui/clock-editor.blp data/resources/ui/zone-clock-group.blp
+msgid "24-Hour Format"
+msgstr "Formato 24 ore"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Clock 1 24-hour format"
+msgstr "Formato 24 ore dell’orologio 1"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Date"
+msgstr "Data"
+
+#: data/resources/ui/input-tester.blp data/resources/ui/window.blp
+msgid "Connect your X52 or X52 Pro"
+msgstr "Collegare il proprio X52 o X52 Pro"
+
+#: data/resources/ui/input-tester.blp
+msgid "The live view of every input appears here once the HOTAS is plugged in."
+msgstr ""
+"Qui appare lo stato in tempo reale di ogni comando quando l’HOTAS è "
+"collegato."
+
+#: data/resources/ui/input-tester.blp
+msgid ""
+"Live view of the device. Input is read without grabbing it, so games keep "
+"receiving it."
+msgstr ""
+"Stato in tempo reale del dispositivo. I comandi vengono letti senza accesso "
+"esclusivo, quindi i giochi continuano a riceverli."
+
+#: data/resources/ui/input-tester.blp
+msgid ""
+"The X52 input map has not been verified on a device yet. Names may not match "
+"the controls."
+msgstr ""
+"La mappa dei comandi dell’X52 non è ancora stata verificata su un "
+"dispositivo. I nomi potrebbero non corrispondere ai comandi."
+
+#: data/resources/ui/led-editor.blp data/resources/ui/mfd-editor.blp
+msgid "Brightness"
+msgstr "Luminosità"
+
+#: data/resources/ui/led-editor.blp
+msgid "LED brightness"
+msgstr "Luminosità dei LED"
+
+#: data/resources/ui/led-editor.blp
+msgid "Blink"
+msgstr "Lampeggio"
+
+#: data/resources/ui/led-editor.blp
+msgid "The i and POV 1 LEDs blink"
+msgstr "I LED i e POV 1 lampeggiano"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock shown on the simulated display"
+msgstr "Orologio mostrato sul display simulato"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock 2"
+msgstr "Orologio 2"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock 3"
+msgstr "Orologio 3"
+
+#: data/resources/ui/mfd-editor.blp
+msgid ""
+"Clock 1 is shown by default. Start/Stop and Reset on the throttle cycle the "
+"clocks on the device."
+msgstr ""
+"L’orologio 1 è quello mostrato normalmente. Start/Stop e Reset sulla manetta "
+"passano da un orologio all’altro sul dispositivo."
+
+#. Translators: the three lines of text on the MFD.
+#: data/resources/ui/mfd-editor.blp
+msgid "Lines"
+msgstr "Righe"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "MFD brightness"
+msgstr "Luminosità dell’MFD"
+
+#. Translators: the SHIFT indicator printed on the MFD.
+#: data/resources/ui/mfd-editor.blp
+msgid "Shift"
+msgstr "Shift"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Show SHIFT on the display"
+msgstr "Mostra SHIFT sul display"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Editing mode"
+msgstr "Modalità da modificare"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 1"
+msgstr "Modalità 1"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 2"
+msgstr "Modalità 2"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 3"
+msgstr "Modalità 3"
+
+#: data/resources/ui/mode-bar.blp
+msgid "The mode selector on the stick picks the mode."
+msgstr "Il selettore di modalità sullo stick sceglie la modalità."
+
+#: data/resources/ui/names-editor.blp
+msgid ""
+"While a name is edited, the display shows its control as if held. Nothing is "
+"sent to the device."
+msgstr ""
+"Mentre si modifica un nome, il display mostra il comando come se fosse "
+"premuto. Al dispositivo non viene inviato nulla."
+
+#: data/resources/ui/names-editor.blp
+msgid "Names Aren’t Shown on the MFD"
+msgstr "I nomi non sono mostrati sull’MFD"
+
+#: data/resources/ui/names-editor.blp
+msgid ""
+"No MFD line of this mode shows “Last button”, so the device never shows "
+"these names."
+msgstr ""
+"Nessuna riga MFD di questa modalità mostra «Ultimo pulsante», quindi il "
+"dispositivo non mostra mai questi nomi."
+
+#: data/resources/ui/names-editor.blp
+msgid "Edit MFD Lines"
+msgstr "Modifica righe MFD"
+
+#: data/resources/ui/names-editor.blp
+msgid "Control Names"
+msgstr "Nomi dei comandi"
+
+#: data/resources/ui/names-editor.blp
+msgid "More Name Actions"
+msgstr "Altre azioni sui nomi"
+
+#: data/resources/ui/names-editor.blp
+msgid "Find a Control by Pressing It"
+msgstr "Trova un comando premendolo"
+
+#: data/resources/ui/names-editor.blp
+msgid "Press a Control on the Device"
+msgstr "Premere un comando sul dispositivo"
+
+#: data/resources/ui/names-editor.blp
+msgid "Its name opens here. The mode selector has no name."
+msgstr "Qui apparirà il suo nome. Il selettore di modalità non ha un nome."
+
+#: data/resources/ui/names-editor.blp
+msgid "Cancel"
+msgstr "Annulla"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "General"
+msgstr "Generali"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Background"
+msgstr "Background"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Run in Background"
+msgstr "Esegui in background"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Keep GX52 running and applying profiles when the window is closed"
+msgstr ""
+"Mantiene GX52 in esecuzione e continua ad applicare i profili quando la "
+"finestra è chiusa"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Start on Login is off"
+msgstr "L’avvio all’accesso è disattivato"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/window.blp
+msgid "_How to Fix"
+msgstr "_Come risolvere"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Virtual Mouse"
+msgstr "Mouse virtuale"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Move the pointer with the ministick. Games still receive the ministick."
+msgstr ""
+"Muove il puntatore con il ministick. I giochi continuano a ricevere il "
+"ministick."
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Use the Ministick as a Mouse"
+msgstr "Usa il ministick come mouse"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Virtual mouse unavailable"
+msgstr "Mouse virtuale non disponibile"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "GX52 cannot write to /dev/uinput"
+msgstr "GX52 non può scrivere su /dev/uinput"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Speed"
+msgstr "Velocità"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Pixels per step, 100 times a second"
+msgstr "Pixel per passo, 100 volte al secondo"
+
+#. Translators: the response curve of the virtual mouse: how speed grows with deflection.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Curve"
+msgstr "Curva"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Higher values move slowly near the centre"
+msgstr "Valori più alti rallentano il movimento vicino al centro"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Deadzone"
+msgstr "Zona morta"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Steps around the centre treated as centred"
+msgstr "Passi attorno al centro trattati come posizione centrale"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Invert Wheel"
+msgstr "Inverti rotella"
+
+#: data/resources/ui/profile-row.blp src/profile/mfd.rs
+msgid "Profile name"
+msgstr "Nome del profilo"
+
+#: data/resources/ui/profile-row.blp
+msgid "Active profile"
+msgstr "Profilo attivo"
+
+#: data/resources/ui/profile-row.blp
+msgid "Profile Menu"
+msgstr "Menu del profilo"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Profiles"
+msgstr "Profili"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "New Single Profile"
+msgstr "Nuovo profilo singolo"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Import Profile"
+msgstr "Importa profilo"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Export the Selected Profile"
+msgstr "Esporta il profilo selezionato"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Rename the Selected Profile"
+msgstr "Rinomina il profilo selezionato"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Remove the Selected Profile"
+msgstr "Rimuovi il profilo selezionato"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "General"
+msgstr "Generali"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Preferenze"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show Shortcuts"
+msgstr "Mostra le scorciatoie"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the LEDs"
+msgstr "Mostra i LED"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the MFD"
+msgstr "Mostra l’MFD"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the Clocks"
+msgstr "Mostra gli orologi"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the Names"
+msgstr "Mostra i nomi"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Close Window"
+msgstr "Chiudi la finestra"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "Esci"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Allow Access to the Device"
+msgstr "Consentire l’accesso al dispositivo"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Rule File"
+msgstr "File della regola"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Copy Rule"
+msgstr "Copia regola"
+
+#: data/resources/ui/udev-guide.blp data/resources/ui/uinput-page.blp
+msgid "Load the Rule"
+msgstr "Caricare la regola"
+
+#: data/resources/ui/udev-guide.blp
+msgid ""
+"No need to unplug: the device can be opened as soon as the rule is loaded."
+msgstr ""
+"Non serve scollegare nulla: il dispositivo è accessibile non appena la "
+"regola è caricata."
+
+#: data/resources/ui/udev-guide.blp
+msgid "Without Access"
+msgstr "Senza accesso"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Test input keeps working"
+msgstr "Il test dei comandi continua a funzionare"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Buttons, axes and the mode selector are read without access"
+msgstr "Pulsanti, assi e selettore di modalità vengono letti senza accesso"
+
+#: data/resources/ui/udev-guide.blp
+msgid "LEDs, MFD and clocks are unavailable"
+msgstr "LED, MFD e orologi non sono disponibili"
+
+#: data/resources/ui/udev-guide.blp
+msgid "They need the rule above"
+msgstr "Richiedono la regola qui sopra"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Open the HOTAS again after loading the rule"
+msgstr "Riapre l’HOTAS dopo aver caricato la regola"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Virtual Mouse Access"
+msgstr "Accesso per il mouse virtuale"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Rule Line"
+msgstr "Riga della regola"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Copy Rule Line"
+msgstr "Copia riga della regola"
+
+#: data/resources/ui/uinput-page.blp
+msgid "No need to log out or replug anything."
+msgstr "Non serve terminare la sessione né ricollegare nulla."
+
+#: data/resources/ui/uinput-page.blp
+msgid "Security"
+msgstr "Sicurezza"
+
+#: data/resources/ui/uinput-page.blp
+msgid ""
+"Write access to uinput lets any program you run inject keyboard and mouse "
+"input"
+msgstr ""
+"L’accesso in scrittura a uinput consente a qualsiasi programma in esecuzione "
+"di simulare l’uso di tastiera e mouse"
+
+#: data/resources/ui/window.blp src/application.rs src/tray.rs
+#: data/com.leinardi.gx52.desktop.in.in
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "GX52"
+msgstr "GX52"
+
+#: data/resources/ui/window.blp
+msgid "Main Menu"
+msgstr "Menu principale"
+
+#: data/resources/ui/window.blp
+msgid "Your profiles appear here once a HOTAS is connected."
+msgstr "I profili appaiono qui quando viene collegato un HOTAS."
+
+#: data/resources/ui/window.blp
+msgid "New Profile"
+msgstr "Nuovo profilo"
+
+#: data/resources/ui/window.blp
+msgid "Profiles"
+msgstr "Profili"
+
+#: data/resources/ui/window.blp
+msgid "Test input"
+msgstr "Test dei comandi"
+
+#: data/resources/ui/window.blp src/tray.rs src/window.rs
+msgid "Profile"
+msgstr "Profilo"
+
+#: data/resources/ui/window.blp
+msgid "x52d is running and may overwrite these settings"
+msgstr "x52d è in esecuzione e potrebbe sovrascrivere queste impostazioni"
+
+#: data/resources/ui/window.blp
+msgid "_Learn More"
+msgstr "_Maggiori informazioni"
+
+#: data/resources/ui/window.blp
+msgid "LEDs"
+msgstr "LED"
+
+#. Translators: the multi-function display and its buttons.
+#: data/resources/ui/window.blp src/device/tester.rs src/profile/names.rs
+msgid "MFD"
+msgstr "MFD"
+
+#: data/resources/ui/window.blp
+msgid "Clocks"
+msgstr "Orologi"
+
+#: data/resources/ui/window.blp
+msgid "Names"
+msgstr "Nomi"
+
+#: data/resources/ui/window.blp src/widgets/profile_row.rs
+msgid "_Show File"
+msgstr "_Mostra file"
+
+#: data/resources/ui/window.blp src/widgets/profile_row.rs src/window.rs
+msgid "_Remove"
+msgstr "_Rimuovi"
+
+#: data/resources/ui/window.blp
+msgid "_Import Profile…"
+msgstr "_Importa profilo…"
+
+#: data/resources/ui/window.blp
+msgid "_Preferences"
+msgstr "_Preferenze"
+
+#: data/resources/ui/window.blp
+msgid "_Keyboard Shortcuts"
+msgstr "_Scorciatoie da tastiera"
+
+#: data/resources/ui/window.blp
+msgid "_About GX52"
+msgstr "I_nformazioni su GX52"
+
+#: data/resources/ui/window.blp
+msgid "_Quit"
+msgstr "_Esci"
+
+#: data/resources/ui/window.blp
+msgid "New _Single Profile"
+msgstr "Nuovo profilo _singolo"
+
+#: data/resources/ui/window.blp
+msgid "New _Per-Mode Profile"
+msgstr "Nuovo profilo per _modalità"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Time Zone"
+msgstr "Fuso orario"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Fixed Offset"
+msgstr "Offset fisso"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Offset From UTC"
+msgstr "Offset da UTC"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Fixed offset, no daylight saving time"
+msgstr "Offset fisso, senza ora legale"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Select Time Zone"
+msgstr "Seleziona fuso orario"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Search cities and time zones"
+msgstr "Cerca città e fusi orari"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Time zones"
+msgstr "Fusi orari"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "No Results Found"
+msgstr "Nessun risultato trovato"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Try a different search"
+msgstr "Provare una ricerca diversa"
+
+#: src/application.rs
+msgid "Start in the background, without a window"
+msgstr "Avvia in background, senza finestra"
+
+#: src/application.rs
+msgid "Imported {count} profile from GX52 0.7"
+msgid_plural "Imported {count} profiles from GX52 0.7"
+msgstr[0] "Importato {count} profilo da GX52 0.7"
+msgstr[1] "Importati {count} profili da GX52 0.7"
+
+#: src/application.rs
+msgid ""
+"A profile was not imported because its file was changed meanwhile: {file}"
+msgstr ""
+"Un profilo non è stato importato perché nel frattempo il suo file è "
+"cambiato: {file}"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported: their database cannot be read"
+msgstr ""
+"Impossibile importare i profili di GX52 0.7: il loro database non è leggibile"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported because GX52 0.7 is running; "
+"close it and start GX52 again"
+msgstr ""
+"Impossibile importare i profili di GX52 0.7 perché GX52 0.7 è in esecuzione; "
+"chiuderlo e avviare di nuovo GX52"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported yet; GX52 tries again at the "
+"next start"
+msgstr ""
+"I profili di GX52 0.7 non sono ancora stati importati; GX52 riproverà al "
+"prossimo avvio"
+
+#: src/application.rs
+msgid "The profile folder could not be read"
+msgstr "Impossibile leggere la cartella dei profili"
+
+#: src/application.rs
+msgid "A profile file has problems: {files}"
+msgid_plural "{count} profile files have problems: {files}"
+msgstr[0] "Un file di profilo ha dei problemi: {files}"
+msgstr[1] "{count} file di profilo hanno dei problemi: {files}"
+
+#: src/application.rs
+msgid "_Details"
+msgstr "_Dettagli"
+
+#: src/application.rs src/window.rs
+msgid "_Close"
+msgstr "_Chiudi"
+
+#: src/application.rs
+msgid "Still no access to the device"
+msgstr "Ancora nessun accesso al dispositivo"
+
+#. Translators: Replace "translator-credits" with your name/username, and optionally an
+#. email or URL.
+#: src/application.rs
+msgid "translator-credits"
+msgstr ""
+"Traduzione automatica; correzioni benvenute: https://github.com/leinardi/"
+"gx52/issues"
+
+#: src/application/autostart.rs
+msgid "Apply HOTAS profiles when you log in"
+msgstr "Applicare i profili HOTAS all’accesso"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/application/editing.rs
+msgid "Names copied from mode {mode}"
+msgstr "Nomi copiati dalla modalità {mode}"
+
+#: src/application/editing.rs
+msgid "Names cleared"
+msgstr "Nomi cancellati"
+
+#: src/application/editing.rs src/application/persistence.rs
+msgid "_Undo"
+msgstr "_Annulla"
+
+#: src/application/persistence.rs
+msgid "Enter a name"
+msgstr "Inserire un nome"
+
+#: src/application/persistence.rs
+msgid "The name is too long, {max} characters at most"
+msgstr "Il nome è troppo lungo, al massimo {max} caratteri"
+
+#: src/application/persistence.rs
+msgid "A profile named “{name}” already exists"
+msgstr "Esiste già un profilo con nome «{name}»"
+
+#: src/application/persistence.rs
+msgid "This profile cannot be renamed"
+msgstr "Questo profilo non può essere rinominato"
+
+#: src/application/persistence.rs
+msgid "Saving profiles"
+msgstr "Salvataggio dei profili in corso"
+
+#: src/application/persistence.rs
+msgid "“{name}” could not be saved"
+msgstr "Impossibile salvare «{name}»"
+
+#: src/application/persistence.rs
+msgid "Replace the Damaged File?"
+msgstr "Sostituire il file danneggiato?"
+
+#: src/application/persistence.rs
+msgid ""
+"The file {file} cannot be read. GX52 keeps a copy of it next to it and saves "
+"the profile in its place."
+msgstr ""
+"Il file {file} non è leggibile. GX52 ne conserva una copia nella stessa "
+"cartella e salva il profilo al suo posto."
+
+#: src/application/persistence.rs src/window.rs
+msgid "_Cancel"
+msgstr "_Annulla"
+
+#: src/application/persistence.rs
+msgid "_Replace"
+msgstr "_Sostituisci"
+
+#: src/application/persistence.rs
+msgid "“{name}” could not be removed"
+msgstr "Impossibile rimuovere «{name}»"
+
+#: src/application/persistence.rs
+msgid "“{name}” removed"
+msgstr "«{name}» rimosso"
+
+#: src/application/persistence.rs
+msgid "The profile could not be created"
+msgstr "Impossibile creare il profilo"
+
+#: src/application/persistence.rs
+msgid "Imported “{name}”"
+msgstr "«{name}» importato"
+
+#: src/application/persistence.rs
+msgid "The profile could not be saved"
+msgstr "Impossibile salvare il profilo"
+
+#: src/device/names.rs
+msgid "POV 1 up"
+msgstr "POV 1 su"
+
+#: src/device/names.rs
+msgid "POV 1 right"
+msgstr "POV 1 destra"
+
+#: src/device/names.rs
+msgid "POV 1 down"
+msgstr "POV 1 giù"
+
+#: src/device/names.rs
+msgid "POV 1 left"
+msgstr "POV 1 sinistra"
+
+#. Translators: shown on the joystick's 16-character display, like every name here; a
+#. name that is longer, or has a letter the display lacks (Cyrillic, Chinese, ł),
+#. is shown there in English. The trigger's first stage.
+#: src/device/names.rs
+msgid "Trigger stage 1"
+msgstr "Grilletto 1"
+
+#. Translators: the trigger pulled all the way, its second stage.
+#: src/device/names.rs
+msgid "Trigger stage 2"
+msgstr "Grilletto 2"
+
+#: src/device/names.rs src/profile/leds.rs
+msgid "Fire"
+msgstr "Fuoco"
+
+#. Translators: the A button of the joystick.
+#: src/device/names.rs
+msgid "A"
+msgstr "A"
+
+#. Translators: the B button of the joystick.
+#: src/device/names.rs
+msgid "B"
+msgstr "B"
+
+#. Translators: the C button of the joystick.
+#: src/device/names.rs
+msgid "C"
+msgstr "C"
+
+#: src/device/names.rs
+msgid "Pinkie switch"
+msgstr "Pulsante mignolo"
+
+#. Translators: the D button of the joystick.
+#: src/device/names.rs
+msgid "D"
+msgstr "D"
+
+#. Translators: the E button of the joystick.
+#: src/device/names.rs
+msgid "E"
+msgstr "E"
+
+#. Translators: toggle switch 1 up, labelled T1 on the throttle.
+#: src/device/names.rs
+msgid "T1"
+msgstr "T1"
+
+#. Translators: toggle switch 1 down, labelled T2 on the throttle.
+#: src/device/names.rs
+msgid "T2"
+msgstr "T2"
+
+#. Translators: toggle switch 2 up, labelled T3 on the throttle.
+#: src/device/names.rs
+msgid "T3"
+msgstr "T3"
+
+#. Translators: toggle switch 2 down, labelled T4 on the throttle.
+#: src/device/names.rs
+msgid "T4"
+msgstr "T4"
+
+#. Translators: toggle switch 3 up, labelled T5 on the throttle.
+#: src/device/names.rs
+msgid "T5"
+msgstr "T5"
+
+#. Translators: toggle switch 3 down, labelled T6 on the throttle.
+#: src/device/names.rs
+msgid "T6"
+msgstr "T6"
+
+#: src/device/names.rs
+msgid "Mouse button"
+msgstr "Pulsante mouse"
+
+#. Translators: the throttle's scroll wheel, one notch down.
+#: src/device/names.rs
+msgid "Scroll down"
+msgstr "Rotella giù"
+
+#. Translators: the throttle's scroll wheel, one notch up.
+#: src/device/names.rs
+msgid "Scroll up"
+msgstr "Rotella su"
+
+#. Translators: the throttle's scroll wheel pressed.
+#: src/device/names.rs
+msgid "Scroll press"
+msgstr "Rotella premuta"
+
+#: src/device/names.rs
+msgid "POV 2 up"
+msgstr "POV 2 su"
+
+#: src/device/names.rs
+msgid "POV 2 right"
+msgstr "POV 2 destra"
+
+#: src/device/names.rs
+msgid "POV 2 down"
+msgstr "POV 2 giù"
+
+#: src/device/names.rs
+msgid "POV 2 left"
+msgstr "POV 2 sinistra"
+
+#. Translators: the throttle hat pushed up; "Thr." is short for throttle.
+#: src/device/names.rs
+msgid "Thr. hat up"
+msgstr "Hat manetta su"
+
+#. Translators: the throttle hat pushed right.
+#: src/device/names.rs
+msgid "Thr. hat right"
+msgstr "Hat manetta dx"
+
+#. Translators: the throttle hat pushed down.
+#: src/device/names.rs
+msgid "Thr. hat down"
+msgstr "Hat manetta giù"
+
+#. Translators: the throttle hat pushed left.
+#: src/device/names.rs
+msgid "Thr. hat left"
+msgstr "Hat manetta sx"
+
+#. Translators: the i button on the throttle, also called the clutch.
+#: src/device/names.rs
+msgid "i (clutch)"
+msgstr "i (frizione)"
+
+#. Translators: the Function button of the MFD, the left wheel pressed.
+#: src/device/names.rs
+msgid "Function"
+msgstr "Function"
+
+#: src/device/names.rs
+msgid "Start/Stop"
+msgstr "Start/Stop"
+
+#. Translators: the Reset button of the MFD, next to Start/Stop.
+#: src/device/names.rs
+msgid "Reset"
+msgstr "Reset"
+
+#: src/device/names.rs
+msgid "Page Up"
+msgstr "Page Up"
+
+#: src/device/names.rs
+msgid "Page Down"
+msgstr "Page Down"
+
+#. Translators: the right MFD wheel turned up.
+#: src/device/names.rs
+msgid "Up"
+msgstr "Su"
+
+#. Translators: the right MFD wheel turned down.
+#: src/device/names.rs
+msgid "Down"
+msgstr "Giù"
+
+#: src/device/names.rs
+msgid "Select"
+msgstr "Select"
+
+#. Translators: a label on the input tester's indicator for the trigger's first stage;
+#. the labels there are short, the full name is in the tooltip.
+#: src/device/names.rs
+msgid "Trigger"
+msgstr "Grilletto"
+
+#. Translators: the trigger's second stage, on its input tester indicator.
+#: src/device/names.rs
+msgid "Trigger 2"
+msgstr "Grilletto 2"
+
+#. Translators: the pinkie switch, on its input tester indicator.
+#: src/device/names.rs
+msgid "Pinkie"
+msgstr "Mignolo"
+
+#. Translators: the mouse button next to the ministick, on its input tester indicator.
+#: src/device/names.rs
+msgid "Mouse"
+msgstr "Mouse"
+
+#. Translators: the throttle's scroll wheel turned one notch down, on its input tester
+#. indicator.
+#: src/device/names.rs
+msgid "Wheel down"
+msgstr "Rotella giù"
+
+#. Translators: the throttle's scroll wheel turned one notch up.
+#: src/device/names.rs
+msgid "Wheel up"
+msgstr "Rotella su"
+
+#. Translators: the throttle's scroll wheel pressed.
+#: src/device/names.rs
+msgid "Wheel press"
+msgstr "Rotella premuta"
+
+#. Translators: the throttle hat pushed up, on its input tester indicator.
+#: src/device/names.rs
+msgid "Hat up"
+msgstr "Hat su"
+
+#. Translators: the throttle hat pushed right.
+#: src/device/names.rs
+msgid "Hat right"
+msgstr "Hat destra"
+
+#. Translators: the throttle hat pushed down.
+#: src/device/names.rs
+msgid "Hat down"
+msgstr "Hat giù"
+
+#. Translators: the throttle hat pushed left.
+#: src/device/names.rs
+msgid "Hat left"
+msgstr "Hat sinistra"
+
+#. Translators: the i button on the throttle, on its input tester indicator.
+#: src/device/names.rs
+msgid "i"
+msgstr "i"
+
+#: src/device/names.rs
+msgid "Trigger, first stage"
+msgstr "Grilletto, primo stadio"
+
+#: src/device/names.rs
+msgid "Trigger, second stage"
+msgstr "Grilletto, secondo stadio"
+
+#: src/device/names.rs
+msgid "Scroll wheel down"
+msgstr "Rotella di scorrimento giù"
+
+#: src/device/names.rs
+msgid "Scroll wheel up"
+msgstr "Rotella di scorrimento su"
+
+#: src/device/names.rs
+msgid "Scroll wheel press"
+msgstr "Rotella di scorrimento premuta"
+
+#: src/device/names.rs
+msgid "Throttle hat up"
+msgstr "Hat della manetta su"
+
+#: src/device/names.rs
+msgid "Throttle hat right"
+msgstr "Hat della manetta destra"
+
+#: src/device/names.rs
+msgid "Throttle hat down"
+msgstr "Hat della manetta giù"
+
+#: src/device/names.rs
+msgid "Throttle hat left"
+msgstr "Hat della manetta sinistra"
+
+#. Translators: the left MFD wheel, which pressed is Function, turned up.
+#: src/device/names.rs
+msgid "Function wheel up"
+msgstr "Rotella Function su"
+
+#. Translators: the left MFD wheel turned down.
+#: src/device/names.rs
+msgid "Function wheel down"
+msgstr "Rotella Function giù"
+
+#. Translators: the right MFD wheel, which pressed is Select, turned up.
+#: src/device/names.rs
+msgid "Select wheel up"
+msgstr "Rotella Select su"
+
+#. Translators: the right MFD wheel turned down.
+#: src/device/names.rs
+msgid "Select wheel down"
+msgstr "Rotella Select giù"
+
+#: src/device/status.rs
+msgid "Not connected"
+msgstr "Non collegato"
+
+#: src/device/status.rs
+msgid "Waiting for an X52 or X52 Pro"
+msgstr "In attesa di un X52 o X52 Pro"
+
+#: src/device/status.rs
+msgid "No permission"
+msgstr "Permesso mancante"
+
+#: src/device/status.rs
+msgid "x52d is running"
+msgstr "x52d è in esecuzione"
+
+#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Mode {mode}"
+msgstr "Collegato · Modalità {mode}"
+
+#: src/device/status.rs
+msgid "Connected"
+msgstr "Collegato"
+
+#. Translators: {device} is the joystick's name, {state} what keeps it from showing the
+#. profile, as "No permission" or "x52d is running".
+#: src/device/status.rs
+msgid "{device} · {state}"
+msgstr "{device} · {state}"
+
+#. Translators: {device} is the joystick's name, {mode} the position of the mode
+#. selector, 1, 2 or 3, and {profile} the active profile's name.
+#: src/device/status.rs
+msgid "{device} · Mode {mode} · {profile}"
+msgstr "{device} · Modalità {mode} · {profile}"
+
+#. Translators: {device} is the joystick's name, {profile} the active profile's
+#. name.
+#: src/device/status.rs
+msgid "{device} · {profile}"
+msgstr "{device} · {profile}"
+
+#: src/device/tester.rs src/profile/leds.rs src/profile/names.rs
+msgid "Stick"
+msgstr "Stick"
+
+#: src/device/tester.rs src/profile/leds.rs src/profile/names.rs
+msgid "Throttle"
+msgstr "Manetta"
+
+#: src/device/tester.rs src/profile/names.rs
+msgid "POV 1"
+msgstr "POV 1"
+
+#: src/device/tester.rs src/profile/names.rs
+msgid "POV 2"
+msgstr "POV 2"
+
+#: src/device/tester.rs
+msgid "Throttle hat"
+msgstr "Hat della manetta"
+
+#. Translators: the tooltip of a button on the input tester: the number games show for it,
+#. its name and its Linux input event code.
+#: src/device/tester.rs
+msgid "Button {number} · {name} · evdev code {code}"
+msgstr "Pulsante {number} · {name} · codice evdev {code}"
+
+#. Translators: a control's custom name, then its built-in name in parentheses, as in
+#. "Emerg. Lights (E)".
+#: src/device/tester.rs
+msgid "{name} ({builtin})"
+msgstr "{name} ({builtin})"
+
+#. Translators: read by a screen reader on the input tester when no button is held.
+#: src/device/tester.rs
+msgid "Buttons pressed: none."
+msgstr "Pulsanti premuti: nessuno."
+
+#. Translators: read by a screen reader on the input tester; {buttons} is a list of
+#. button names.
+#: src/device/tester.rs
+msgid "Buttons pressed: {buttons}."
+msgstr "Pulsanti premuti: {buttons}."
+
+#. Translators: read by a screen reader on the input tester; {pressed} is the sentence
+#. "Buttons pressed: Fire.", {mode} is "Mode 2".
+#: src/device/tester.rs
+msgid "{pressed} {mode}."
+msgstr "{pressed} {mode}."
+
+#. Translators: what separates the items of a list, with its space: "Gear, Flaps". Chinese uses 、
+#. and no space.
+#: src/i18n.rs
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
+
+#. Translators: a date format: day, month and year, two digits each.
+#: src/profile/clocks.rs
+msgid "DD-MM-YY"
+msgstr "GG-MM-AA"
+
+#. Translators: a date format: month, day and year, two digits each.
+#: src/profile/clocks.rs
+msgid "MM-DD-YY"
+msgstr "MM-GG-AA"
+
+#. Translators: a date format: year, month and day, two digits each.
+#: src/profile/clocks.rs
+msgid "YY-MM-DD"
+msgstr "AA-MM-GG"
+
+#: src/profile/exchange.rs src/window.rs
+msgid "The file cannot be read"
+msgstr "Impossibile leggere il file"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for an unknown device type ({type})"
+msgstr "È un profilo per un tipo di dispositivo sconosciuto ({type})"
+
+#: src/profile/exchange.rs
+msgid "The file is not a GX52 profile"
+msgstr "Il file non è un profilo di GX52"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for the X52 Pro"
+msgstr "È un profilo per l’X52 Pro"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for the X52"
+msgstr "È un profilo per l’X52"
+
+#: src/profile/exchange.rs
+msgid "The profile was made by a newer version of GX52"
+msgstr "Il profilo è stato creato da una versione più recente di GX52"
+
+#. Translators: the state of an LED that is not lit.
+#: src/profile/leds.rs
+msgid "Off"
+msgstr "Spento"
+
+#: src/profile/leds.rs
+msgid "Green"
+msgstr "Verde"
+
+#: src/profile/leds.rs
+msgid "Amber"
+msgstr "Ambra"
+
+#: src/profile/leds.rs
+msgid "Red"
+msgstr "Rosso"
+
+#. Translators: the state of a lit LED that has only one colour.
+#: src/profile/leds.rs
+msgid "On"
+msgstr "Acceso"
+
+#: src/profile/leds.rs
+msgid "Stick base"
+msgstr "Base dello stick"
+
+#: src/profile/leds.rs
+msgid "POV 1 LED: Green, can’t be changed"
+msgstr "LED POV 1: Verde, non modificabile"
+
+#. Translators: {label} is an LED and its state, for example "A LED: Red".
+#: src/profile/leds.rs
+msgid "{label}, brightness 0"
+msgstr "{label}, luminosità 0"
+
+#: src/profile/leds.rs
+msgid "POV 1 is always green"
+msgstr "POV 1 è sempre verde"
+
+#. Translators: {led} is the name of an LED, for example "Fire", {state} its state.
+#: src/profile/leds.rs
+msgid "{led} LED: {state}"
+msgstr "LED {led}: {state}"
+
+#: src/profile/leds.rs
+msgid "This model has no LEDs that can be set one by one."
+msgstr "Questo modello non ha LED impostabili singolarmente."
+
+#: src/profile/leds.rs
+msgid "Brightness is 0: every LED is off. The states are kept."
+msgstr ""
+"La luminosità è 0: tutti i LED sono spenti. Gli stati vengono conservati."
+
+#: src/profile/legacy.rs
+msgid "Imported profile"
+msgstr "Profilo importato"
+
+#: src/profile/mfd.rs
+msgid "Custom text"
+msgstr "Testo personalizzato"
+
+#: src/profile/mfd.rs
+msgid "Last button"
+msgstr "Ultimo pulsante"
+
+#. Translators: the choice that leaves an MFD line blank.
+#: src/profile/mfd.rs
+msgid "Empty"
+msgstr "Vuota"
+
+#. Translators: {count} is the number of characters of an MFD line used, {max} the most
+#. the line holds.
+#: src/profile/mfd.rs
+msgid "{count} of {max} characters"
+msgstr "{count} di {max} caratteri"
+
+#. Translators: read by a screen reader for an MFD line that shows nothing.
+#: src/profile/mfd.rs
+msgid "blank"
+msgstr "vuota"
+
+#. Translators: the mode lit on the joystick's display; {number} is 1, 2 or 3.
+#: src/profile/mfd.rs
+msgid "mode {number}"
+msgstr "modalità {number}"
+
+#: src/profile/mfd.rs
+msgid "SHIFT on"
+msgstr "SHIFT attivo"
+
+#. Translators: {lines} lists the three lines of the joystick's display, {number} is the
+#. clock shown (1, 2 or 3), {time} its time and {date} the date.
+#: src/profile/mfd.rs
+msgid "Simulated MFD: {lines}; clock {number} {time}, date {date}"
+msgstr "MFD simulato: {lines}; orologio {number} {time}, data {date}"
+
+#. Translators: {indicators} lists what the joystick's display lights ("mode 2, SHIFT
+#. on"), {lines} its three lines, {number} the clock shown (1, 2 or 3), {time} its time
+#. and {date} the date.
+#: src/profile/mfd.rs
+msgid ""
+"Simulated MFD: {indicators}; {lines}; clock {number} {time}, date {date}"
+msgstr ""
+"MFD simulato: {indicators}; {lines}; orologio {number} {time}, data {date}"
+
+#. Translators: the name of the built-in profile.
+#: src/profile/name.rs
+msgid "Default"
+msgstr "Predefinito"
+
+#: src/profile/name.rs
+msgid "New profile"
+msgstr "Nuovo profilo"
+
+#: src/profile/name.rs
+msgid "Unnamed profile"
+msgstr "Senza nome"
+
+#: src/profile/names.rs
+msgid "Toggle Switches"
+msgstr "Interruttori a levetta"
+
+#: src/profile/names.rs
+msgid "Throttle Hat"
+msgstr "Hat della manetta"
+
+#: src/profile/names.rs
+msgid "No custom names in mode {mode}: every control uses its built-in name."
+msgstr ""
+"Nessun nome personalizzato nella modalità {mode}: ogni comando usa il "
+"proprio nome predefinito."
+
+#: src/profile/names.rs
+msgid "No custom names: every control uses its built-in name."
+msgstr ""
+"Nessun nome personalizzato: ogni comando usa il proprio nome predefinito."
+
+#: src/profile/names.rs
+msgid "{count} control has a custom name in mode {mode}."
+msgid_plural "{count} controls have custom names in mode {mode}."
+msgstr[0] "{count} comando ha un nome personalizzato nella modalità {mode}."
+msgstr[1] "{count} comandi hanno nomi personalizzati nella modalità {mode}."
+
+#: src/profile/names.rs
+msgid "{count} control has a custom name."
+msgid_plural "{count} controls have custom names."
+msgstr[0] "{count} comando ha un nome personalizzato."
+msgstr[1] "{count} comandi hanno nomi personalizzati."
+
+#. Translators: {line} is the number of an MFD line, 1 to 3.
+#: src/profile/names.rs
+msgid "Shown on MFD line {line} while the control is held."
+msgstr "Il nome appare sulla riga {line} dell’MFD mentre il comando è premuto."
+
+#: src/profile/names.rs
+msgid "Built-in names"
+msgstr "Nomi predefiniti"
+
+#: src/profile/names.rs
+msgid "{count} custom: {names}"
+msgid_plural "{count} custom: {names}"
+msgstr[0] "{count} personalizzato: {names}"
+msgstr[1] "{count} personalizzati: {names}"
+
+#: src/profile/schema.rs
+msgid "{key} is missing; the default is used"
+msgstr "{key} manca; viene usato il valore predefinito"
+
+#: src/profile/schema.rs
+msgid "{key} has a value that is not valid; the default is used"
+msgstr "{key} ha un valore non valido; viene usato quello predefinito"
+
+#: src/profile/schema.rs
+msgid "{key} is out of range; the default is used"
+msgstr "{key} è fuori intervallo; viene usato il valore predefinito"
+
+#: src/profile/schema.rs
+msgid "The name is empty or too long; a default name is used"
+msgstr "Il nome è vuoto o troppo lungo; viene usato un nome predefinito"
+
+#: src/profile/schema.rs
+msgid "{key} is not a profile setting and is ignored"
+msgstr "{key} non è un’impostazione del profilo e viene ignorata"
+
+#: src/profile/schema.rs
+msgid "{key} does not apply to this HOTAS and is ignored"
+msgstr "{key} non riguarda questo HOTAS e viene ignorata"
+
+#: src/profile/schema.rs
+msgid "The name is already used; it is shown as “{name}”"
+msgstr "Il nome è già in uso; il profilo è mostrato come «{name}»"
+
+#: src/tray.rs
+msgid "Hide GX52"
+msgstr "Nascondi GX52"
+
+#: src/tray.rs
+msgid "Show GX52"
+msgstr "Mostra GX52"
+
+#: src/tray.rs
+msgid "Preferences"
+msgstr "Preferenze"
+
+#: src/tray.rs
+msgid "About GX52"
+msgstr "Informazioni su GX52"
+
+#: src/tray.rs
+msgid "Quit"
+msgstr "Esci"
+
+#: src/widgets/autostart_page.rs
+msgid "Asking the Desktop…"
+msgstr "Richiesta al desktop…"
+
+#: src/widgets/autostart_page.rs
+msgid "Still not allowed by the desktop"
+msgstr "Ancora non consentito dal desktop"
+
+#: src/widgets/autostart_page.rs
+msgid "The Background portal is still not available"
+msgstr "Il portale Background non è ancora disponibile"
+
+#: src/widgets/autostart_page.rs
+msgid ""
+"The desktop doesn’t allow GX52 to run in the background, so GX52 won’t start "
+"when you log in. The same permission keeps GX52 running with its window "
+"closed: without it, the desktop closes GX52 a few seconds after its last "
+"window closes, even with Run in Background on, and your profiles stop being "
+"applied."
+msgstr ""
+"Il desktop non consente a GX52 di essere eseguito in background, quindi GX52 "
+"non si avvia all’accesso. Lo stesso permesso mantiene GX52 in esecuzione a "
+"finestra chiusa: senza, il desktop chiude GX52 pochi secondi dopo la "
+"chiusura della sua ultima finestra, anche con «Esegui in background» attivo, "
+"e i profili non vengono più applicati."
+
+#: src/widgets/autostart_page.rs
+msgid ""
+"The desktop has no working Background portal, so GX52 can’t ask to be "
+"started when you log in."
+msgstr ""
+"Il desktop non ha un portale Background funzionante, quindi GX52 non può "
+"chiedere di essere avviato all’accesso."
+
+#: src/widgets/clock_editor.rs
+msgid "Date Format"
+msgstr "Formato della data"
+
+#. Translators: under clock 1: {time} is its time now, {date} the date the MFD
+#. shows ("Shows 14:05 · 11.11.26 · system time zone").
+#: src/widgets/clock_editor.rs
+msgid "Shows {time} · {date} · system time zone"
+msgstr "Mostra {time} · {date} · fuso orario di sistema"
+
+#. Translators: under clock 1 on UTC: {time} is its time now, {date} the date the
+#. MFD shows ("Shows 13:05 · 11.11.26 · UTC").
+#: src/widgets/clock_editor.rs
+msgid "Shows {time} · {date} · UTC"
+msgstr "Mostra {time} · {date} · UTC"
+
+#. Translators: a date format and today's date in it ("DD-MM-YY · 11.11.26").
+#: src/widgets/clock_editor.rs
+msgid "{format} · {date}"
+msgstr "{format} · {date}"
+
+#: src/widgets/input_tester.rs
+msgid "Axes"
+msgstr "Assi"
+
+#: src/widgets/input_tester.rs
+msgid "X / Y"
+msgstr "X / Y"
+
+#: src/widgets/input_tester.rs
+msgid "Z"
+msgstr "Z"
+
+#: src/widgets/input_tester.rs
+msgid "X Rotation"
+msgstr "Rotazione X"
+
+#: src/widgets/input_tester.rs
+msgid "Y Rotation"
+msgstr "Rotazione Y"
+
+#: src/widgets/input_tester.rs
+msgid "Z Rotation"
+msgstr "Rotazione Z"
+
+#: src/widgets/input_tester.rs
+msgid "Slider"
+msgstr "Cursore"
+
+#: src/widgets/input_tester.rs
+msgid "Ministick"
+msgstr "Ministick"
+
+#: src/widgets/input_tester.rs
+msgid "Toggles"
+msgstr "Levette"
+
+#: src/widgets/input_tester.rs
+msgid "Mode"
+msgstr "Modalità"
+
+#: src/widgets/input_tester.rs
+msgid "Buttons"
+msgstr "Pulsanti"
+
+#: src/widgets/input_tester.rs
+msgid "POVs"
+msgstr "POV"
+
+#. Translators: the raw values of the stick (X, Y) and the throttle (Z) on the input tester.
+#: src/widgets/input_tester.rs
+msgid "X {x} · Y {y} · Z {z}"
+msgstr "X {x} · Y {y} · Z {z}"
+
+#. Translators: the ministick's raw values on the input tester; it moves the mouse.
+#: src/widgets/input_tester.rs
+msgid "Mouse X / Y · {x}, {y}"
+msgstr "Mouse X / Y · {x}, {y}"
+
+#: src/widgets/led_button.rs
+msgid "POV 1 LED Is Always Green"
+msgstr "Il LED POV 1 è sempre verde"
+
+#: src/widgets/led_button.rs
+msgid ""
+"The X52 Pro can’t change this LED’s colour. It follows the Brightness and "
+"Blink settings below."
+msgstr ""
+"L’X52 Pro non può cambiare il colore di questo LED. Il LED segue le "
+"impostazioni Luminosità e Lampeggio qui sotto."
+
+#: src/widgets/led_button.rs
+msgid "POV 1 LED"
+msgstr "LED POV 1"
+
+#: src/widgets/led_button.rs
+msgid "{led} LED"
+msgstr "LED {led}"
+
+#: src/widgets/led_button.rs
+msgid "{led} LED state"
+msgstr "Stato del LED {led}"
+
+#. Translators: {number} is the number of an MFD line, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Line {number}"
+msgstr "Riga {number}"
+
+#. Translators: {number} is the number of an MFD line, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Line {number} text"
+msgstr "Testo della riga {number}"
+
+#: src/widgets/mfd_entry.rs
+msgid "These characters are not on the MFD and are shown as their replacement"
+msgstr ""
+"Questi caratteri non esistono sull’MFD e sono mostrati con il loro sostituto"
+
+#: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
+msgid "Copied to clipboard"
+msgstr "Copiato negli appunti"
+
+#. Translators: {name} is the built-in name of a control, such as "E".
+#: src/widgets/names_editor.rs
+msgid "Reset to “{name}”"
+msgstr "Ripristina «{name}»"
+
+#: src/widgets/names_editor.rs
+msgid "_Copy Names From Mode {mode}"
+msgstr "_Copia i nomi dalla modalità {mode}"
+
+#: src/widgets/names_editor.rs
+msgid "C_lear All Names"
+msgstr "Cance_lla tutti i nomi"
+
+#: src/widgets/names_editor.rs
+msgid "Press a button or hat on the device to go to its name"
+msgstr "Premere un pulsante o un hat sul dispositivo per andare al suo nome"
+
+#: src/widgets/names_editor.rs
+msgid "Connect the HOTAS to find a control by pressing it"
+msgstr "Collegare l’HOTAS per trovare un comando premendolo"
+
+#: src/widgets/preferences_dialog.rs
+msgid "Asking the desktop…"
+msgstr "Richiesta al desktop…"
+
+#: src/widgets/preferences_dialog.rs
+msgid "Start hidden when you log in. Needs Run in Background"
+msgstr "Avvia nascosto all’accesso. Richiede «Esegui in background»"
+
+#: src/widgets/preferences_dialog.rs
+msgid ""
+"The desktop doesn’t allow GX52 to run in the background, so it also closes "
+"soon after its window closes"
+msgstr ""
+"Il desktop non consente a GX52 di essere eseguito in background, quindi si "
+"chiude anche poco dopo la chiusura della finestra"
+
+#: src/widgets/preferences_dialog.rs
+msgid "The desktop’s Background portal isn’t available"
+msgstr "Il portale Background del desktop non è disponibile"
+
+#: src/widgets/profile_row.rs
+msgid "_Rename"
+msgstr "Ri_nomina"
+
+#: src/widgets/profile_row.rs
+msgid "_Duplicate"
+msgstr "_Duplica"
+
+#: src/widgets/profile_row.rs
+msgid "_Export…"
+msgstr "_Esporta…"
+
+#: src/widgets/profile_row.rs
+msgid "Use _Single Settings"
+msgstr "_Usa impostazioni singole"
+
+#: src/widgets/profile_row.rs
+msgid "Use _Per-Mode Settings"
+msgstr "_Usa impostazioni per modalità"
+
+#: src/widgets/profile_row.rs
+msgid "Move _Up"
+msgstr "Sposta _su"
+
+#: src/widgets/profile_row.rs
+msgid "Move Do_wn"
+msgstr "Sposta _giù"
+
+#. Translators: read by a screen reader after a profile's name: the profile in use.
+#: src/widgets/profile_row.rs
+msgid "active"
+msgstr "attivo"
+
+#. Translators: read by a screen reader after a profile's name: the profile has its own
+#. settings for each of the three modes.
+#: src/widgets/profile_row.rs
+msgid "per-mode"
+msgstr "per modalità"
+
+#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#: src/widgets/profile_row.rs
+msgid "per-mode, mode {mode}"
+msgstr "per modalità, modalità {mode}"
+
+#: src/widgets/profile_row.rs
+msgid "made by a newer GX52"
+msgstr "creato da un GX52 più recente"
+
+#. Translators: read by a screen reader after a profile's name: its file cannot be read.
+#: src/widgets/profile_row.rs
+msgid "damaged"
+msgstr "danneggiato"
+
+#. Translators: {path} is the rule file's path, /etc/udev/rules.d/70-gx52.rules.
+#: src/widgets/udev_guide.rs
+msgid "Save this line as {path}"
+msgstr "Salvare questa riga come {path}"
+
+#: src/widgets/udev_guide.rs
+msgid ""
+"GX52 found your {device} but cannot open it. Install this udev rule so it "
+"can set the LEDs, the MFD text and the clocks."
+msgstr ""
+"GX52 ha trovato {device} ma non può accedervi. Installare questa regola udev "
+"per consentirgli di impostare i LED, il testo dell’MFD e gli orologi."
+
+#: src/widgets/uinput_page.rs
+msgid ""
+"The virtual mouse needs write access to /dev/uinput. Add this line to the "
+"same rule file as the device rule, {path}:"
+msgstr ""
+"Il mouse virtuale richiede l’accesso in scrittura a /dev/uinput. Aggiungere "
+"questa riga allo stesso file della regola del dispositivo, {path}:"
+
+#. Translators: the title of the group of clock 2 or 3; {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number}"
+msgstr "Orologio {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} source"
+msgstr "Origine dell’orologio {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} time zone"
+msgstr "Fuso orario dell’orologio {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} offset from UTC"
+msgstr "Offset da UTC dell’orologio {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} 24-hour format"
+msgstr "Formato 24 ore dell’orologio {number}"
+
+#. Translators: under clock 2 or 3: {time} is its time now, {offset} its offset
+#. from UTC ("Shows 21:45 · UTC+09:00").
+#: src/widgets/zone_clock_group.rs
+msgid "Shows {time} · {offset}"
+msgstr "Mostra {time} · {offset}"
+
+#: src/widgets/zone_clock_group.rs
+msgid "{place} · {time}"
+msgstr "{place} · {time}"
+
+#. Translators: under clock 2 or 3 on a fixed offset: {time} is its time now,
+#. {offset} the offset from UTC ("Shows 18:30 · UTC+05:45 all year").
+#: src/widgets/zone_clock_group.rs
+msgid "Shows {time} · {offset} all year"
+msgstr "Mostra {time} · {offset} tutto l’anno"
+
+#: src/widgets/zone_dialog.rs
+msgid "Current time zone"
+msgstr "Fuso orario attuale"
+
+#. Translators: a time zone in the search: {city} is the place, {time} its
+#. time now ("Tokyo · 21:45").
+#: src/widgets/zone_dialog.rs
+msgid "{city} · {time}"
+msgstr "{city} · {time}"
+
+#. Translators: under a time zone in the search: {country} is its country,
+#. {offset} its offset from UTC ("Japan · UTC+09:00").
+#: src/widgets/zone_dialog.rs
+msgid "{country} · {offset}"
+msgstr "{country} · {offset}"
+
+#: src/window.rs
+msgid "GX52 profiles"
+msgstr "Profili di GX52"
+
+#: src/window.rs
+msgid "Use Single Settings?"
+msgstr "Usare impostazioni singole?"
+
+#: src/window.rs
+msgid ""
+"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
+"dropped."
+msgstr ""
+"«{name}» mantiene le impostazioni della modalità 1. Le impostazioni delle "
+"modalità 2 e 3 vengono eliminate."
+
+#: src/window.rs
+msgid "_Use Single Settings"
+msgstr "_Usa impostazioni singole"
+
+#: src/window.rs
+msgid "Remove “{name}”?"
+msgstr "Rimuovere «{name}»?"
+
+#: src/window.rs
+msgid "Its file is deleted."
+msgstr "Il suo file verrà eliminato."
+
+#: src/window.rs
+msgid "Test Input"
+msgstr "Test dei comandi"
+
+#: src/window.rs
+msgid "Device Access"
+msgstr "Accesso al dispositivo"
+
+#: src/window.rs
+msgid "Made by a Newer GX52"
+msgstr "Creato da un GX52 più recente"
+
+#: src/window.rs
+msgid ""
+"This profile can be used once GX52 is updated. It is never changed here."
+msgstr ""
+"Questo profilo potrà essere usato dopo l’aggiornamento di GX52. Qui non "
+"viene mai modificato."
+
+#: src/window.rs
+msgid "This Profile File Is Damaged"
+msgstr "Il file di questo profilo è danneggiato"
+
+#: src/window.rs
+msgid "GX52 cannot read it. The file is kept as it is."
+msgstr "GX52 non può leggerlo. Il file viene conservato così com’è."
+
+#: src/window.rs
+msgid ""
+"Start on Login is off: the desktop doesn’t allow GX52 to run in the "
+"background"
+msgstr ""
+"L’avvio all’accesso è disattivato: il desktop non consente a GX52 di essere "
+"eseguito in background"
+
+#: src/window.rs
+msgid "Start on Login is off: the desktop’s Background portal isn’t available"
+msgstr ""
+"L’avvio all’accesso è disattivato: il portale Background del desktop non è "
+"disponibile"
+
+#: src/window.rs
+msgid "x52d Is Running"
+msgstr "x52d è in esecuzione"
+
+#: src/window.rs
+msgid ""
+"x52d is the daemon of libx52, another program for the X52. While it runs, it "
+"may overwrite the LEDs, the MFD and the clocks that GX52 sets. GX52 does not "
+"stop it; to stop and disable it, run:"
+msgstr ""
+"x52d è il demone di libx52, un altro programma per l’X52. Mentre è in "
+"esecuzione può sovrascrivere i LED, l’MFD e gli orologi impostati da GX52. "
+"GX52 non lo ferma; per fermarlo e disabilitarlo, eseguire:"
+
+#: src/window.rs
+msgid "Copy"
+msgstr "Copia"
+
+#: src/window.rs
+msgid "The folder cannot be opened"
+msgstr "Impossibile aprire la cartella"
+
+#: src/window.rs
+msgid "Another profile import is in progress"
+msgstr "È già in corso l’importazione di un altro profilo"
+
+#: src/window.rs
+msgid "The profiles are still loading"
+msgstr "I profili sono ancora in caricamento"
+
+#: src/window.rs
+msgid "Import Profile"
+msgstr "Importa profilo"
+
+#: src/window.rs
+msgid "A profile named “{name}” already exists."
+msgstr "Esiste già un profilo con nome «{name}»."
+
+#: src/window.rs
+msgid "Some values in the file are not valid and are replaced by the defaults:"
+msgstr ""
+"Alcuni valori nel file non sono validi e vengono sostituiti da quelli "
+"predefiniti:"
+
+#: src/window.rs
+msgid "Import “{name}”?"
+msgstr "Importare «{name}»?"
+
+#: src/window.rs
+msgid "_Import"
+msgstr "_Importa"
+
+#: src/window.rs
+msgid "Export Profile"
+msgstr "Esporta profilo"
+
+#: src/window.rs
+msgid "Exported “{name}”"
+msgstr "«{name}» esportato"
+
+#: src/window.rs
+msgid "The profile could not be exported"
+msgstr "Impossibile esportare il profilo"
+
+#: src/window.rs
+msgid "The file cannot be opened"
+msgstr "Impossibile aprire il file"
+
+#: src/zones.rs
+msgid "Coordinated Universal Time"
+msgstr "Tempo coordinato universale"
+
+#: data/com.leinardi.gx52.desktop.in.in
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Configure your X52 HOTAS"
+msgstr "Configura l’HOTAS X52"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/com.leinardi.gx52.desktop.in.in
+msgid "X52;joystick;HOTAS;Logitech;Saitek;MFD;LED;"
+msgstr "X52;joystick;cloche;manetta;HOTAS;Logitech;Saitek;MFD;LED;"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window width"
+msgstr "Larghezza della finestra"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window height"
+msgstr "Altezza della finestra"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window maximized state"
+msgstr "Stato massimizzato della finestra"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Last editor view"
+msgstr "Ultima vista dell’editor"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The view of the profile editor shown last, LEDs, MFD, clocks or names; a new "
+"window opens on it."
+msgstr ""
+"L’ultima vista mostrata dell’editor dei profili: LED, MFD, orologi o nomi; "
+"una nuova finestra si apre su di essa."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Active X52 Pro profile"
+msgstr "Profilo X52 Pro attivo"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The id of the profile an X52 Pro shows. An id that names no X52 Pro profile "
+"uses the default profile."
+msgstr ""
+"L’identificativo del profilo mostrato da un X52 Pro. Se non corrisponde a "
+"nessun profilo X52 Pro, viene usato il profilo predefinito."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Active X52 profile"
+msgstr "Profilo X52 attivo"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The id of the profile an X52 shows. An id that names no X52 profile uses the "
+"default profile."
+msgstr ""
+"L’identificativo del profilo mostrato da un X52. Se non corrisponde a nessun "
+"profilo X52, viene usato il profilo predefinito."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Order of the X52 Pro profiles"
+msgstr "Ordine dei profili X52 Pro"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The ids of the X52 Pro profiles other than the default, in the order the "
+"profile list shows them. The default profile is always first; profiles not "
+"listed follow in name order."
+msgstr ""
+"Gli identificativi dei profili X52 Pro diversi da quello predefinito, "
+"nell’ordine in cui li mostra l’elenco dei profili. Il profilo predefinito è "
+"sempre il primo; i profili non elencati seguono in ordine di nome."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Order of the X52 profiles"
+msgstr "Ordine dei profili X52"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The ids of the X52 profiles other than the default, in the order the profile "
+"list shows them. The default profile is always first; profiles not listed "
+"follow in name order."
+msgstr ""
+"Gli identificativi dei profili X52 diversi da quello predefinito, "
+"nell’ordine in cui li mostra l’elenco dei profili. Il profilo predefinito è "
+"sempre il primo; i profili non elencati seguono in ordine di nome."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Type of the last device"
+msgstr "Tipo dell’ultimo dispositivo"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The device type of the last HOTAS GX52 saw, x52-pro or x52; its profiles are "
+"shown while no HOTAS is connected. Empty before the first one."
+msgstr ""
+"Il tipo dell’ultimo HOTAS visto da GX52, x52-pro o x52; i suoi profili sono "
+"mostrati quando nessun HOTAS è collegato. Vuoto prima del primo."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Start when logging in"
+msgstr "Avvio all’accesso"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Start GX52 in the background when logging in."
+msgstr "Avvia GX52 in background all’accesso."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Run in the background"
+msgstr "Esecuzione in background"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"Keep GX52 running when its window is closed, so the HOTAS keeps its profile "
+"and clocks."
+msgstr ""
+"Mantiene GX52 in esecuzione quando la finestra è chiusa, così l’HOTAS "
+"conserva profilo e orologi."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Use the ministick as a mouse"
+msgstr "Uso del ministick come mouse"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"Move the pointer with the ministick, click with the primary and the scroll "
+"wheel buttons and scroll with the scroll wheel. Needs write access to /dev/"
+"uinput."
+msgstr ""
+"Muove il puntatore con il ministick, fa clic con il tasto primario e con "
+"quelli della rotella e scorre con la rotella. Richiede l’accesso in "
+"scrittura a /dev/uinput."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse speed"
+msgstr "Velocità del mouse virtuale"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "The pointer speed, in pixels per ministick step every 10 ms."
+msgstr ""
+"La velocità del puntatore, in pixel per passo del ministick ogni 10 ms."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse curve"
+msgstr "Curva del mouse virtuale"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The exponent applied to the ministick offset: 1 is linear, higher values "
+"move slowly near the centre and fast at the edge."
+msgstr ""
+"L’esponente applicato allo spostamento del ministick: 1 è lineare, valori "
+"più alti danno un movimento lento vicino al centro e veloce al bordo."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse deadzone"
+msgstr "Zona morta del mouse virtuale"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "The ministick steps around the centre treated as centred."
+msgstr ""
+"I passi del ministick attorno al centro trattati come posizione centrale."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Invert the virtual mouse wheel"
+msgstr "Inversione della rotella del mouse virtuale"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Scroll the other way with the scroll wheel."
+msgstr "Scorre nel verso opposto con la rotella di scorrimento."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "GX52 0.7 profiles imported"
+msgstr "Profili di GX52 0.7 importati"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Whether the one-time import of the GX52 0.7 profile database is over."
+msgstr ""
+"Indica se l’importazione, eseguita una sola volta, del database dei profili "
+"di GX52 0.7 è conclusa."
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid ""
+"GX52 configures the LEDs, the brightness and the multi-function display of "
+"the Logitech (Saitek) X52 and X52 Pro HOTAS."
+msgstr ""
+"GX52 configura i LED, la luminosità e il display multifunzione dell’HOTAS "
+"Logitech (Saitek) X52 e X52 Pro."
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Set the LEDs of a profile"
+msgstr "Impostare i LED di un profilo"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Write the text of the multi-function display"
+msgstr "Scrivere il testo del display multifunzione"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Show three clocks in real time zones"
+msgstr "Mostrare tre orologi con fusi orari reali"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Give the controls custom names"
+msgstr "Dare nomi personalizzati ai comandi"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Keep a profile per mode, and import and export profiles"
+msgstr "Avere un profilo per ogni modalità, importare ed esportare profili"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Run in the background and use the ministick as a mouse"
+msgstr "Restare in esecuzione in background e usare il ministick come mouse"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Test every button, axis and hat live"
+msgstr "Provare in tempo reale ogni pulsante, asse e hat"

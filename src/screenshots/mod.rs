@@ -47,6 +47,13 @@ const OPTION: &str = "--screenshots";
 /// The command-line option of the demo run.
 const DEMO_OPTION: &str = "--demo";
 
+/// The command-line option of the run that shows a translation.
+const LOCALE_OPTION: &str = "--locale-screenshots";
+
+/// The environment variables with the [`ExpectedLabels`], which scripts/screenshots.sh reads from the
+/// catalog.
+const EXPECTED_ENV: [&str; 2] = ["GX52_EXPECT_TEST_INPUT", "GX52_EXPECT_GREEN"];
+
 /// What a run captures.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Run {
@@ -54,6 +61,8 @@ pub(crate) enum Run {
     Screenshots,
     /// The frames of the demo video.
     Demo,
+    /// Every page and dialog in the language of the locale, whole, to review a translation.
+    Locale,
 }
 
 impl Run {
@@ -62,6 +71,7 @@ impl Run {
         match self {
             Self::Screenshots => OPTION,
             Self::Demo => DEMO_OPTION,
+            Self::Locale => LOCALE_OPTION,
         }
     }
 }
@@ -113,6 +123,36 @@ static ZONE: OnceLock<TimeZone> = OnceLock::new();
 /// Set when the run failed, so the process exits with 1.
 static FAILED: AtomicBool = AtomicBool::new(false);
 
+/// Two labels as the language's catalog has them: the proof that the app shows the translation, since
+/// an untranslated window is as ready for its picture as a translated one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ExpectedLabels {
+    /// "Test input", the sidebar's row: from a Blueprint template.
+    pub(crate) test_input: String,
+    /// "Green", a toggle of an LED's popover: from Rust, through gettext-rs.
+    pub(crate) green: String,
+}
+
+impl ExpectedLabels {
+    /// The labels in `values`, the values of [`EXPECTED_ENV`]; `None` when one is missing or
+    /// empty.
+    fn new(values: [Option<String>; 2]) -> Option<Self> {
+        let [test_input, green] = values.map(|value| value.filter(|text| !text.is_empty()));
+        Some(Self {
+            test_input: test_input?,
+            green: green?,
+        })
+    }
+}
+
+/// What a run in another language expects; set by [`prepare`].
+static EXPECTED: OnceLock<ExpectedLabels> = OnceLock::new();
+
+/// The labels a run in another language expects to see.
+fn expected_labels() -> Option<&'static ExpectedLabels> {
+    EXPECTED.get()
+}
+
 /// A screenshot run asked for on the command line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Request {
@@ -155,7 +195,7 @@ impl fmt::Display for ArgsError {
 pub(crate) fn parse_args(args: &[String], devel: bool) -> Result<Option<Request>, ArgsError> {
     let run_of = |arg: &String| {
         let name = arg.split_once('=').map_or(arg.as_str(), |(name, _)| name);
-        [Run::Screenshots, Run::Demo]
+        [Run::Screenshots, Run::Demo, Run::Locale]
             .into_iter()
             .find(|run| run.option() == name)
     };
@@ -192,6 +232,9 @@ pub(crate) enum PrepareError {
     /// The settings would be written to the user's real backend.
     #[error("GSETTINGS_BACKEND must be \"memory\", so the user's settings are never changed")]
     NotMemoryBackend,
+    /// A run in another language does not say what it expects to see.
+    #[error("{} and {} must hold the translations of \"Test input\" and \"Green\"", EXPECTED_ENV[0], EXPECTED_ENV[1])]
+    NoExpectedLabels,
     /// The fixed local zone is not in the time zone database.
     #[error("the time zone {LOCAL_ZONE} is not available")]
     Zone(#[source] jiff::Error),
@@ -216,14 +259,7 @@ pub(crate) enum PrepareError {
 /// it.
 #[derive(Debug)]
 pub(crate) struct Session {
-    root: TempDir,
-}
-
-impl Session {
-    /// An empty directory to bind the translations to, so the strings stay untranslated.
-    pub(crate) fn locale_dir(&self) -> PathBuf {
-        self.root.path().join("locale")
-    }
+    _root: TempDir,
 }
 
 /// Whether `backend`, the value of `GSETTINGS_BACKEND`, keeps the settings in memory.
@@ -243,6 +279,11 @@ pub(crate) fn prepare(request: &Request, backend: Option<&OsStr>) -> Result<Sess
     if !is_memory_backend(backend) {
         return Err(PrepareError::NotMemoryBackend);
     }
+    if request.run == Run::Locale {
+        let labels = ExpectedLabels::new(EXPECTED_ENV.map(|name| std::env::var(name).ok()))
+            .ok_or(PrepareError::NoExpectedLabels)?;
+        let _ = EXPECTED.set(labels);
+    }
     let zone = TimeZone::get(LOCAL_ZONE).map_err(PrepareError::Zone)?;
     let _ = ZONE.set(zone);
     let io = |path: &Path| {
@@ -254,11 +295,9 @@ pub(crate) fn prepare(request: &Request, backend: Option<&OsStr>) -> Result<Sess
         .prefix("gx52-screenshots-")
         .tempdir()
         .map_err(io(&std::env::temp_dir()))?;
-    let session = Session { root };
-    fs::create_dir(session.locale_dir()).map_err(io(&session.locale_dir()))?;
-    write_profiles(&profile::profiles_dir(session.root.path()))?;
+    write_profiles(&profile::profiles_dir(root.path()))?;
 
-    profile::set_config_dir(session.root.path().to_path_buf())
+    profile::set_config_dir(root.path().to_path_buf())
         .map_err(|_| PrepareError::AlreadyRead("config directory"))?;
     time::set(TimeSources {
         clock: Box::new(fixed_now),
@@ -268,7 +307,7 @@ pub(crate) fn prepare(request: &Request, backend: Option<&OsStr>) -> Result<Sess
     set_up_settings()?;
     let _ = RUN.set(request.run);
     let _ = OUT_DIR.set(request.out_dir.clone());
-    Ok(session)
+    Ok(Session { _root: root })
 }
 
 /// Writes the fixture profiles into `dir`.
