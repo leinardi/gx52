@@ -34,10 +34,11 @@
 #   pr VERSION BASE    a branch MODULE/vVERSION-BASE from BASE (master, or beta once the repository
 #                      has one) of one commit whose tree is the release vVERSION: the files of its
 #                      flathub-payload.tar asset, build-aux/flathub/flathub.json, the README
-#                      (build-aux/flathub/README.md, or BASE's own without one) and nothing else. The
-#                      pull request's body ends with build-aux/flathub/permissions.md, if there is
-#                      one. Against master a 0.x release is only ever the test build a new beta
-#                      branch is created from, and is never merged.
+#                      (build-aux/flathub/README.md, or BASE's own without one), BASE's own .github
+#                      (its issue templates, say) and nothing else. The pull request's body ends with
+#                      build-aux/flathub/permissions.md, if there is one. Against master a 0.x
+#                      release is only ever the test build a new beta branch is created from, and is
+#                      never merged.
 #   beta VERSION       creates `beta` from the open pull request of VERSION into master, once its
 #                      test build passed, and closes that pull request. The commit pushed is the one
 #                      the build passed on: with no pull request, a missing, failed or skipped build,
@@ -234,7 +235,8 @@ pr() {
 	fi
 
 	git switch --quiet --force-create "${branch}" "origin/${base}"
-	# Everything goes: the tree is the payload, flathub.json and the README.
+	# Everything else goes: the tree is the payload, flathub.json, the README and the base's .github,
+	# which the payload cannot hold (no path component starts with a dot).
 	git rm -r --quiet --ignore-unmatch -- .
 	cp -R "${ASSETS}/payload/." .
 	cp "${FILES_DIR}/flathub.json" flathub.json
@@ -242,6 +244,9 @@ pr() {
 		cp "${FILES_DIR}/README.md" README.md
 	elif git cat-file -e "origin/${base}:README.md" 2>/dev/null; then
 		git checkout --quiet "origin/${base}" -- README.md
+	fi
+	if git cat-file -e "origin/${base}:.github" 2>/dev/null; then
+		git checkout --quiet "origin/${base}" -- .github
 	fi
 
 	local title="Update to ${tag}" body
