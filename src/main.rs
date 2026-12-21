@@ -91,12 +91,7 @@ fn main() -> glib::ExitCode {
         }
     };
 
-    // Screenshots bind the domain to an empty directory, so the strings stay untranslated.
-    let locale_dir = session.as_ref().map_or_else(
-        || PathBuf::from(config::LOCALEDIR),
-        screenshots::Session::locale_dir,
-    );
-    init_i18n(&locale_dir);
+    init_i18n(Path::new(config::LOCALEDIR));
 
     let path = match resources_path() {
         Ok(path) => path,

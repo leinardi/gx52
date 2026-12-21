@@ -197,3 +197,51 @@ fn the_shots_are_the_metainfo_screenshots_in_order() {
     let shots: Vec<&str> = capture::shot_names().collect();
     assert_eq!(shots, named);
 }
+
+#[test]
+fn the_locale_option_asks_for_the_translated_pages() {
+    assert_eq!(
+        parse_args(&args(&["--locale-screenshots=/tmp/de"]), true),
+        Ok(Some(Request {
+            run: Run::Locale,
+            out_dir: PathBuf::from("/tmp/de"),
+            remaining: Vec::new(),
+        }))
+    );
+    assert_eq!(
+        parse_args(&args(&["--locale-screenshots", "/tmp/de"]), false),
+        Err(ArgsError::ReleaseBuild(Run::Locale))
+    );
+}
+
+#[test]
+fn a_run_in_another_language_needs_both_expected_labels() {
+    let labels = |first: Option<&str>, second: Option<&str>| {
+        ExpectedLabels::new([first, second].map(|label| label.map(str::to_owned)))
+    };
+    assert_eq!(
+        labels(Some("Eingabe testen"), Some("Grün")),
+        Some(ExpectedLabels {
+            test_input: "Eingabe testen".to_owned(),
+            green: "Grün".to_owned(),
+        })
+    );
+    for (first, second) in [
+        (None, Some("Grün")),
+        (Some("Eingabe testen"), None),
+        (Some(""), Some("Grün")),
+    ] {
+        assert_eq!(labels(first, second), None);
+    }
+}
+
+#[test]
+fn the_translated_pages_include_every_metainfo_scene_under_its_own_name() {
+    let names: Vec<&str> = capture::locale_shot_names().collect();
+    let distinct: BTreeSet<&str> = names.iter().copied().collect();
+    assert_eq!(distinct.len(), names.len(), "{names:?}");
+    for scene in capture::shot_names() {
+        assert!(distinct.contains(scene), "{scene}");
+    }
+    assert_eq!(names.last(), Some(&"tester-narrow"), "after the pose");
+}

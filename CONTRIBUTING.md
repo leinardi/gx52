@@ -27,8 +27,8 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 - [`pre-commit`](https://pre-commit.com/): install the hooks once with `make pre-commit-install`
   (it installs both the `pre-commit` and the `commit-msg` hook).
 - For the Flatpak builds: `flatpak` with the `org.flatpak.Builder` Flatpak from Flathub.
-- For `make screenshots`: `weston` (`sudo apt install weston`) and `python3`, next to the Flatpak
-  prerequisites.
+- For `make screenshots` and `make locale-screenshots`: `weston` (`sudo apt install weston`) and
+  `python3`, next to the Flatpak prerequisites.
 
 To reach the HOTAS from a development build, the host needs the udev rule the application
 shows when it cannot open the device; the rule is explained in
@@ -132,6 +132,8 @@ To add a language:
    printed on the joystick. The button names of `src/device/names.rs` are also shown on the MFD,
    which has 16 characters and no Cyrillic or Chinese; a longer one, or one it cannot show, appears
    there in English ([docs/profiles.md](docs/profiles.md#mfd-lines)).
+4. Look at every page with `make locale-screenshots LOCALE=<code>`, which writes them into
+   `_locale-screenshots/<code>/`.
 
 ## Reused code
 

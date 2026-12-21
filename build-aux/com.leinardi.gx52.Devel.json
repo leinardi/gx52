@@ -8,6 +8,7 @@
     ],
     "command": "gx52",
     "desktop-file-name-suffix": " (Devel)",
+    "separate-locales": false,
     "finish-args": [
         "--share=ipc",
         "--socket=fallback-x11",
@@ -47,6 +48,7 @@
                         "_build",
                         "_flathub",
                         "_flatpak",
+                        "_locale-screenshots",
                         "meta/target",
                         "target"
                     ]
