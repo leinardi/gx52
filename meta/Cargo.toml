@@ -71,15 +71,13 @@ publish = false
 [lints]
 workspace = true
 
-# The Markdown reader of the library and the source scans of the tests (regex), and the library's
-# scratch repositories of the script tests (tempfile).
+# The repository checks the meta-tests run (repo-meta, rust-common). Only here: the application shares
+# none of rust-common's crates (docs/internal/shared-code.md).
 [dependencies]
-regex = "1.13.1"
-tempfile = "3.27.0"
+repo-meta = { version = "4.3.0", git = "https://github.com/leinardi/rust-common", tag = "v4.3.0" }
 
-# The pre-commit configuration and the workflows (YAML), and the workspace manifests (TOML).
+# The workspace manifests (TOML).
 [dev-dependencies]
-serde_yaml_ng = "0.10"
 toml = "1.1.8"
 
 # As in the root manifest: the tests read many files with regular expressions, so the dependencies

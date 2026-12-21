@@ -13,194 +13,84 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Adapted from swarm-device-access/meta/tests/workspace_lints.rs at 4cd31c4, originally
-// Apache-2.0-licensed, Copyright (c) 2026 Roberto Leinardi
+// Adapted from swarm-device-access/meta/tests/workspace_lints.rs at 4cd31c4, originally Apache-2.0-licensed,
+// Copyright (c) 2026 Roberto Leinardi
 
-//! Each of the two workspaces, the application's and the meta-tests', declares the shared lint set
-//! in its `[workspace.lints]`, the same one in both, and a package only obeys it when its own
-//! manifest opts in: `[lints]` is not inherited by workspace members. A member that forgets
+//! Each of the two workspaces, the application's and the meta-tests', declares the shared lint set in
+//! its `[workspace.lints]`, the same one in both, and a package only obeys it when its own manifest
+//! opts in: `[lints]` is not inherited by workspace members. A member that forgets
 //! `[lints] workspace = true` builds and passes clippy with the default lints, silently.
-//!
-//! The checks are functions of the manifests, so each one is also run on manifests built to break
-//! it: the negative controls.
 
-use std::collections::BTreeSet;
-
-use meta::repo;
+use meta::{edited, repo};
+use repo_meta::scratch::ScratchRepo;
+use repo_meta::workspace::{lint_copy_problems, lint_opt_in};
+use repo_meta::{Problem, Repo, report};
 use toml::Table;
 
-fn parse(text: &str, origin: &str) -> Table {
-    text.parse::<Table>()
-        .unwrap_or_else(|error| panic!("parse {origin}: {error}"))
+const ROOT: &str = "Cargo.toml";
+const META: &str = "meta/Cargo.toml";
+
+fn table(file: &str, content: &str) -> Table {
+    content
+        .parse()
+        .unwrap_or_else(|error| panic!("parse {file}: {error}"))
 }
 
-fn read_manifest(relative: &str) -> Table {
-    parse(&repo::read(relative), relative)
-}
-
-/// The directories of the two workspaces, the application's first.
-const WORKSPACES: [&str; 2] = [".", "meta"];
-
-/// What is wrong with the root manifest's `[workspace.lints]`, if anything.
-fn workspace_lints_problems(root: &Table) -> Vec<String> {
-    let Some(lints) = root
-        .get("workspace")
-        .and_then(|workspace| workspace.get("lints"))
-        .and_then(toml::Value::as_table)
-    else {
-        return vec!["the root Cargo.toml has no [workspace.lints] table".to_owned()];
-    };
-    ["rust", "clippy"]
-        .into_iter()
-        .filter(|section| !lints.contains_key(*section))
-        .map(|section| format!("[workspace.lints.{section}] is missing"))
-        .collect()
-}
-
-/// Every workspace member whose manifest does not opt into the workspace lints, and every member
-/// listed as a glob (which this check could not follow), as messages. `read_member` reads a
-/// member's manifest from its path.
-fn members_without_workspace_lints(
-    root: &Table,
-    read_member: impl Fn(&str) -> Table,
-) -> Vec<String> {
-    let Some(members) = root
-        .get("workspace")
-        .and_then(|workspace| workspace.get("members"))
-        .and_then(toml::Value::as_array)
-    else {
-        return vec!["the root Cargo.toml lists no [workspace] members".to_owned()];
-    };
-    if members.is_empty() {
-        return vec!["the workspace lists no members".to_owned()];
-    }
-    let mut problems = Vec::new();
-    for member in members {
-        let Some(member) = member.as_str() else {
-            problems.push(format!("member {member} is not a path string"));
-            continue;
-        };
-        if member.contains('*') {
-            problems.push(format!(
-                "member {member:?} is a glob; list members explicitly so this check sees each one"
-            ));
-            continue;
-        }
-        let opts_in = read_member(member)
-            .get("lints")
-            .and_then(|lints| lints.get("workspace"))
-            .and_then(toml::Value::as_bool);
-        if opts_in != Some(true) {
-            problems.push(format!(
-                "{member}/Cargo.toml does not declare [lints] workspace = true"
-            ));
-        }
-    }
-    problems
-}
-
-/// What differs between the lint sets of the application's manifest and of the meta-tests'.
-fn lint_set_problems(root: &Table, meta: &Table) -> Vec<String> {
-    let sections = |manifest: &Table| {
-        manifest
-            .get("workspace")
-            .and_then(|workspace| workspace.get("lints"))
-            .and_then(toml::Value::as_table)
-            .cloned()
-            .unwrap_or_default()
-    };
-    let (root, meta) = (sections(root), sections(meta));
-    let names: BTreeSet<&String> = root.keys().chain(meta.keys()).collect();
-    names
-        .into_iter()
-        .filter(|name| root.get(*name) != meta.get(*name))
-        .map(|name| format!("[workspace.lints.{name}] of meta/Cargo.toml is not the root's"))
-        .collect()
+/// What differs between the lint set of the root manifest and the one in `meta`, the text of
+/// meta/Cargo.toml.
+fn copy_problems(meta: &str) -> Vec<Problem> {
+    lint_copy_problems(
+        (ROOT, &table(ROOT, &repo().read(ROOT))),
+        (META, &table(META, meta)),
+    )
 }
 
 #[test]
-fn both_workspaces_declare_the_same_lints() {
-    let [root, meta] =
-        WORKSPACES.map(|workspace| read_manifest(&format!("{workspace}/Cargo.toml")));
-    let mut problems = workspace_lints_problems(&root);
-    problems.extend(lint_set_problems(&root, &meta));
-    assert!(problems.is_empty(), "{}", problems.join("\n"));
+fn every_member_of_both_workspaces_has_the_same_lints() {
+    let problems = [
+        lint_opt_in(&repo(), None),
+        lint_opt_in(&Repo::new(repo().path("meta")), None),
+        copy_problems(&repo().read(META)),
+    ]
+    .concat();
+    assert!(problems.is_empty(), "{}", report(&problems));
 }
 
-/// Negative control: a lint the meta-tests' copy lowers or lacks, or a table only it has, is refused.
+/// The negative control: a lint the meta-tests' copy lowers or lacks, or a table only it has.
 #[test]
 fn a_different_lint_set_is_refused() {
-    let root = read_manifest("Cargo.toml");
-    let meta = repo::read("meta/Cargo.toml");
-    for (from, to, section) in [
-        ("unsafe_code = \"deny\"", "unsafe_code = \"warn\"", "rust"),
-        ("unwrap_used = \"deny\"\n", "", "clippy"),
+    let meta = repo().read(META);
+    for (from, to) in [
+        ("unsafe_code = \"deny\"", "unsafe_code = \"warn\""),
+        ("unwrap_used = \"deny\"\n", ""),
         (
             "[workspace.lints.clippy]",
             "[workspace.lints.rustdoc]\nall = \"deny\"\n\n[workspace.lints.clippy]",
-            "rustdoc",
         ),
     ] {
-        let altered = meta.replacen(from, to, 1);
-        assert_ne!(altered, meta, "{from:?} is gone");
-        assert_eq!(
-            lint_set_problems(&root, &parse(&altered, "fixture")),
-            [format!(
-                "[workspace.lints.{section}] of meta/Cargo.toml is not the root's"
-            )]
-        );
+        let problems = copy_problems(&edited(&meta, from, to));
+        assert_eq!(problems.len(), 1, "{from:?}: {}", report(&problems));
     }
 }
 
-#[test]
-fn every_workspace_member_opts_into_the_workspace_lints() {
-    for workspace in WORKSPACES {
-        let manifest = read_manifest(&format!("{workspace}/Cargo.toml"));
-        let problems = members_without_workspace_lints(&manifest, |member| {
-            read_manifest(&format!("{workspace}/{member}/Cargo.toml"))
-        });
-        assert!(
-            problems.is_empty(),
-            "workspace {workspace}: {}",
-            problems.join("\n")
-        );
-    }
-}
-
-/// Negative control: a root without the lint tables is refused.
-#[test]
-fn a_root_without_workspace_lints_is_refused() {
-    let missing = parse("[workspace]\nmembers = [\".\"]\n", "fixture");
-    assert_eq!(
-        workspace_lints_problems(&missing),
-        ["the root Cargo.toml has no [workspace.lints] table"]
-    );
-    let clippy_only = parse("[workspace.lints.clippy]\npedantic = \"warn\"\n", "fixture");
-    assert_eq!(
-        workspace_lints_problems(&clippy_only),
-        ["[workspace.lints.rust] is missing"]
-    );
-}
-
-/// Negative control: a member that does not opt in, one that opts out, and a glob are each
-/// refused, while the member that opts in passes.
+/// The negative control: a member of the real workspace that no longer opts in.
 #[test]
 fn a_member_without_the_opt_in_is_refused() {
-    let root = parse(
-        "[workspace]\nmembers = [\".\", \"silent\", \"opted-out\", \"crates/*\"]\n",
-        "fixture",
+    const MEMBER: &str = "x52/Cargo.toml";
+    let scratch = ScratchRepo::new();
+    scratch.write(ROOT, &repo().read(ROOT));
+    scratch.write(
+        MEMBER,
+        &edited(
+            &repo().read(MEMBER),
+            "[lints]\nworkspace = true",
+            "[lints]\nworkspace = false",
+        ),
     );
-    let problems = members_without_workspace_lints(&root, |member| match member {
-        "." => parse("[lints]\nworkspace = true\n", member),
-        "opted-out" => parse("[lints]\nworkspace = false\n", member),
-        _ => parse("[package]\nname = \"silent\"\n", member),
-    });
-    assert_eq!(
-        problems,
-        [
-            "silent/Cargo.toml does not declare [lints] workspace = true",
-            "opted-out/Cargo.toml does not declare [lints] workspace = true",
-            "member \"crates/*\" is a glob; list members explicitly so this check sees each one",
-        ]
+    let problems = lint_opt_in(&scratch.repo(), None);
+    assert!(
+        problems.len() == 1 && report(&problems).contains(MEMBER),
+        "{}",
+        report(&problems)
     );
 }

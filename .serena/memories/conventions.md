@@ -24,8 +24,9 @@
 
 ## Makefile
 
-- `.mk/{help,pre-commit}.mk` and `scripts/bootstrap-mk-common.sh` come from make-common: never
-  hand-edit. Repo targets in own `.mk/<fragment>.mk`, listed in `MK_LOCAL_FILES`.
+- The `MK_COMMON_FILES` fragments, the `MK_COMMON_SCRIPTS` and `scripts/bootstrap-mk-common.sh` come
+  from make-common: never hand-edit (`make mk-common-update`). `build-aux/release.conf` configures
+  them. Repo targets in own `.mk/<fragment>.mk`, listed in `MK_LOCAL_FILES`.
 
 ## Commits and branches
 

@@ -11,9 +11,13 @@ name: Release
 #           `make release-bump` run with a read-only token, the patch checked against the four
 #           allowed files, then (real run) the release/vX.Y.Z branch, the pull request and CI on it.
 #   A dry run, from any ref, stops version-bump-pr before it pushes, then builds the bumped tree:
-#   gate    release-gate.yaml with the bump's patch applied, both architectures;
-#   flathub flathub-check.yaml on the same patched tree: the Flathub manifest and cargo-sources.json
-#           the release would attach, linted and diffed against the Flathub branch.
+#   gate    gh-reusable-workflows' flatpak-release-gate with the bump's patch applied, on both
+#           architectures, and the advisory audit;
+#   flathub its flathub-check on the same patched tree: the payload of the Flathub pull request,
+#           linted, diffed against the Flathub branch and built from a clean directory;
+#   assets  its flatpak-release-assets: the files the release would attach, as the publish run
+#           collects them.
+#   They read the application's names from build-aux/release.conf.
 #
 # Dispatched on the trunk, main, for a release (`make release`), or on any branch for a dry run
 # (`make release-dry-run`).
@@ -26,7 +30,7 @@ on:
         required: false
         default: ""
       dry_run:
-        description: "Resolve and bump, run the gate and the Flathub check on the bumped tree; push and open nothing"
+        description: "Resolve and bump, run the gate, the Flathub check and the asset check on the bumped tree; push and open nothing"
         type: boolean
         required: false
         default: true
@@ -79,7 +83,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
+    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       version: ${{ inputs.version }}
       dry_run: ${{ inputs.dry_run }}
@@ -93,8 +97,12 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: ./.github/workflows/release-gate.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      rust_toolchain: 1.100.1
+      # The newest flatpak-builder entry of ci.yaml; the gate saves none.
+      restore_cache: true
       patch_artifact: version-bump-pr-patch
 
   flathub:
@@ -102,13 +110,24 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: ./.github/workflows/flathub-check.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       tag: ${{ needs.bump.outputs.tag }}
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       patch_artifact: version-bump-pr-patch
+      # The gate builds the checkout: only this builds what Flathub gets, so a release relies on the
+      # dry run before it.
+      build_payload: true
+
+  assets:
+    needs: [bump, gate, flathub]
+    if: inputs.dry_run
+    permissions:
+      contents: read
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
 
   summary:
-    needs: [bump, gate, flathub]
+    needs: [bump, gate, flathub, assets]
     if: always() && inputs.dry_run && needs.bump.result == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -121,6 +140,7 @@ jobs:
           TAG: ${{ needs.bump.outputs.tag }}
           GATE: ${{ needs.gate.result }}
           FLATHUB: ${{ needs.flathub.result }}
+          ASSETS: ${{ needs.assets.result }}
         run: |
           set -euo pipefail
           {
@@ -128,6 +148,7 @@ jobs:
             echo
             echo "- Version: $VERSION (the bump job prints the metainfo entry)"
             echo "- Gate on the bumped tree: $GATE"
-            echo "- Flathub check (manifest, cargo-sources.json, diff): $FLATHUB"
+            echo "- Flathub check (payload lint, diff and clean build): $FLATHUB"
+            echo "- Release assets: $ASSETS"
           } >> "$GITHUB_STEP_SUMMARY"
-          [ "$GATE" = success ] && [ "$FLATHUB" = success ]
+          [ "$GATE" = success ] && [ "$FLATHUB" = success ] && [ "$ASSETS" = success ]

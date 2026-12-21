@@ -65,7 +65,7 @@ make meson-run     # meson devenv -C _build ./src/gx52: run uninstalled
 make meson-install # meson install -C _build
 
 make flatpak-build # Devel Flatpak into _flatpak/repo via org.flatpak.Builder (runs meson test)
-make flatpak-install  # the same, installed for the user: flatpak run com.leinardi.gx52.Devel
+make flatpak-install  # the same without the tests, installed: flatpak run com.leinardi.gx52.Devel
 make flatpak-bundle   # _flatpak/com.leinardi.gx52.Devel.flatpak
 make screenshots   # flatpak-install, then the metainfo screenshots into data/screenshots (weston)
 make demo          # flatpak-install, then the demo video into _demo/gx52-demo.mp4 (weston, ffmpeg)
@@ -105,14 +105,19 @@ The Flatpak targets need `flatpak` with the `org.flatpak.Builder` Flatpak from F
 `cargo-sources` needs `uv` and `curl`; `screenshots` needs `weston` (`sudo apt install weston`)
 and `python3` too.
 
-The Makefile pulls shared snippets from `leinardi/make-common@v1` into `.mk/` on first run. To
-refresh: `make mk-common-update`. Repo-local targets go in their own `.mk/<fragment>.mk`, listed in
-the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
+The Makefile pulls shared snippets and scripts from `leinardi/make-common@v1` into `.mk/` and
+`scripts/`. They are committed, so a checkout needs no download. To
+refresh: `make mk-common-update`, then commit what changed: the fetched files, and the commit they
+come from in `.mk/.mk-common-version`, are the pin. Repo-local targets go in their own
+`.mk/<fragment>.mk`, listed in the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile
+itself.
 
 ### Generated or vendored: never hand-edit
 
-- `.mk/{help,pre-commit}.mk` and `scripts/bootstrap-mk-common.sh`: fetched from make-common (under
-  its MIT license) and refreshed with `make mk-common-update`; a change is ported upstream.
+- The `.mk` fragments of `MK_COMMON_FILES`, the scripts of `MK_COMMON_SCRIPTS` (both in the
+  `Makefile`) and `scripts/bootstrap-mk-common.sh`: fetched from make-common (under its MIT license)
+  and refreshed with `make mk-common-update`; a change is ported upstream. What is GX52's in them is
+  in `build-aux/release.conf` ([`docs/internal/shared-code.md`](docs/internal/shared-code.md)).
 
 ## Conventions worth knowing
 
@@ -174,19 +179,17 @@ Run before considering an edit done. `make check` applies to every row.
 | `**/*.rs`, `clippy.toml`, `rustfmt.toml` | `make verify`, then `make check-stage` |
 | a `Cargo.toml`, `Cargo.lock` or `deny.toml` (`meta/` included), `rust-toolchain.toml` | `make verify`, `make rust-deny` (network) |
 | `**/*.blp`, `meson.build`, `meson.options`, `data/**`, `po/**` | `make meson-test`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
-| `build-aux/*.json` | `make flatpak-lint-manifest`, `make flatpak-install` |
-| `.mk/meson.mk`, `.mk/flatpak.mk` | `make help`, and the targets the edit touched |
+| `build-aux/*.json` | `make flatpak-lint-manifest`, `make flatpak-build` (which runs the tests; `make flatpak-install` does not) |
 | `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose` |
-| `scripts/release-bump.sh`, `scripts/release-policy.sh`, `scripts/flathub-manifest.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_bump --test release_policy --test flathub_manifest`; `make release-bump VERSION=X.Y.Z` on a scratch clone |
-| `scripts/release.sh`, `scripts/flathub-release.sh`, `build-aux/flathub/**` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_driver --test flathub_release`; for `flathub-release.sh`, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
+| `build-aux/release.conf`, `build-aux/flathub/**`, the fetched make fragments and scripts (`make mk-common-update`) | `cargo test --manifest-path meta/Cargo.toml --locked --test release_conf`, `make help`; `make release-bump VERSION=X.Y.Z` on a scratch clone; when `flathub-release.sh` changed, once against a bare mirror of the Flathub repository (`FLATHUB_URL=<mirror.git> FLATHUB_DIR=<scratch> scripts/flathub-release.sh pr X.Y.Z master`) |
 | `meta/**` | `make verify` |
 | `meson.build`, `data/com.leinardi.gx52.metainfo.xml.in.in` (the version) | `cargo test --manifest-path meta/Cargo.toml --locked --test version` |
 | `.github/ci-changes.rules` | `cargo test --manifest-path meta/Cargo.toml --locked --test ci_wiring`; a `none` rule must be for a path `make rust-deny` does not read |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks), `make help` |
-| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --manifest-path meta/Cargo.toml --locked` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches) |
+| `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --manifest-path meta/Cargo.toml --locked` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches, release wiring); `make release-dry-run` for the release ones |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
 | `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, then look at every changed PNG in `data/screenshots/` and `cargo test --manifest-path meta/Cargo.toml --locked --test screenshots` |
-| `README.md`, `docs/**/*.md`, other Markdown | `cargo test --manifest-path meta/Cargo.toml --locked --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
+| `README.md`, `docs/**/*.md`, other Markdown | `pre-commit run lychee --all-files` (relative links and fragments); prose wraps at 100 columns (markdownlint in `make check`) |
 | `.agents/skills/**` | the Markdown row |
 
 ## Commit messages

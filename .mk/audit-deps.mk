@@ -27,7 +27,7 @@ MK_LOCAL_AUDIT_DEPS_INCLUDED := 1
 # which is why every ignore there carries a reason. It needs the network for the database, so it
 # runs when a Cargo.toml, Cargo.lock or deny.toml changes (the cargo-deny hooks, with every check),
 # on a pull request that changes a dependency input (.github/ci-changes.rules), on every release
-# (release-gate.yaml) and weekly (scheduled-scan.yaml), and deliberately here. CARGO and
+# (the shared flatpak-release-gate) and weekly (scheduled-scan.yaml), and deliberately here. CARGO and
 # META_MANIFEST come from rust.mk; rust-deny there runs every cargo-deny check, this only the
 # advisories.
 

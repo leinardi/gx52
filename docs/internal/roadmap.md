@@ -712,7 +712,8 @@ Done when, for each: DW (for the code ones) + its tooling-todo item is ticked.
   submodule (its `.idea/vcs.xml` mapping too; the `vcs.xml` exception stays for the root mapping),
   `.gitlab/` and `.pycharm/` are removed. The GitLab tombstone, the rename and the `main` tooling
   follow. The `1.0.0` notes are fixed in `scripts/release-bump.sh`: the rewrite's description plus
-  the manual copy of a source install's profiles (R10) and the untested X52 (non-Pro).
+  the manual copy of a source install's profiles (R10) and the untested X52 (non-Pro). (The shared
+  `scripts/app-release-bump.sh` replaced that script, without the fixed notes, in December 2026.)
 - **Done (2026-11-18): items 4 and 5.** `rust-rewrite` is renamed `main` and is the default branch;
   the legacy `master` and its workflow stubs are deleted; `scheduled-scan.yaml` lives on `main`;
   the release workflows name no `base_branch`; `release.sh`, `RELEASING.md`, the metainfo

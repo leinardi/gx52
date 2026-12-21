@@ -16,6 +16,9 @@ deps  .mk/*
 deps  .cargo/*
 deps  rust-toolchain.toml
 deps  scripts/bootstrap-mk-common.sh
+# Every make call reads the first through the second.
+deps  build-aux/release.conf
+deps  scripts/release-conf.sh
 deps  .github/workflows/ci.yaml
 
 none  src/*

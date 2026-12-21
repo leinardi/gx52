@@ -1,30 +1,37 @@
 #!/usr/bin/env bash
 #
-# Copyright 2026 Roberto Leinardi.
+# MIT License
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Copyright (c) 2026 Roberto Leinardi
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
 #
-# The version policy of a release (docs/internal/release.md, "Versions and channels"), checked on the raw
-# `version` input of the Release workflow before any version is resolved. svu is not used before
-# 1.0.0: on a 0.x history it turns a `feat` into 0.100.0 and a breaking change into 1.0.0. So,
-# while no `vX.Y.Z` tag is 1.0.0 or higher:
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+# The version policy of an application's release, checked on the raw version input of its Release
+# workflow before any version is resolved. svu is not used before the first stable release: on a 0.x
+# history it turns a breaking change into 1.0.0. So, while no vX.Y.Z tag is 1.0.0 or higher:
 #
 #   - an empty input fails ("give the version explicitly before 1.0.0");
-#   - an explicit version must be a 0.99.x development build, or 1.0.0 itself.
+#   - an explicit version must be in the PRE_STABLE range of build-aux/release.conf, or its
+#     FIRST_STABLE (scripts/release-conf.sh).
 #
-# From the first `v1.0.0` (or higher) tag on, an empty input is allowed (svu derives the version)
-# and an explicit one is left to the resolver, which requires it higher than every release.
+# From the first v1.0.0 (or higher) tag on, an empty input is allowed (svu derives the version) and
+# an explicit one is left to the resolver, which requires it higher than every release.
 #
 # Usage: scripts/release-policy.sh [VERSION]   (X.Y.Z or vX.Y.Z; empty or absent: derive)
 #
@@ -37,6 +44,11 @@ die() {
 	exit 1
 }
 
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/release-conf.sh
+source "${SCRIPTS}/release-conf.sh"
+load_release_conf "${SCRIPTS}/.."
+
 [[ $# -le 1 ]] || die "usage: release-policy.sh [VERSION]"
 INPUT="${1:-}"
 STRICT='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
@@ -46,17 +58,20 @@ if [[ -n "${INPUT}" && ! "${VERSION}" =~ ${STRICT} ]]; then
 	die "the version must be X.Y.Z or vX.Y.Z with no leading zeros, no pre-release and no build metadata (got '${INPUT}')"
 fi
 
-STABLE="$(git tag --list | sed -n 's/^v//p' | { grep -E "${STRICT}" || true; } |
-	awk -F. '$1 >= 1' | sort -V | tail -n1)"
+while read -r tag; do
+	tag="${tag#v}"
+	if [[ "${tag}" =~ ${STRICT} && "${tag%%.*}" -ge 1 ]]; then
+		echo "release-policy: v${tag} is released: ${VERSION:-the version svu derives} is allowed"
+		exit 0
+	fi
+done < <(git tag --list 'v*')
 
-if [[ -n "${STABLE}" ]]; then
-	echo "release-policy: v${STABLE} is released, so ${INPUT:-an empty version (svu derives it)} is allowed"
+[[ -n "${INPUT}" ]] || die "give the version explicitly before 1.0.0"
+if [[ "${VERSION}" == "${PRE_STABLE}".* || "${VERSION}" == "${FIRST_STABLE}" ||
+	("${FIRST_STABLE}" == *.x && "${VERSION}" == "${FIRST_STABLE%x}"*) ]]; then
+	echo "release-policy: ${VERSION} is allowed"
 	exit 0
 fi
-if [[ -z "${INPUT}" ]]; then
-	die "give the version explicitly before 1.0.0: svu would turn a feat into 0.100.0 and a breaking change into 1.0.0"
-fi
-if [[ ! "${VERSION}" =~ ^0\.99\.(0|[1-9][0-9]*)$ && "${VERSION}" != 1.0.0 ]]; then
-	die "before 1.0.0 a release is a 0.99.x development build or 1.0.0 itself (got ${VERSION})"
-fi
-echo "release-policy: ${VERSION} is allowed before 1.0.0"
+pre_stable="${PRE_STABLE}.x"
+[[ "${PRE_STABLE}" != 0 ]] || pre_stable=0.x.y
+die "before the first stable release the version must be ${pre_stable} or ${FIRST_STABLE} (got '${VERSION}')"

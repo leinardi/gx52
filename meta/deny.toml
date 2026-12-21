@@ -31,12 +31,7 @@ version = 2
 unmaintained = "all"
 unsound = "all"
 yanked = "deny"
-ignore = [
-    # Unmaintained, the parser under serde_yaml_ng, which only the tests here use, to read this
-    # repository's own workflows and .pre-commit-config.yaml. No vulnerability is reported against
-    # it; serde-saphyr is the safe-Rust way out if that changes.
-    { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml is unmaintained, transitive via serde_yaml_ng in the meta crate's tests only; no known vulnerability" },
-]
+ignore = []
 
 [licenses]
 version = 2
@@ -44,9 +39,12 @@ version = 2
 # compatible with GPL-3.0-or-later, this project's own.
 allow = [
     "GPL-3.0-or-later",
-    # serde_yaml_ng, unsafe-libyaml, and the "MIT OR Apache-2.0" crates (regex, tempfile, toml).
+    # repo-meta and most of its graph, all "MIT OR Apache-2.0" (regex, serde_json, tempfile, toml).
     "MIT",
 ]
+# encoding_rs ((Apache-2.0 OR MIT) AND BSD-3-Clause, the BSD part for data from the WHATWG), under
+# serde-saphyr, repo-meta's YAML parser. Allowed for that crate alone, not for the graph.
+exceptions = [{ allow = ["BSD-3-Clause"], crate = "encoding_rs" }]
 confidence-threshold = 0.9
 
 [bans]
@@ -57,3 +55,5 @@ wildcards = "deny"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# repo-meta, pinned in Cargo.toml.
+allow-git = ["https://github.com/leinardi/rust-common"]

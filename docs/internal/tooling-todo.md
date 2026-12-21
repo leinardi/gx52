@@ -25,7 +25,7 @@ Tick an item off, or delete it, in the commit that does it.
       [release.md](release.md#one-version-source)), `workspace_lints`, `vacuous_flags`. No Dockerfile
       tests. Then:
   - [x] add the `docs-links` hook (`cargo test --manifest-path meta/Cargo.toml --locked --test docs`)
-        to `.pre-commit-config.yaml`;
+        to `.pre-commit-config.yaml` (the lychee hook has since replaced it);
   - [x] point the "Run" column of the validation matrix in `AGENTS.md` and §6 of the
         `adversarial-review` skill at the meta-tests, as `swarm-device-access` does;
 - [x] The `ci_gates` meta-test (every job in `ci-result.needs`, every skipped hook mapped to the
@@ -76,7 +76,8 @@ Tick an item off, or delete it, in the commit that does it.
 - [x] `docs/internal/release.md`: the release specification (rewrite analysis, section 9).
 - [x] `.github/workflows/release.yaml`, implementing [release.md](release.md): `release.yaml`,
       `release-publish.yaml`, `release-gate.yaml` and `flathub-check.yaml`, on gh-reusable-workflows'
-      version-bump-pr, release-on-merge and simple-tag-and-release (M8).
+      version-bump-pr, release-on-merge and simple-tag-and-release (M8). The gate and the Flathub
+      check have since moved there too ([shared-code.md](shared-code.md)).
 - [x] `scheduled-scan.yaml`: cargo-deny on the trunk every week, and a check that fails when
       Flathub has a newer GNOME runtime than the manifests (rewrite analysis, section 8). On
       `main` since M9 ([release.md](release.md#dispatching)).

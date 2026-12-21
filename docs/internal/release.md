@@ -3,23 +3,36 @@
 How a GX52 release is versioned, built and published to Flathub, what to do when one fails halfway,
 and what has to be set up by hand. The decisions are in
 [rewrite-analysis.md](history/rewrite-analysis.md) sections 8 and 9; what the build and CI jobs were
-proven to do is in [spike S6](research/spikes/06-build-and-release.md). The pipeline is four
-workflows here, driven end to end by `make release` on the maintainer's machine, which also opens
-the Flathub pull request:
+proven to do is in [spike S6](research/spikes/06-build-and-release.md). The pipeline is two
+workflows here and the shared ones they call, driven end to end by `make release` on the
+maintainer's machine, which also opens the Flathub pull request:
 
 | Workflow | Runs on | Does |
 | --- | --- | --- |
-| `.github/workflows/release.yaml` | dispatch | the version policy, then the bump pull request; a dry run gates the bumped tree |
-| `.github/workflows/release-publish.yaml` | push of the version files to the trunk | decides that the push is a release, gates it, checks the Flathub files, tags and publishes it |
-| `.github/workflows/release-gate.yaml` | called by both | the Flathub-style build, `meson test` and the linters on both architectures, and the advisory audit once |
-| `.github/workflows/flathub-check.yaml` | called by both | the Flathub manifest of the tag and `cargo-sources.json`, linted and diffed; pushes nothing |
+| `.github/workflows/release.yaml` | dispatch | the version policy, then the bump pull request; a dry run gates the bumped tree and collects its assets |
+| `.github/workflows/release-publish.yaml` | push of the version files to the trunk | decides that the push is a release, gates it, checks the Flathub payload, collects the assets, tags and publishes it |
+| `flatpak-release-gate` (shared) | called by both | the Flathub-style build, `meson test` and the linters on both architectures, and the advisory audit once |
+| `flathub-check` (shared) | called by both | the Flathub payload of the tag, linted and diffed, and in a dry run built from a clean directory; pushes nothing |
+| `flatpak-release-assets` (shared) | called by both | the two bundles and the payload as the one artifact the release attaches, its list checked |
 
 `scripts/release.sh` (`make release`) and `scripts/flathub-release.sh` (the `flathub-*` targets)
 run with the maintainer's own `gh` and git logins ([How to release](#how-to-release), [The Flathub
 pull requests](#the-flathub-pull-requests)): no token is stored anywhere.
 
-The shared logic is in `leinardi/gh-reusable-workflows` (`version-bump-pr`, `release-on-merge`,
-`simple-tag-and-release`), the same pattern as `rust-common` and `gtk-rs-skills`.
+The shared logic is not in this repository ([shared-code.md](shared-code.md)):
+
+- `leinardi/gh-reusable-workflows`: the workflows `version-bump-pr`, `release-on-merge`,
+  `simple-tag-and-release`, `flatpak-release-gate`, `flathub-check` and `flatpak-release-assets`, all
+  called at one commit, with a contract next to each;
+- `leinardi/make-common`: the scripts above and `release-policy.sh`, `app-release-bump.sh`,
+  `flathub-manifest.sh` and `release-conf.sh`, with the make targets that run them, fetched into
+  `scripts/` and `.mk/` and committed.
+
+Both read what is GX52's from [`build-aux/release.conf`](../../build-aux/release.conf): the
+application ID, the module, the repository, the default Flathub branch (`FLATHUB_BASE`) and the
+version policy (`PRE_STABLE`, `FIRST_STABLE`, `LEGACY_FLOOR`). An unknown, repeated or missing key is
+an error everywhere, and the `release_conf` meta-test keeps the file true to the manifests and the
+packages. make-common's README, "The release configuration", describes each key.
 
 [RELEASING.md](../../RELEASING.md) is the short version: the commands of a release, to beta and to
 stable, and what to do when one fails. It replaced the manual procedure of the legacy `0.7.x`
@@ -30,13 +43,15 @@ Python application.
 - A merged pull request `chore(release): bump version to X.Y.Z` with one commit, which changes the
   version in `Cargo.toml`, `Cargo.lock`, `meson.build` and the metainfo.
 - A `vX.Y.Z` tag on the merge commit, created only after the gate passed.
-- A GitHub release with the notes (the merged pull requests) and four assets built from the merge
-  commit: two Flatpak bundles, `gx52-x86_64.flatpak` and `gx52-aarch64.flatpak`, plus
-  `cargo-sources.json` (generated from the tagged `Cargo.lock`) and `com.leinardi.gx52.json` (the
-  generated Flathub manifest). A `0.x` release is a pre-release.
+- A GitHub release with the notes (the merged pull requests) and three assets built from the merge
+  commit: two Flatpak bundles, `gx52-x86_64.flatpak` and `gx52-aarch64.flatpak`, and
+  `flathub-payload.tar`, the files of the Flathub pull request: `com.leinardi.gx52.json` (the
+  generated Flathub manifest) and `cargo-sources.json` (generated from the tagged `Cargo.lock`). Up
+  to `v1.1.2` those two were assets of their own ([Releases up to
+  v1.1.2](#releases-up-to-v112)). A `0.x` release is a pre-release.
 - A pull request on [flathub/com.leinardi.gx52](https://github.com/flathub/com.leinardi.gx52) into
   each Flathub branch the release goes to ([Versions and channels](#versions-and-channels)), from
-  the branch `gx52/vX.Y.Z-<branch>`, whose tree is the release's two Flathub assets and
+  the branch `gx52/vX.Y.Z-<branch>`, whose tree is the release's Flathub payload and
   `flathub.json`. `make release` opens it; the maintainer merges it with `make flathub-merge` once
   Flathub's bot built it, and Flathub then builds and publishes.
 
@@ -76,14 +91,14 @@ flatpak install flathub-beta com.leinardi.gx52
 ## One version source
 
 The version is resolved in one place, version-bump-pr's resolve step, and written by one command,
-`make release-bump VERSION=X.Y.Z` (`scripts/release-bump.sh`), into every file that carries it:
+`make release-bump VERSION=X.Y.Z` (`scripts/app-release-bump.sh`), into every file that carries it:
 
 | File | What changes |
 | --- | --- |
 | `Cargo.toml` | `[package] version` of the root package (`0.0.0` until the first release) |
 | `Cargo.lock` | the `gx52` entry, rewritten by a plain `cargo metadata` resolve, which needs the registry index (the network): nothing else in the lock may change |
 | `meson.build` | `project(..., version: 'X.Y.Z')`; Meson sets it as a constant of `src/config.rs` through the environment of its cargo invocations, so the About dialog shows the same value |
-| `data/com.leinardi.gx52.metainfo.xml.in.in` | a new `<release version="X.Y.Z" date="YYYY-MM-DD">` at the top of `<releases>`, with the `feat` and `fix` subjects since the last `vX.Y.Z` tag, then the `Release-Note:` trailers of those commits (see below); the first release, with no `v` tag yet, gets a fixed description of the rewrite, and the first stable one (`1.0.0`) that description plus two notes for 0.7 users: the manual copy of a source install's profiles and the untested X52 (non-Pro) |
+| `data/com.leinardi.gx52.metainfo.xml.in.in` | a new `<release version="X.Y.Z" date="YYYY-MM-DD">` at the top of `<releases>`, with the `feat` and `fix` subjects since the last `vX.Y.Z` tag, then the `Release-Note:` trailers of those commits (see below) |
 
 `make -s release-version` prints the version the tree carries; both reusable workflows read it
 with that command. Nothing else may hold a version: the `version` meta-test fails when
@@ -104,9 +119,9 @@ Release-Note: Profiles saved by this version are listed in GX52 1.0.x but cannot
  edited there
 ```
 
-`release-bump.sh` lists the trailers of every commit since the last `vX.Y.Z` tag, oldest first,
-after the subjects; a value folded over several lines is joined into one. The first release and the
-first stable one keep their fixed descriptions and list no trailer.
+`app-release-bump.sh` lists the trailers of every commit since the last `vX.Y.Z` tag, oldest first,
+after the subjects; a value folded over several lines is joined into one. The fixed descriptions the
+rewrite's first release and `1.0.0` had are in the metainfo; the script no longer carries them.
 
 A `<release>` of the rewrite whose `vX.Y.Z` tag does not exist was merged but never published (its
 gate failed, see [Recovering a failed run](#recovering-a-failed-run)): the next bump removes it, and
@@ -119,7 +134,7 @@ on a scratch clone: `make release-bump VERSION=0.99.0`.
 ## CI jobs
 
 `ci.yaml`'s Flatpak jobs come from the S6 reference workflow, which passed on GitHub Actions on
-2026-10-28; `release-gate.yaml` reuses them. The lessons S6 paid for:
+2026-10-28; the shared `flatpak-release-gate` comes from them. The lessons S6 paid for:
 
 - **Native arm runner.** The Flatpak build is a matrix of `x86_64` on `ubuntu-26.04` and `aarch64`
   on the free `ubuntu-26.04-arm` runner; no QEMU.
@@ -135,8 +150,8 @@ on a scratch clone: `make release-bump VERSION=0.99.0`.
   generated from `Cargo.lock` by `make cargo-sources` with the pinned generator.
 - **Caches:** a flatpak-builder entry is about 2.5 GB, and GitHub keeps 10 GB for the repository.
   Only a run on `main` saves one (`save-cache`), per architecture, `Cargo.lock` and toolchain; pull
-  requests restore it. `release-gate.yaml` restores CI's and saves none, since every bump changes
-  `Cargo.lock`.
+  requests restore it. The release gate restores CI's (`restore_cache`) and never saves one, since
+  every bump changes `Cargo.lock`.
 
 ## Dispatching
 
@@ -156,7 +171,7 @@ the trunk was renamed `main` and `master` deleted.
 ## How to release
 
 ```bash
-make release-dry-run [VERSION=X.Y.Z]                # optional: the dry run of the current branch
+make release-dry-run [VERSION=X.Y.Z]                # the dry run; needed when the payload changed
 make release [VERSION=X.Y.Z]                        # beta (FLATHUB_BASE=master or "beta master")
 make flathub-merge                                  # after Flathub's test build of the beta PR
 make flathub-promote VERSION=X.Y.Z                  # 1.0.0 or later: the same release to stable
@@ -202,7 +217,7 @@ the same workflow such as a dry run dispatched meanwhile.
 3. **The merge push runs `release-publish.yaml`:** release-on-merge checks that the push is the
    merge of exactly that one bump commit and waits for CI on the merge commit (up to 90 minutes),
    the gate builds and tests the merge commit and the Flathub check writes and lints the Flathub
-   files, then simple-tag-and-release creates the tag by publishing the release with its four
+   payload, then simple-tag-and-release creates the tag by publishing the release with its three
    assets. `make release` waits for it; a failed or cancelled run is offered one re-run.
 4. **The Flathub pull request** into each `FLATHUB_BASE` branch is opened, or updated if one is
    open ([The Flathub pull requests](#the-flathub-pull-requests)).
@@ -223,7 +238,8 @@ pending run per group; dispatch it again if that was the real run.
 
 ## The gate
 
-`release-gate.yaml` checks the tree a release would publish, before anything is published:
+The shared `flatpak-release-gate` checks the tree a release would publish, before anything is
+published:
 
 - it generates `cargo-sources.json` from the tree's `Cargo.lock`;
 - it builds the stable manifest from a job copy with `"run-tests": true` on the app module, so
@@ -231,8 +247,8 @@ pending run per group; dispatch it again if that was the real run.
   build, as Flathub runs it; the screenshots are mirrored as Flathub's builds do;
 - it runs `flatpak-builder-lint manifest` and `flatpak-builder-lint repo` (the repository lint is a
   gate from M8 on, now that the metainfo has screenshots);
-- it uploads `gx52-x86_64.flatpak` and `gx52-aarch64.flatpak`, merged into one `gx52-bundles`
-  artifact for the release;
+- it uploads `gx52-x86_64.flatpak` and `gx52-aarch64.flatpak`, which `flatpak-release-assets`
+  collects for the release;
 - its `audit` job runs `make rust-deny`, the RustSec advisories included. `ci.yaml` leaves them out
   on a push or a dispatch, so a newly published advisory does not turn `main` red, and the CI run
   release-on-merge waits for has not read them.
@@ -241,23 +257,31 @@ A failure stops the run before the tag: nothing is published, and the version is
 
 ## The Flathub check
 
-`flathub-check.yaml` writes the files the Flathub side needs, next to the gate and before the tag:
+The shared `flathub-check` writes the files the Flathub side needs, next to the gate and before the
+tag:
 
 - the manifest is the tree's `build-aux/com.leinardi.gx52.json` put through
   `scripts/flathub-manifest.sh`: the app's `dir` source becomes `{"type": "git", "url":
-  "https://github.com/leinardi/gx52.git", "tag", "commit"}`, with the merge commit the tag will
-  name, and
-  everything else (the `cargo-sources.json` entry, the inline `.cargo/config.toml` that vendors the
-  crates, the runtime, the SDK extension, the finish-args) is the tree's manifest's;
-- `cargo-sources.json` is generated from the tree's `Cargo.lock` with the pinned generator.
+  "https://github.com/leinardi/gx52.git", "tag", "commit", "disable-submodules": true}`, with the
+  merge commit the tag will name, and everything else (the `cargo-sources.json` entry, the inline
+  `.cargo/config.toml` that vendors the crates, the runtime, the SDK extension, the finish-args) is
+  the tree's manifest's;
+- `cargo-sources.json` is generated from the tree's `Cargo.lock` with the pinned generator;
+- both go into `flathub-payload.tar`, with every file the manifest refers to (none today: a patch or
+  a module file would be under `build-aux/patches/` or `build-aux/modules/`).
 
 `flatpak-builder-lint manifest` checks the manifest, and its diff against the Flathub branch is
 printed for review. When the two differ in more than the app source's tag and commit (a runtime
 bump, a new finish-arg), the run summary says so, as the Flathub pull request will carry that change
 too and is worth a closer look before it is merged. Before the tag, the release also
-checks that its merged assets are exactly the four files. Both files become release assets. The
-check builds nothing of its own: before the tag exists the manifest can only be built from a `dir`
-source, which is exactly what the gate builds. It pushes nothing and reaches no secret.
+checks that its assets are exactly the two bundles and the payload.
+
+A dry run also builds the payload on both architectures from a clean directory, with nothing of the
+checkout next to it, as Flathub will: the tag does not exist yet, so the app's source is a temporary
+local repository that holds the bumped tree. The gate builds the checkout, so only this proves that
+the payload is complete. The publish run leaves it out (`build_payload: false`): run the dry run
+before a release that changes `Cargo.lock`, the manifests or anything in `build-aux/`. The check
+pushes nothing and reaches no secret.
 
 ## The Flathub pull requests
 
@@ -277,21 +301,33 @@ release's merge is the released one.
 | `make flathub-merge [FLATHUB_BASE=master]` | waits for Flathub's test build of the open `gx52/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
 | `make flathub-beta` | once: creates `beta` from the passed test build of `gx52/vX.Y.Z-master`, and closes that pull request |
 
-A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the release's
-`com.leinardi.gx52.json` and `cargo-sources.json` assets, `build-aux/flathub/flathub.json`, and
-the base's `README.md`. Everything else goes, which is what migrates the legacy tree (the Python
-modules, `pypi-dependencies.json`, the submodules), and a runtime bump or a finish-args change
-reaches Flathub the same way as a new tag. The assets are downloaded and checked before the clone
-is touched: the manifest must name the tag and the commit the tag points at, so a refused release
-leaves the clone as it was. A re-run rebuilds the branch from the base and force-pushes it with a
-lease, and updates the title and body of its open pull request instead of opening a second one; a
-release the base already has changes nothing and pushes nothing. The script never pushes to
-`master`, and pushes `beta` only to create it: after that first push Flathub protects it.
+A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of its
+`flathub-payload.tar`, `build-aux/flathub/flathub.json`, and the base's `README.md`. Everything else
+goes, which is what migrates the legacy tree (the Python modules, `pypi-dependencies.json`, the
+submodules), and a runtime bump or a finish-args change reaches Flathub the same way as a new tag.
+The payload is downloaded and checked before the clone is touched: it may hold only the manifest,
+`cargo-sources.json` and files under `modules/` and `patches/`, and the manifest must name the tag
+and the commit the tag points at, so a refused release leaves the clone as it was. A re-run rebuilds
+the branch from the base and force-pushes it with a lease, and updates the title and body of its
+open pull request instead of opening a second one; a release the base already has changes nothing
+and pushes nothing. The script never pushes to `master`, and pushes `beta` only to create it: after
+that first push Flathub protects it.
 
 `flathub.json` keeps `disable-external-data-checker`: Flathub's own checker would otherwise open
 pull requests of its own on `master`. It has no `only-arches`: Flathub builds `x86_64` and
 `aarch64` by default, as the review of the `1.0.0` pull request noted; the `0.99.0` and `1.0.0`
 pull requests still listed them.
+
+### Releases up to v1.1.2
+
+They have no `flathub-payload.tar`, so `scripts/flathub-release.sh` refuses them. Their own tooling
+still opens their Flathub pull requests, from a worktree at the tag:
+
+```bash
+git worktree add ../gx52-v1.1.2 v1.1.2
+make -C ../gx52-v1.1.2 flathub-pr VERSION=1.1.2
+git worktree remove ../gx52-v1.1.2
+```
 
 ## Dry runs
 
@@ -301,9 +337,10 @@ pull requests still listed them.
   is resolved (`svu` included after `1.0.0`, so "nothing to bump" fails the same way), the bump
   command runs, and its patch is uploaded; nothing is pushed or opened. Then the gate runs on the
   dispatched commit with the patch applied, and the Flathub check on that same patched tree: its
-  manifest and the `Cargo.lock` behind `cargo-sources.json` come from the bumped tree, and the
-  manifest names the dispatched commit (no tag exists for it). The summary lists the version and
-  both results.
+  manifest and the `Cargo.lock` behind `cargo-sources.json` come from the bumped tree, the
+  manifest names the dispatched commit (no tag exists for it), and the payload is built. Then the
+  assets are collected and their list checked, as in the publish run, so a dry run covers everything
+  up to the tag. The summary lists the version and the three results, and fails unless all passed.
 
 The diff of a dry run is against `beta` for a `0.x` version, `master` from `1.0.0` on; before the
 `beta` branch exists it is against `master`, and says so.

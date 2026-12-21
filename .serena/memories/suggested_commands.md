@@ -5,7 +5,7 @@
 - `make check` (all files) / `make check-stage` (staged): pre-commit, the authoritative gate.
 - `make pre-commit-install`: pre-commit and commit-msg hooks.
 - `make rust-fmt`, `make rust-clippy`, `make rust-test`; single meta test: `cargo test
-  --manifest-path meta/Cargo.toml --locked --test <name>` (e.g. `docs`, `toolchain`, `version`).
+  --manifest-path meta/Cargo.toml --locked --test <name>` (e.g. `ci_gates`, `toolchain`, `version`).
 - `make meson-setup` (once), `make meson-compile`, `make meson-test`, `make meson-run`.
 - `make flatpak-install` then `flatpak run com.leinardi.gx52.Devel`; `make flatpak-lint-manifest`.
 - `meta/` is its own workspace: bare `cargo` at the root skips it; make targets run both.
