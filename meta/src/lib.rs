@@ -23,6 +23,8 @@
 //! missing, and carries a negative control: a case proving the rule fails on the input it exists to
 //! stop.
 
+pub mod po;
+
 use repo_meta::Repo;
 use repo_meta::yaml::{self, Value};
 

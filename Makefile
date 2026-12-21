@@ -36,7 +36,7 @@ MK_COMMON_SCRIPTS     := app-release-bump.sh flathub-manifest.sh flathub-refs.jq
 DOCS_UV_PROJECT       := tools/docs
 
 # Repo-local snippets that are NOT in make-common
-MK_LOCAL_FILES        := audit-deps.mk rust.mk screenshots.mk verify.mk
+MK_LOCAL_FILES        := audit-deps.mk i18n.mk rust.mk screenshots.mk verify.mk
 
 MK_COMMON_BOOTSTRAP_SCRIPT := $(REPO_ROOT)/scripts/bootstrap-mk-common.sh
 
