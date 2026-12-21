@@ -562,9 +562,10 @@ The Flatpak `finish-args` beyond the display sockets:
   directory holding fixture profiles, installs a fixed clock and local zone (the `src/time.rs` seam
   every UI time read goes through), runs the device service over a fake X52 Pro backend that opens,
   holds mode 1 and drops every transfer, and pins the fonts, DPI, animations and light style. The
-  strings are untranslated because the script runs it in the `C.UTF-8` locale. A pure `Driver`
-  sequences the shots (set up, poll the readiness checks,
-  wait two frames, capture), with a timeout per shot and for the whole run; a shot that never gets
+  strings are untranslated because the script runs it in the `C.UTF-8` locale with `LANGUAGE` unset;
+  `--screenshots` and `--demo` run directly need the same, or they show the desktop's language. A
+  pure `Driver` sequences the shots (set up, poll the readiness checks, wait two frames, capture),
+  with a timeout per shot and for the whole run; a shot that never gets
   ready exits 1 naming the condition. Unit tests cover the arguments, the memory-backend refusal,
   the fixtures, the fake backend and the driver's timeouts. `gx52 --demo <dir>`
   (`make demo`) runs the same way and captures the frames of the demo video instead: for each

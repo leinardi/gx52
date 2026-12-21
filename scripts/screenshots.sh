@@ -214,10 +214,12 @@ fi
 
 if [[ $run == --locale-screenshots ]]; then
     # Pictures of an earlier run, whose shots may have had other names, would be reviewed as current.
-    # Only in the default directory, which holds nothing else.
+    # Only in the default directory, which holds nothing else: another directory is the caller's, so the
+    # names of this run's pictures are printed, to tell them from what was there.
     [[ $out == "$repo/_locale-screenshots/$language" ]] && rm -f "$out"/*.png
-    mv "$capture"/*.png "$out/"
-    printf 'screenshots: saved the pages in %s into %s\n' "$locale" "$out"
+    pages=("$capture"/*.png)
+    mv "${pages[@]}" "$out/"
+    printf 'screenshots: saved the pages in %s: %s into %s\n' "$locale" "${pages[*]##*/}" "$out"
     exit 0
 fi
 
