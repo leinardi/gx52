@@ -61,7 +61,7 @@ if [[ ${1:-} == --demo ]]; then
 elif [[ ${1:-} == --locale ]]; then
     run=--locale-screenshots
     # The shots are taller (src/screenshots/capture/locale.rs, NAMES_WIDE).
-    weston_height=3800
+    weston_height=4100
     language=${2:-}
     shift "$(($# < 2 ? $# : 2))"
     grep -v '^#' "$repo/po/LINGUAS" | tr -s ' ' '\n' | grep -qxF -- "$language" ||

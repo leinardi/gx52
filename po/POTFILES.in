@@ -24,6 +24,7 @@ src/application/persistence.rs
 src/device/names.rs
 src/device/status.rs
 src/device/tester.rs
+src/i18n.rs
 src/profile/clocks.rs
 src/profile/exchange.rs
 src/profile/leds.rs

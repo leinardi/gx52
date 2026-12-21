@@ -18,8 +18,8 @@
 //! brightness (docs/internal/ui.md, "MFD view").
 
 use adw::subclass::prelude::*;
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{glib, pango};
 use x52::charset::LINE_BYTES;
 use x52::input::Mode;
 
@@ -38,14 +38,22 @@ pub(crate) enum DateArea {
     ClockNumber,
 }
 
-/// Lays `widget` and everything in it out left to right, as the device's glass is in every
-/// language. GTK takes a widget's direction from the default, not from its parent, so each one is
-/// set.
-fn left_to_right(widget: &gtk::Widget) {
+/// Lays `widget` and everything in it out as the device's glass is in every language: left to
+/// right, in the font Pango picks for English. Left to the desktop's language, a Chinese desktop
+/// gets digits and Latin letters of a CJK font, whose cells do not line up. GTK takes a widget's
+/// direction from the default, not from its parent, so each one is set.
+fn lay_out_as_glass(widget: &gtk::Widget) {
     widget.set_direction(gtk::TextDirection::Ltr);
+    if let Some(label) = widget.downcast_ref::<gtk::Label>() {
+        let attributes = pango::AttrList::new();
+        attributes.insert(pango::AttrLanguage::new(&pango::Language::from_string(
+            "en",
+        )));
+        label.set_attributes(Some(&attributes));
+    }
     let mut child = widget.first_child();
     while let Some(current) = child {
-        left_to_right(&current);
+        lay_out_as_glass(&current);
         child = current.next_sibling();
     }
 }
@@ -112,7 +120,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             self.obj().build_cells();
-            super::left_to_right(self.screen.upcast_ref());
+            super::lay_out_as_glass(self.screen.upcast_ref());
             // The label reads the whole display: its parts are not read one by one.
             self.screen
                 .update_state(&[gtk::accessible::State::Hidden(true)]);

@@ -13,9 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Translation helpers: marking a string that is looked up later, and telling whether the MFD can
-//! show a translation.
+//! Translation helpers: marking a string that is looked up later, joining the items of a list, and
+//! telling whether the MFD can show a translation.
 
+use std::borrow::Borrow;
+
+use gettextrs::pgettext;
 use x52::charset;
 
 /// Marks `msgid` for extraction into the translation template and returns it untranslated.
@@ -34,17 +37,12 @@ pub(crate) fn legible_on_mfd(text: &str) -> bool {
         .all(|(_, shown)| *shown != '?')
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_text_is_legible_until_a_character_becomes_a_question_mark() {
-        for text in ["Fire", "Détente", "Spoušť", "What?"] {
-            assert!(legible_on_mfd(text), "{text}");
-        }
-        for text in ["Größe", "Przełącznik", "Курок", "扳机"] {
-            assert!(!legible_on_mfd(text), "{text}");
-        }
-    }
+/// `items` in one text, separated as the language separates the items of a list.
+pub(crate) fn join_list(items: &[impl Borrow<str>]) -> String {
+    // Translators: what separates the items of a list, with its space: "Gear, Flaps". Chinese uses 、
+    // and no space.
+    items.join(&pgettext("list separator", ", "))
 }
+
+#[cfg(test)]
+mod tests;

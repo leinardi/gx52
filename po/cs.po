@@ -1,0 +1,2100 @@
+# Czech translation for GX52.
+# Copyright (C) 2026 Roberto Leinardi
+# This file is distributed under the same license as the gx52 package.
+# Machine translation; corrections are welcome: https://github.com/leinardi/gx52/issues
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gx52\n"
+"Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
+"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"PO-Revision-Date: 2026-12-21 13:30+0100\n"
+"Last-Translator: Machine translation\n"
+"Language-Team: Czech\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: data/resources/ui/autostart-page.blp
+#: data/resources/ui/preferences-dialog.blp
+msgid "Start on Login"
+msgstr "Spouštět po přihlášení"
+
+#: data/resources/ui/autostart-page.blp
+msgid "On GNOME"
+msgstr "V GNOME"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Open Settings → Apps → GX52"
+msgstr "Otevřete Nastavení → Aplikace → GX52"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Turn background running back on"
+msgstr "Znovu zapněte běh na pozadí"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Other Desktops"
+msgstr "Jiná prostředí"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Turn it on in the desktop’s app permission settings"
+msgstr "Zapněte běh na pozadí v oprávněních aplikací ve svém prostředí"
+
+#: data/resources/ui/autostart-page.blp
+msgid "In a Terminal"
+msgstr "V terminálu"
+
+#: data/resources/ui/autostart-page.blp data/resources/ui/udev-guide.blp
+#: data/resources/ui/uinput-page.blp
+msgid "Copy Command"
+msgstr "Kopírovat příkaz"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Install the Portal"
+msgstr "Nainstalujte portál"
+
+#: data/resources/ui/autostart-page.blp
+msgid "Install and run xdg-desktop-portal with your desktop’s backend"
+msgstr ""
+"Nainstalujte a spusťte xdg-desktop-portal s podpůrnou vrstvou pro své "
+"prostředí"
+
+#: data/resources/ui/autostart-page.blp
+msgid ""
+"For example xdg-desktop-portal-gnome or xdg-desktop-portal-kde. Builds "
+"outside Flatpak need xdg-desktop-portal 1.19 or newer."
+msgstr ""
+"Například xdg-desktop-portal-gnome nebo xdg-desktop-portal-kde. Sestavení "
+"mimo Flatpak potřebují xdg-desktop-portal 1.19 nebo novější."
+
+#: data/resources/ui/autostart-page.blp
+msgid "GX52 can’t tell when this is fixed. After fixing it, try again."
+msgstr "GX52 nepozná, kdy je problém vyřešen. Po vyřešení to zkuste znovu."
+
+#: data/resources/ui/autostart-page.blp data/resources/ui/udev-guide.blp
+#: src/widgets/autostart_page.rs
+msgid "_Try Again"
+msgstr "_Zkusit znovu"
+
+#: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
+msgid "Clock 1"
+msgstr "Hodiny 1"
+
+#. Translators: where the clock takes its time from: local time or UTC.
+#. Translators: where the clock takes its time from: a time zone or a fixed offset.
+#: data/resources/ui/clock-editor.blp data/resources/ui/zone-clock-group.blp
+msgid "Source"
+msgstr "Zdroj"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Clock 1 source"
+msgstr "Zdroj hodin 1"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Local Time"
+msgstr "Místní čas"
+
+#: data/resources/ui/clock-editor.blp
+msgid "UTC"
+msgstr "UTC"
+
+#: data/resources/ui/clock-editor.blp data/resources/ui/zone-clock-group.blp
+msgid "24-Hour Format"
+msgstr "24hodinový formát"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Clock 1 24-hour format"
+msgstr "24hodinový formát hodin 1"
+
+#: data/resources/ui/clock-editor.blp
+msgid "Date"
+msgstr "Datum"
+
+#: data/resources/ui/input-tester.blp data/resources/ui/window.blp
+msgid "Connect your X52 or X52 Pro"
+msgstr "Připojte X52 nebo X52 Pro"
+
+#: data/resources/ui/input-tester.blp
+msgid "The live view of every input appears here once the HOTAS is plugged in."
+msgstr ""
+"Po připojení HOTASu se zde zobrazí živý přehled všech ovládacích prvků."
+
+#: data/resources/ui/input-tester.blp
+msgid ""
+"Live view of the device. Input is read without grabbing it, so games keep "
+"receiving it."
+msgstr ""
+"Živý přehled zařízení. Vstupy se čtou bez výhradního přístupu, takže je hry "
+"nadále dostávají."
+
+#: data/resources/ui/input-tester.blp
+msgid ""
+"The X52 input map has not been verified on a device yet. Names may not match "
+"the controls."
+msgstr ""
+"Mapa ovládacích prvků X52 zatím nebyla ověřena na zařízení. Názvy nemusí "
+"odpovídat ovládacím prvkům."
+
+#: data/resources/ui/led-editor.blp data/resources/ui/mfd-editor.blp
+msgid "Brightness"
+msgstr "Jas"
+
+#: data/resources/ui/led-editor.blp
+msgid "LED brightness"
+msgstr "Jas LED"
+
+#: data/resources/ui/led-editor.blp
+msgid "Blink"
+msgstr "Blikání"
+
+#: data/resources/ui/led-editor.blp
+msgid "The i and POV 1 LEDs blink"
+msgstr "LED i a POV 1 blikají"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock shown on the simulated display"
+msgstr "Hodiny na simulovaném displeji"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock 2"
+msgstr "Hodiny 2"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Clock 3"
+msgstr "Hodiny 3"
+
+#: data/resources/ui/mfd-editor.blp
+msgid ""
+"Clock 1 is shown by default. Start/Stop and Reset on the throttle cycle the "
+"clocks on the device."
+msgstr ""
+"Ve výchozím stavu se zobrazují hodiny 1. Start/Stop a Reset na plynu "
+"přepínají hodiny na zařízení."
+
+#. Translators: the three lines of text on the MFD.
+#: data/resources/ui/mfd-editor.blp
+msgid "Lines"
+msgstr "Řádky"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "MFD brightness"
+msgstr "Jas MFD"
+
+#. Translators: the SHIFT indicator printed on the MFD.
+#: data/resources/ui/mfd-editor.blp
+msgid "Shift"
+msgstr "Shift"
+
+#: data/resources/ui/mfd-editor.blp
+msgid "Show SHIFT on the display"
+msgstr "Zobrazit na displeji SHIFT"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Editing mode"
+msgstr "Upravovaný režim"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 1"
+msgstr "Režim 1"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 2"
+msgstr "Režim 2"
+
+#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+msgid "Mode 3"
+msgstr "Režim 3"
+
+#: data/resources/ui/mode-bar.blp
+msgid "The mode selector on the stick picks the mode."
+msgstr "Režim se volí přepínačem režimů na páce."
+
+#: data/resources/ui/names-editor.blp
+msgid ""
+"While a name is edited, the display shows its control as if held. Nothing is "
+"sent to the device."
+msgstr ""
+"Při úpravě názvu displej ukazuje ovládací prvek, jako by byl stisknutý. Do "
+"zařízení se nic neposílá."
+
+#: data/resources/ui/names-editor.blp
+msgid "Names Aren’t Shown on the MFD"
+msgstr "Názvy se na MFD nezobrazují"
+
+#: data/resources/ui/names-editor.blp
+msgid ""
+"No MFD line of this mode shows “Last button”, so the device never shows "
+"these names."
+msgstr ""
+"Žádný řádek MFD v tomto režimu nezobrazuje „Poslední tlačítko“, takže "
+"zařízení tyto názvy nikdy neukáže."
+
+#: data/resources/ui/names-editor.blp
+msgid "Edit MFD Lines"
+msgstr "Upravit řádky MFD"
+
+#: data/resources/ui/names-editor.blp
+msgid "Control Names"
+msgstr "Názvy ovládacích prvků"
+
+#: data/resources/ui/names-editor.blp
+msgid "More Name Actions"
+msgstr "Další akce s názvy"
+
+#: data/resources/ui/names-editor.blp
+msgid "Find a Control by Pressing It"
+msgstr "Najít ovládací prvek stisknutím"
+
+#: data/resources/ui/names-editor.blp
+msgid "Press a Control on the Device"
+msgstr "Stiskněte ovládací prvek na zařízení"
+
+#: data/resources/ui/names-editor.blp
+msgid "Its name opens here. The mode selector has no name."
+msgstr "Zde se zobrazí jeho název. Přepínač režimů název nemá."
+
+#: data/resources/ui/names-editor.blp
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "General"
+msgstr "Obecné"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Background"
+msgstr "Pozadí"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Run in Background"
+msgstr "Běžet na pozadí"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Keep GX52 running and applying profiles when the window is closed"
+msgstr "GX52 po zavření okna nadále běží a používá profily"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Start on Login is off"
+msgstr "Spouštění po přihlášení je vypnuto"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/window.blp
+msgid "_How to Fix"
+msgstr "_Jak to opravit"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Virtual Mouse"
+msgstr "Virtuální myš"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Move the pointer with the ministick. Games still receive the ministick."
+msgstr ""
+"Pohybuje ukazatelem pomocí ministicku. Hry z něj nadále dostávají vstup."
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Use the Ministick as a Mouse"
+msgstr "Používat ministick jako myš"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Virtual mouse unavailable"
+msgstr "Virtuální myš není dostupná"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "GX52 cannot write to /dev/uinput"
+msgstr "GX52 nemůže zapisovat do /dev/uinput"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Speed"
+msgstr "Rychlost"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Pixels per step, 100 times a second"
+msgstr "Pixely na krok, 100krát za sekundu"
+
+#. Translators: the response curve of the virtual mouse: how speed grows with deflection.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Curve"
+msgstr "Křivka"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Higher values move slowly near the centre"
+msgstr "Vyšší hodnoty zpomalují pohyb poblíž středu"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Deadzone"
+msgstr "Mrtvá zóna"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Steps around the centre treated as centred"
+msgstr "Kroky kolem středu považované za střed"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Invert Wheel"
+msgstr "Obrátit kolečko"
+
+#: data/resources/ui/profile-row.blp src/profile/mfd.rs
+msgid "Profile name"
+msgstr "Název profilu"
+
+#: data/resources/ui/profile-row.blp
+msgid "Active profile"
+msgstr "Aktivní profil"
+
+#: data/resources/ui/profile-row.blp
+msgid "Profile Menu"
+msgstr "Nabídka profilu"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Profiles"
+msgstr "Profily"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "New Single Profile"
+msgstr "Nový jednotný profil"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Import Profile"
+msgstr "Importovat profil"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Export the Selected Profile"
+msgstr "Exportovat vybraný profil"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Rename the Selected Profile"
+msgstr "Přejmenovat vybraný profil"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Remove the Selected Profile"
+msgstr "Odebrat vybraný profil"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "General"
+msgstr "Obecné"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Předvolby"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show Shortcuts"
+msgstr "Zobrazit klávesové zkratky"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the LEDs"
+msgstr "Zobrazit LED"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the MFD"
+msgstr "Zobrazit MFD"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the Clocks"
+msgstr "Zobrazit hodiny"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Show the Names"
+msgstr "Zobrazit názvy"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Close Window"
+msgstr "Zavřít okno"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "Ukončit"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Allow Access to the Device"
+msgstr "Povolte přístup k zařízení"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Rule File"
+msgstr "Soubor pravidla"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Copy Rule"
+msgstr "Kopírovat pravidlo"
+
+#: data/resources/ui/udev-guide.blp data/resources/ui/uinput-page.blp
+msgid "Load the Rule"
+msgstr "Načtěte pravidlo"
+
+#: data/resources/ui/udev-guide.blp
+msgid ""
+"No need to unplug: the device can be opened as soon as the rule is loaded."
+msgstr ""
+"Zařízení není třeba odpojovat: lze je otevřít, jakmile je pravidlo načteno."
+
+#: data/resources/ui/udev-guide.blp
+msgid "Without Access"
+msgstr "Bez přístupu"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Test input keeps working"
+msgstr "Test ovládání nadále funguje"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Buttons, axes and the mode selector are read without access"
+msgstr "Tlačítka, osy a přepínač režimů se čtou bez přístupu"
+
+#: data/resources/ui/udev-guide.blp
+msgid "LEDs, MFD and clocks are unavailable"
+msgstr "LED, MFD a hodiny nejsou dostupné"
+
+#: data/resources/ui/udev-guide.blp
+msgid "They need the rule above"
+msgstr "Potřebují výše uvedené pravidlo"
+
+#: data/resources/ui/udev-guide.blp
+msgid "Open the HOTAS again after loading the rule"
+msgstr "Po načtení pravidla znovu otevřít HOTAS"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Virtual Mouse Access"
+msgstr "Přístup pro virtuální myš"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Rule Line"
+msgstr "Řádek pravidla"
+
+#: data/resources/ui/uinput-page.blp
+msgid "Copy Rule Line"
+msgstr "Kopírovat řádek pravidla"
+
+#: data/resources/ui/uinput-page.blp
+msgid "No need to log out or replug anything."
+msgstr "Není třeba se odhlašovat ani nic znovu připojovat."
+
+#: data/resources/ui/uinput-page.blp
+msgid "Security"
+msgstr "Zabezpečení"
+
+#: data/resources/ui/uinput-page.blp
+msgid ""
+"Write access to uinput lets any program you run inject keyboard and mouse "
+"input"
+msgstr ""
+"Právo zápisu do uinput umožňuje každému spuštěnému programu simulovat "
+"klávesnici a myš"
+
+#: data/resources/ui/window.blp src/application.rs src/tray.rs
+#: data/com.leinardi.gx52.desktop.in.in
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "GX52"
+msgstr "GX52"
+
+#: data/resources/ui/window.blp
+msgid "Main Menu"
+msgstr "Hlavní nabídka"
+
+#: data/resources/ui/window.blp
+msgid "Your profiles appear here once a HOTAS is connected."
+msgstr "Po připojení HOTASu se zde zobrazí vaše profily."
+
+#: data/resources/ui/window.blp
+msgid "New Profile"
+msgstr "Nový profil"
+
+#: data/resources/ui/window.blp
+msgid "Profiles"
+msgstr "Profily"
+
+#: data/resources/ui/window.blp
+msgid "Test input"
+msgstr "Test ovládání"
+
+#: data/resources/ui/window.blp src/tray.rs src/window.rs
+msgid "Profile"
+msgstr "Profil"
+
+#: data/resources/ui/window.blp
+msgid "x52d is running and may overwrite these settings"
+msgstr "x52d běží a může tato nastavení přepsat"
+
+#: data/resources/ui/window.blp
+msgid "_Learn More"
+msgstr "_Zjistit více"
+
+#: data/resources/ui/window.blp
+msgid "LEDs"
+msgstr "LED"
+
+#. Translators: the multi-function display and its buttons.
+#: data/resources/ui/window.blp src/device/tester.rs src/profile/names.rs
+msgid "MFD"
+msgstr "MFD"
+
+#: data/resources/ui/window.blp
+msgid "Clocks"
+msgstr "Hodiny"
+
+#: data/resources/ui/window.blp
+msgid "Names"
+msgstr "Názvy"
+
+#: data/resources/ui/window.blp src/widgets/profile_row.rs
+msgid "_Show File"
+msgstr "_Zobrazit soubor"
+
+#: data/resources/ui/window.blp src/widgets/profile_row.rs src/window.rs
+msgid "_Remove"
+msgstr "_Odebrat"
+
+#: data/resources/ui/window.blp
+msgid "_Import Profile…"
+msgstr "_Importovat profil…"
+
+#: data/resources/ui/window.blp
+msgid "_Preferences"
+msgstr "_Předvolby"
+
+#: data/resources/ui/window.blp
+msgid "_Keyboard Shortcuts"
+msgstr "_Klávesové zkratky"
+
+#: data/resources/ui/window.blp
+msgid "_About GX52"
+msgstr "_O aplikaci GX52"
+
+#: data/resources/ui/window.blp
+msgid "_Quit"
+msgstr "_Ukončit"
+
+#: data/resources/ui/window.blp
+msgid "New _Single Profile"
+msgstr "Nový _jednotný profil"
+
+#: data/resources/ui/window.blp
+msgid "New _Per-Mode Profile"
+msgstr "Nový profil podle _režimů"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Time Zone"
+msgstr "Časové pásmo"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Fixed Offset"
+msgstr "Pevný posun"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Offset From UTC"
+msgstr "Posun od UTC"
+
+#: data/resources/ui/zone-clock-group.blp
+msgid "Fixed offset, no daylight saving time"
+msgstr "Pevný posun, bez letního času"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Select Time Zone"
+msgstr "Výběr časového pásma"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Search cities and time zones"
+msgstr "Hledat města a časová pásma"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Time zones"
+msgstr "Časová pásma"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "No Results Found"
+msgstr "Nebyly nalezeny žádné výsledky"
+
+#: data/resources/ui/zone-dialog.blp
+msgid "Try a different search"
+msgstr "Zkuste hledat něco jiného"
+
+#: src/application.rs
+msgid "Start in the background, without a window"
+msgstr "Spustit na pozadí, bez okna"
+
+#: src/application.rs
+msgid "Imported {count} profile from GX52 0.7"
+msgid_plural "Imported {count} profiles from GX52 0.7"
+msgstr[0] "Importován {count} profil z GX52 0.7"
+msgstr[1] "Importovány {count} profily z GX52 0.7"
+msgstr[2] "Importováno {count} profilů z GX52 0.7"
+
+#: src/application.rs
+msgid ""
+"A profile was not imported because its file was changed meanwhile: {file}"
+msgstr "Profil nebyl importován, protože se jeho soubor mezitím změnil: {file}"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported: their database cannot be read"
+msgstr "Profily z GX52 0.7 nelze importovat: jejich databázi nelze přečíst"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported because GX52 0.7 is running; "
+"close it and start GX52 again"
+msgstr ""
+"Profily z GX52 0.7 nelze importovat, protože GX52 0.7 běží; zavřete jej a "
+"spusťte GX52 znovu"
+
+#: src/application.rs
+msgid ""
+"The GX52 0.7 profiles could not be imported yet; GX52 tries again at the "
+"next start"
+msgstr ""
+"Profily z GX52 0.7 se zatím nepodařilo importovat; GX52 to zkusí znovu při "
+"příštím spuštění"
+
+#: src/application.rs
+msgid "The profile folder could not be read"
+msgstr "Složku s profily nelze přečíst"
+
+#: src/application.rs
+msgid "A profile file has problems: {files}"
+msgid_plural "{count} profile files have problems: {files}"
+msgstr[0] "Soubor profilu má problémy: {files}"
+msgstr[1] "{count} soubory profilů mají problémy: {files}"
+msgstr[2] "{count} souborů profilů má problémy: {files}"
+
+#: src/application.rs
+msgid "_Details"
+msgstr "_Podrobnosti"
+
+#: src/application.rs src/window.rs
+msgid "_Close"
+msgstr "_Zavřít"
+
+#: src/application.rs
+msgid "Still no access to the device"
+msgstr "Stále bez přístupu k zařízení"
+
+#. Translators: Replace "translator-credits" with your name/username, and optionally an
+#. email or URL.
+#: src/application.rs
+msgid "translator-credits"
+msgstr ""
+"Strojový překlad; opravy jsou vítány: https://github.com/leinardi/gx52/issues"
+
+#: src/application/autostart.rs
+msgid "Apply HOTAS profiles when you log in"
+msgstr "Používat profily HOTAS po přihlášení"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/application/editing.rs
+msgid "Names copied from mode {mode}"
+msgstr "Názvy zkopírovány z režimu {mode}"
+
+#: src/application/editing.rs
+msgid "Names cleared"
+msgstr "Názvy vymazány"
+
+#: src/application/editing.rs src/application/persistence.rs
+msgid "_Undo"
+msgstr "_Vrátit zpět"
+
+#: src/application/persistence.rs
+msgid "Enter a name"
+msgstr "Zadejte název"
+
+#: src/application/persistence.rs
+msgid "The name is too long, {max} characters at most"
+msgstr "Název je příliš dlouhý, nejvýše {max} znaků"
+
+#: src/application/persistence.rs
+msgid "A profile named “{name}” already exists"
+msgstr "Profil s názvem „{name}“ již existuje"
+
+#: src/application/persistence.rs
+msgid "This profile cannot be renamed"
+msgstr "Tento profil nelze přejmenovat"
+
+#: src/application/persistence.rs
+msgid "Saving profiles"
+msgstr "Ukládání profilů"
+
+#: src/application/persistence.rs
+msgid "“{name}” could not be saved"
+msgstr "„{name}“ nelze uložit"
+
+#: src/application/persistence.rs
+msgid "Replace the Damaged File?"
+msgstr "Nahradit poškozený soubor?"
+
+#: src/application/persistence.rs
+msgid ""
+"The file {file} cannot be read. GX52 keeps a copy of it next to it and saves "
+"the profile in its place."
+msgstr ""
+"Soubor {file} nelze přečíst. GX52 ponechá jeho kopii ve stejné složce a "
+"uloží profil na jeho místo."
+
+#: src/application/persistence.rs src/window.rs
+msgid "_Cancel"
+msgstr "_Zrušit"
+
+#: src/application/persistence.rs
+msgid "_Replace"
+msgstr "_Nahradit"
+
+#: src/application/persistence.rs
+msgid "“{name}” could not be removed"
+msgstr "„{name}“ nelze odebrat"
+
+#: src/application/persistence.rs
+msgid "“{name}” removed"
+msgstr "Profil „{name}“ odebrán"
+
+#: src/application/persistence.rs
+msgid "The profile could not be created"
+msgstr "Profil nelze vytvořit"
+
+#: src/application/persistence.rs
+msgid "Imported “{name}”"
+msgstr "Profil „{name}“ importován"
+
+#: src/application/persistence.rs
+msgid "The profile could not be saved"
+msgstr "Profil nelze uložit"
+
+#: src/device/names.rs
+msgid "POV 1 up"
+msgstr "POV 1 nahoru"
+
+#: src/device/names.rs
+msgid "POV 1 right"
+msgstr "POV 1 vpravo"
+
+#: src/device/names.rs
+msgid "POV 1 down"
+msgstr "POV 1 dolů"
+
+#: src/device/names.rs
+msgid "POV 1 left"
+msgstr "POV 1 vlevo"
+
+#. Translators: shown on the joystick's 16-character display, like every name here; a
+#. name that is longer, or has a letter the display lacks (Cyrillic, Chinese, ł),
+#. is shown there in English. The trigger's first stage.
+#: src/device/names.rs
+msgid "Trigger stage 1"
+msgstr "Spoušť stupeň 1"
+
+#. Translators: the trigger pulled all the way, its second stage.
+#: src/device/names.rs
+msgid "Trigger stage 2"
+msgstr "Spoušť stupeň 2"
+
+#: src/device/names.rs src/profile/leds.rs
+msgid "Fire"
+msgstr "Palba"
+
+#. Translators: the A button of the joystick.
+#: src/device/names.rs
+msgid "A"
+msgstr "A"
+
+#. Translators: the B button of the joystick.
+#: src/device/names.rs
+msgid "B"
+msgstr "B"
+
+#. Translators: the C button of the joystick.
+#: src/device/names.rs
+msgid "C"
+msgstr "C"
+
+#: src/device/names.rs
+msgid "Pinkie switch"
+msgstr "Malíček"
+
+#. Translators: the D button of the joystick.
+#: src/device/names.rs
+msgid "D"
+msgstr "D"
+
+#. Translators: the E button of the joystick.
+#: src/device/names.rs
+msgid "E"
+msgstr "E"
+
+#. Translators: toggle switch 1 up, labelled T1 on the throttle.
+#: src/device/names.rs
+msgid "T1"
+msgstr "T1"
+
+#. Translators: toggle switch 1 down, labelled T2 on the throttle.
+#: src/device/names.rs
+msgid "T2"
+msgstr "T2"
+
+#. Translators: toggle switch 2 up, labelled T3 on the throttle.
+#: src/device/names.rs
+msgid "T3"
+msgstr "T3"
+
+#. Translators: toggle switch 2 down, labelled T4 on the throttle.
+#: src/device/names.rs
+msgid "T4"
+msgstr "T4"
+
+#. Translators: toggle switch 3 up, labelled T5 on the throttle.
+#: src/device/names.rs
+msgid "T5"
+msgstr "T5"
+
+#. Translators: toggle switch 3 down, labelled T6 on the throttle.
+#: src/device/names.rs
+msgid "T6"
+msgstr "T6"
+
+#: src/device/names.rs
+msgid "Mouse button"
+msgstr "Tlačítko myši"
+
+#. Translators: the throttle's scroll wheel, one notch down.
+#: src/device/names.rs
+msgid "Scroll down"
+msgstr "Kolečko dolů"
+
+#. Translators: the throttle's scroll wheel, one notch up.
+#: src/device/names.rs
+msgid "Scroll up"
+msgstr "Kolečko nahoru"
+
+#. Translators: the throttle's scroll wheel pressed.
+#: src/device/names.rs
+msgid "Scroll press"
+msgstr "Stisk kolečka"
+
+#: src/device/names.rs
+msgid "POV 2 up"
+msgstr "POV 2 nahoru"
+
+#: src/device/names.rs
+msgid "POV 2 right"
+msgstr "POV 2 vpravo"
+
+#: src/device/names.rs
+msgid "POV 2 down"
+msgstr "POV 2 dolů"
+
+#: src/device/names.rs
+msgid "POV 2 left"
+msgstr "POV 2 vlevo"
+
+#. Translators: the throttle hat pushed up; "Thr." is short for throttle.
+#: src/device/names.rs
+msgid "Thr. hat up"
+msgstr "Hat plynu nahoru"
+
+#. Translators: the throttle hat pushed right.
+#: src/device/names.rs
+msgid "Thr. hat right"
+msgstr "Hat plynu vpravo"
+
+#. Translators: the throttle hat pushed down.
+#: src/device/names.rs
+msgid "Thr. hat down"
+msgstr "Hat plynu dolů"
+
+#. Translators: the throttle hat pushed left.
+#: src/device/names.rs
+msgid "Thr. hat left"
+msgstr "Hat plynu vlevo"
+
+#. Translators: the i button on the throttle, also called the clutch.
+#: src/device/names.rs
+msgid "i (clutch)"
+msgstr "i (spojka)"
+
+#. Translators: the Function button of the MFD, the left wheel pressed.
+#: src/device/names.rs
+msgid "Function"
+msgstr "Function"
+
+#: src/device/names.rs
+msgid "Start/Stop"
+msgstr "Start/Stop"
+
+#. Translators: the Reset button of the MFD, next to Start/Stop.
+#: src/device/names.rs
+msgid "Reset"
+msgstr "Reset"
+
+#: src/device/names.rs
+msgid "Page Up"
+msgstr "Page Up"
+
+#: src/device/names.rs
+msgid "Page Down"
+msgstr "Page Down"
+
+#. Translators: the right MFD wheel turned up.
+#: src/device/names.rs
+msgid "Up"
+msgstr "Nahoru"
+
+#. Translators: the right MFD wheel turned down.
+#: src/device/names.rs
+msgid "Down"
+msgstr "Dolů"
+
+#: src/device/names.rs
+msgid "Select"
+msgstr "Select"
+
+#. Translators: a label on the input tester's indicator for the trigger's first stage;
+#. the labels there are short, the full name is in the tooltip.
+#: src/device/names.rs
+msgid "Trigger"
+msgstr "Spoušť"
+
+#. Translators: the trigger's second stage, on its input tester indicator.
+#: src/device/names.rs
+msgid "Trigger 2"
+msgstr "Spoušť 2"
+
+#. Translators: the pinkie switch, on its input tester indicator.
+#: src/device/names.rs
+msgid "Pinkie"
+msgstr "Malíček"
+
+#. Translators: the mouse button next to the ministick, on its input tester indicator.
+#: src/device/names.rs
+msgid "Mouse"
+msgstr "Myš"
+
+#. Translators: the throttle's scroll wheel turned one notch down, on its input tester
+#. indicator.
+#: src/device/names.rs
+msgid "Wheel down"
+msgstr "Kolečko dolů"
+
+#. Translators: the throttle's scroll wheel turned one notch up.
+#: src/device/names.rs
+msgid "Wheel up"
+msgstr "Kolečko nahoru"
+
+#. Translators: the throttle's scroll wheel pressed.
+#: src/device/names.rs
+msgid "Wheel press"
+msgstr "Stisk kolečka"
+
+#. Translators: the throttle hat pushed up, on its input tester indicator.
+#: src/device/names.rs
+msgid "Hat up"
+msgstr "Hat nahoru"
+
+#. Translators: the throttle hat pushed right.
+#: src/device/names.rs
+msgid "Hat right"
+msgstr "Hat vpravo"
+
+#. Translators: the throttle hat pushed down.
+#: src/device/names.rs
+msgid "Hat down"
+msgstr "Hat dolů"
+
+#. Translators: the throttle hat pushed left.
+#: src/device/names.rs
+msgid "Hat left"
+msgstr "Hat vlevo"
+
+#. Translators: the i button on the throttle, on its input tester indicator.
+#: src/device/names.rs
+msgid "i"
+msgstr "i"
+
+#: src/device/names.rs
+msgid "Trigger, first stage"
+msgstr "Spoušť, první stupeň"
+
+#: src/device/names.rs
+msgid "Trigger, second stage"
+msgstr "Spoušť, druhý stupeň"
+
+#: src/device/names.rs
+msgid "Scroll wheel down"
+msgstr "Posuvné kolečko dolů"
+
+#: src/device/names.rs
+msgid "Scroll wheel up"
+msgstr "Posuvné kolečko nahoru"
+
+#: src/device/names.rs
+msgid "Scroll wheel press"
+msgstr "Stisk posuvného kolečka"
+
+#: src/device/names.rs
+msgid "Throttle hat up"
+msgstr "Hat na plynu nahoru"
+
+#: src/device/names.rs
+msgid "Throttle hat right"
+msgstr "Hat na plynu vpravo"
+
+#: src/device/names.rs
+msgid "Throttle hat down"
+msgstr "Hat na plynu dolů"
+
+#: src/device/names.rs
+msgid "Throttle hat left"
+msgstr "Hat na plynu vlevo"
+
+#. Translators: the left MFD wheel, which pressed is Function, turned up.
+#: src/device/names.rs
+msgid "Function wheel up"
+msgstr "Kolečko Function nahoru"
+
+#. Translators: the left MFD wheel turned down.
+#: src/device/names.rs
+msgid "Function wheel down"
+msgstr "Kolečko Function dolů"
+
+#. Translators: the right MFD wheel, which pressed is Select, turned up.
+#: src/device/names.rs
+msgid "Select wheel up"
+msgstr "Kolečko Select nahoru"
+
+#. Translators: the right MFD wheel turned down.
+#: src/device/names.rs
+msgid "Select wheel down"
+msgstr "Kolečko Select dolů"
+
+#: src/device/status.rs
+msgid "Not connected"
+msgstr "Nepřipojeno"
+
+#: src/device/status.rs
+msgid "Waiting for an X52 or X52 Pro"
+msgstr "Čeká se na X52 nebo X52 Pro"
+
+#: src/device/status.rs
+msgid "No permission"
+msgstr "Chybí oprávnění"
+
+#: src/device/status.rs
+msgid "x52d is running"
+msgstr "x52d běží"
+
+#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Mode {mode}"
+msgstr "Připojeno · Režim {mode}"
+
+#: src/device/status.rs
+msgid "Connected"
+msgstr "Připojeno"
+
+#. Translators: {device} is the joystick's name, {state} what keeps it from showing the
+#. profile, as "No permission" or "x52d is running".
+#: src/device/status.rs
+msgid "{device} · {state}"
+msgstr "{device} · {state}"
+
+#. Translators: {device} is the joystick's name, {mode} the position of the mode
+#. selector, 1, 2 or 3, and {profile} the active profile's name.
+#: src/device/status.rs
+msgid "{device} · Mode {mode} · {profile}"
+msgstr "{device} · Režim {mode} · {profile}"
+
+#. Translators: {device} is the joystick's name, {profile} the active profile's
+#. name.
+#: src/device/status.rs
+msgid "{device} · {profile}"
+msgstr "{device} · {profile}"
+
+#: src/device/tester.rs src/profile/leds.rs src/profile/names.rs
+msgid "Stick"
+msgstr "Páka"
+
+#: src/device/tester.rs src/profile/leds.rs src/profile/names.rs
+msgid "Throttle"
+msgstr "Plyn"
+
+#: src/device/tester.rs src/profile/names.rs
+msgid "POV 1"
+msgstr "POV 1"
+
+#: src/device/tester.rs src/profile/names.rs
+msgid "POV 2"
+msgstr "POV 2"
+
+#: src/device/tester.rs
+msgid "Throttle hat"
+msgstr "Hat na plynu"
+
+#. Translators: the tooltip of a button on the input tester: the number games show for it,
+#. its name and its Linux input event code.
+#: src/device/tester.rs
+msgid "Button {number} · {name} · evdev code {code}"
+msgstr "Tlačítko {number} · {name} · kód evdev {code}"
+
+#. Translators: a control's custom name, then its built-in name in parentheses, as in
+#. "Emerg. Lights (E)".
+#: src/device/tester.rs
+msgid "{name} ({builtin})"
+msgstr "{name} ({builtin})"
+
+#. Translators: read by a screen reader on the input tester when no button is held.
+#: src/device/tester.rs
+msgid "Buttons pressed: none."
+msgstr "Stisknutá tlačítka: žádná."
+
+#. Translators: read by a screen reader on the input tester; {buttons} is a list of
+#. button names.
+#: src/device/tester.rs
+msgid "Buttons pressed: {buttons}."
+msgstr "Stisknutá tlačítka: {buttons}."
+
+#. Translators: read by a screen reader on the input tester; {pressed} is the sentence
+#. "Buttons pressed: Fire.", {mode} is "Mode 2".
+#: src/device/tester.rs
+msgid "{pressed} {mode}."
+msgstr "{pressed} {mode}."
+
+#. Translators: what separates the items of a list, with its space: "Gear, Flaps". Chinese uses 、
+#. and no space.
+#: src/i18n.rs
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
+
+#. Translators: a date format: day, month and year, two digits each.
+#: src/profile/clocks.rs
+msgid "DD-MM-YY"
+msgstr "DD-MM-RR"
+
+#. Translators: a date format: month, day and year, two digits each.
+#: src/profile/clocks.rs
+msgid "MM-DD-YY"
+msgstr "MM-DD-RR"
+
+#. Translators: a date format: year, month and day, two digits each.
+#: src/profile/clocks.rs
+msgid "YY-MM-DD"
+msgstr "RR-MM-DD"
+
+#: src/profile/exchange.rs src/window.rs
+msgid "The file cannot be read"
+msgstr "Soubor nelze přečíst"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for an unknown device type ({type})"
+msgstr "Toto je profil pro neznámý typ zařízení ({type})"
+
+#: src/profile/exchange.rs
+msgid "The file is not a GX52 profile"
+msgstr "Soubor není profil GX52"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for the X52 Pro"
+msgstr "Toto je profil pro X52 Pro"
+
+#: src/profile/exchange.rs
+msgid "This is a profile for the X52"
+msgstr "Toto je profil pro X52"
+
+#: src/profile/exchange.rs
+msgid "The profile was made by a newer version of GX52"
+msgstr "Profil byl vytvořen v novější verzi GX52"
+
+#. Translators: the state of an LED that is not lit.
+#: src/profile/leds.rs
+msgid "Off"
+msgstr "Nesvítí"
+
+#: src/profile/leds.rs
+msgid "Green"
+msgstr "Zelená"
+
+#: src/profile/leds.rs
+msgid "Amber"
+msgstr "Oranžová"
+
+#: src/profile/leds.rs
+msgid "Red"
+msgstr "Červená"
+
+#. Translators: the state of a lit LED that has only one colour.
+#: src/profile/leds.rs
+msgid "On"
+msgstr "Svítí"
+
+#: src/profile/leds.rs
+msgid "Stick base"
+msgstr "Základna páky"
+
+#: src/profile/leds.rs
+msgid "POV 1 LED: Green, can’t be changed"
+msgstr "LED POV 1: zelená, nelze změnit"
+
+#. Translators: {label} is an LED and its state, for example "A LED: Red".
+#: src/profile/leds.rs
+msgid "{label}, brightness 0"
+msgstr "{label}, jas 0"
+
+#: src/profile/leds.rs
+msgid "POV 1 is always green"
+msgstr "POV 1 svítí vždy zeleně"
+
+#. Translators: {led} is the name of an LED, for example "Fire", {state} its state.
+#: src/profile/leds.rs
+msgid "{led} LED: {state}"
+msgstr "LED {led}: {state}"
+
+#: src/profile/leds.rs
+msgid "This model has no LEDs that can be set one by one."
+msgstr "Tento model nemá LED, které lze nastavit jednotlivě."
+
+#: src/profile/leds.rs
+msgid "Brightness is 0: every LED is off. The states are kept."
+msgstr "Jas je 0: žádná LED nesvítí. Jejich stavy zůstávají zachovány."
+
+#: src/profile/legacy.rs
+msgid "Imported profile"
+msgstr "Importovaný profil"
+
+#: src/profile/mfd.rs
+msgid "Custom text"
+msgstr "Vlastní text"
+
+#: src/profile/mfd.rs
+msgid "Last button"
+msgstr "Poslední tlačítko"
+
+#. Translators: the choice that leaves an MFD line blank.
+#: src/profile/mfd.rs
+msgid "Empty"
+msgstr "Prázdný"
+
+#. Translators: {count} is the number of characters of an MFD line used, {max} the most
+#. the line holds.
+#: src/profile/mfd.rs
+msgid "{count} of {max} characters"
+msgstr "{count} z {max} znaků"
+
+#. Translators: read by a screen reader for an MFD line that shows nothing.
+#: src/profile/mfd.rs
+msgid "blank"
+msgstr "prázdný"
+
+#. Translators: the mode lit on the joystick's display; {number} is 1, 2 or 3.
+#: src/profile/mfd.rs
+msgid "mode {number}"
+msgstr "režim {number}"
+
+#: src/profile/mfd.rs
+msgid "SHIFT on"
+msgstr "SHIFT svítí"
+
+#. Translators: {lines} lists the three lines of the joystick's display, {number} is the
+#. clock shown (1, 2 or 3), {time} its time and {date} the date.
+#: src/profile/mfd.rs
+msgid "Simulated MFD: {lines}; clock {number} {time}, date {date}"
+msgstr "Simulovaný MFD: {lines}; hodiny {number} {time}, datum {date}"
+
+#. Translators: {indicators} lists what the joystick's display lights ("mode 2, SHIFT
+#. on"), {lines} its three lines, {number} the clock shown (1, 2 or 3), {time} its time
+#. and {date} the date.
+#: src/profile/mfd.rs
+msgid ""
+"Simulated MFD: {indicators}; {lines}; clock {number} {time}, date {date}"
+msgstr ""
+"Simulovaný MFD: {indicators}; {lines}; hodiny {number} {time}, datum {date}"
+
+#. Translators: the name of the built-in profile.
+#: src/profile/name.rs
+msgid "Default"
+msgstr "Výchozí"
+
+#: src/profile/name.rs
+msgid "New profile"
+msgstr "Nový profil"
+
+#: src/profile/name.rs
+msgid "Unnamed profile"
+msgstr "Bez názvu"
+
+#: src/profile/names.rs
+msgid "Toggle Switches"
+msgstr "Páčkové přepínače"
+
+#: src/profile/names.rs
+msgid "Throttle Hat"
+msgstr "Hat na plynu"
+
+#: src/profile/names.rs
+msgid "No custom names in mode {mode}: every control uses its built-in name."
+msgstr ""
+"Žádné vlastní názvy v režimu {mode}: každý ovládací prvek používá svůj "
+"vestavěný název."
+
+#: src/profile/names.rs
+msgid "No custom names: every control uses its built-in name."
+msgstr ""
+"Žádné vlastní názvy: každý ovládací prvek používá svůj vestavěný název."
+
+#: src/profile/names.rs
+msgid "{count} control has a custom name in mode {mode}."
+msgid_plural "{count} controls have custom names in mode {mode}."
+msgstr[0] "{count} ovládací prvek má v režimu {mode} vlastní název."
+msgstr[1] "{count} ovládací prvky mají v režimu {mode} vlastní názvy."
+msgstr[2] "{count} ovládacích prvků má v režimu {mode} vlastní názvy."
+
+#: src/profile/names.rs
+msgid "{count} control has a custom name."
+msgid_plural "{count} controls have custom names."
+msgstr[0] "{count} ovládací prvek má vlastní název."
+msgstr[1] "{count} ovládací prvky mají vlastní názvy."
+msgstr[2] "{count} ovládacích prvků má vlastní názvy."
+
+#. Translators: {line} is the number of an MFD line, 1 to 3.
+#: src/profile/names.rs
+msgid "Shown on MFD line {line} while the control is held."
+msgstr ""
+"Název se zobrazuje na řádku {line} MFD, dokud je ovládací prvek stisknutý."
+
+#: src/profile/names.rs
+msgid "Built-in names"
+msgstr "Vestavěné názvy"
+
+#: src/profile/names.rs
+msgid "{count} custom: {names}"
+msgid_plural "{count} custom: {names}"
+msgstr[0] "{count} vlastní: {names}"
+msgstr[1] "{count} vlastní: {names}"
+msgstr[2] "{count} vlastních: {names}"
+
+#: src/profile/schema.rs
+msgid "{key} is missing; the default is used"
+msgstr "Chybí {key}; použije se výchozí hodnota"
+
+#: src/profile/schema.rs
+msgid "{key} has a value that is not valid; the default is used"
+msgstr "{key} má neplatnou hodnotu; použije se výchozí"
+
+#: src/profile/schema.rs
+msgid "{key} is out of range; the default is used"
+msgstr "{key} je mimo rozsah; použije se výchozí hodnota"
+
+#: src/profile/schema.rs
+msgid "The name is empty or too long; a default name is used"
+msgstr "Název je prázdný nebo příliš dlouhý; použije se výchozí název"
+
+#: src/profile/schema.rs
+msgid "{key} is not a profile setting and is ignored"
+msgstr "{key} není nastavení profilu a bude ignorováno"
+
+#: src/profile/schema.rs
+msgid "{key} does not apply to this HOTAS and is ignored"
+msgstr "{key} se tohoto HOTASu netýká a bude ignorováno"
+
+#: src/profile/schema.rs
+msgid "The name is already used; it is shown as “{name}”"
+msgstr "Název je již použit; profil se zobrazuje jako „{name}“"
+
+#: src/tray.rs
+msgid "Hide GX52"
+msgstr "Skrýt GX52"
+
+#: src/tray.rs
+msgid "Show GX52"
+msgstr "Zobrazit GX52"
+
+#: src/tray.rs
+msgid "Preferences"
+msgstr "Předvolby"
+
+#: src/tray.rs
+msgid "About GX52"
+msgstr "O aplikaci GX52"
+
+#: src/tray.rs
+msgid "Quit"
+msgstr "Ukončit"
+
+#: src/widgets/autostart_page.rs
+msgid "Asking the Desktop…"
+msgstr "Dotazování prostředí…"
+
+#: src/widgets/autostart_page.rs
+msgid "Still not allowed by the desktop"
+msgstr "Prostředí to stále nepovoluje"
+
+#: src/widgets/autostart_page.rs
+msgid "The Background portal is still not available"
+msgstr "Portál pro běh na pozadí stále není dostupný"
+
+#: src/widgets/autostart_page.rs
+msgid ""
+"The desktop doesn’t allow GX52 to run in the background, so GX52 won’t start "
+"when you log in. The same permission keeps GX52 running with its window "
+"closed: without it, the desktop closes GX52 a few seconds after its last "
+"window closes, even with Run in Background on, and your profiles stop being "
+"applied."
+msgstr ""
+"Prostředí nepovoluje GX52 běžet na pozadí, takže se GX52 po přihlášení "
+"nespustí. Stejné oprávnění udržuje GX52 v chodu po zavření okna: bez něj "
+"prostředí ukončí GX52 několik sekund po zavření posledního okna, i když je "
+"zapnuto „Běžet na pozadí“, a vaše profily se přestanou používat."
+
+#: src/widgets/autostart_page.rs
+msgid ""
+"The desktop has no working Background portal, so GX52 can’t ask to be "
+"started when you log in."
+msgstr ""
+"Prostředí nemá funkční portál pro běh na pozadí, takže GX52 nemůže požádat o "
+"spouštění po přihlášení."
+
+#: src/widgets/clock_editor.rs
+msgid "Date Format"
+msgstr "Formát data"
+
+#. Translators: under clock 1: {time} is its time now, {date} the date the MFD
+#. shows ("Shows 14:05 · 11.11.26 · system time zone").
+#: src/widgets/clock_editor.rs
+msgid "Shows {time} · {date} · system time zone"
+msgstr "Ukazuje {time} · {date} · časové pásmo systému"
+
+#. Translators: under clock 1 on UTC: {time} is its time now, {date} the date the
+#. MFD shows ("Shows 13:05 · 11.11.26 · UTC").
+#: src/widgets/clock_editor.rs
+msgid "Shows {time} · {date} · UTC"
+msgstr "Ukazuje {time} · {date} · UTC"
+
+#. Translators: a date format and today's date in it ("DD-MM-YY · 11.11.26").
+#: src/widgets/clock_editor.rs
+msgid "{format} · {date}"
+msgstr "{format} · {date}"
+
+#: src/widgets/input_tester.rs
+msgid "Axes"
+msgstr "Osy"
+
+#: src/widgets/input_tester.rs
+msgid "X / Y"
+msgstr "X / Y"
+
+#: src/widgets/input_tester.rs
+msgid "Z"
+msgstr "Z"
+
+#: src/widgets/input_tester.rs
+msgid "X Rotation"
+msgstr "Rotace X"
+
+#: src/widgets/input_tester.rs
+msgid "Y Rotation"
+msgstr "Rotace Y"
+
+#: src/widgets/input_tester.rs
+msgid "Z Rotation"
+msgstr "Rotace Z"
+
+#: src/widgets/input_tester.rs
+msgid "Slider"
+msgstr "Posuvník"
+
+#: src/widgets/input_tester.rs
+msgid "Ministick"
+msgstr "Ministick"
+
+#: src/widgets/input_tester.rs
+msgid "Toggles"
+msgstr "Přepínače"
+
+#: src/widgets/input_tester.rs
+msgid "Mode"
+msgstr "Režim"
+
+#: src/widgets/input_tester.rs
+msgid "Buttons"
+msgstr "Tlačítka"
+
+#: src/widgets/input_tester.rs
+msgid "POVs"
+msgstr "POV"
+
+#. Translators: the raw values of the stick (X, Y) and the throttle (Z) on the input tester.
+#: src/widgets/input_tester.rs
+msgid "X {x} · Y {y} · Z {z}"
+msgstr "X {x} · Y {y} · Z {z}"
+
+#. Translators: the ministick's raw values on the input tester; it moves the mouse.
+#: src/widgets/input_tester.rs
+msgid "Mouse X / Y · {x}, {y}"
+msgstr "Myš X / Y · {x}, {y}"
+
+#: src/widgets/led_button.rs
+msgid "POV 1 LED Is Always Green"
+msgstr "LED POV 1 je vždy zelená"
+
+#: src/widgets/led_button.rs
+msgid ""
+"The X52 Pro can’t change this LED’s colour. It follows the Brightness and "
+"Blink settings below."
+msgstr ""
+"X52 Pro nemůže změnit barvu této LED. Řídí se níže uvedenými nastaveními Jas "
+"a Blikání."
+
+#: src/widgets/led_button.rs
+msgid "POV 1 LED"
+msgstr "LED POV 1"
+
+#: src/widgets/led_button.rs
+msgid "{led} LED"
+msgstr "LED {led}"
+
+#: src/widgets/led_button.rs
+msgid "{led} LED state"
+msgstr "Stav LED {led}"
+
+#. Translators: {number} is the number of an MFD line, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Line {number}"
+msgstr "Řádek {number}"
+
+#. Translators: {number} is the number of an MFD line, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Line {number} text"
+msgstr "Text řádku {number}"
+
+#: src/widgets/mfd_entry.rs
+msgid "These characters are not on the MFD and are shown as their replacement"
+msgstr "Tyto znaky MFD nezobrazuje; místo nich se zobrazí náhradní znaky"
+
+#: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
+msgid "Copied to clipboard"
+msgstr "Zkopírováno do schránky"
+
+#. Translators: {name} is the built-in name of a control, such as "E".
+#: src/widgets/names_editor.rs
+msgid "Reset to “{name}”"
+msgstr "Obnovit na „{name}“"
+
+#: src/widgets/names_editor.rs
+msgid "_Copy Names From Mode {mode}"
+msgstr "_Kopírovat názvy z režimu {mode}"
+
+#: src/widgets/names_editor.rs
+msgid "C_lear All Names"
+msgstr "_Vymazat všechny názvy"
+
+#: src/widgets/names_editor.rs
+msgid "Press a button or hat on the device to go to its name"
+msgstr "Stisknutím tlačítka nebo hatu na zařízení přejdete na jeho název"
+
+#: src/widgets/names_editor.rs
+msgid "Connect the HOTAS to find a control by pressing it"
+msgstr "Chcete-li najít ovládací prvek stisknutím, připojte HOTAS"
+
+#: src/widgets/preferences_dialog.rs
+msgid "Asking the desktop…"
+msgstr "Dotazování prostředí…"
+
+#: src/widgets/preferences_dialog.rs
+msgid "Start hidden when you log in. Needs Run in Background"
+msgstr "Po přihlášení se spustí skrytě. Vyžaduje „Běžet na pozadí“"
+
+#: src/widgets/preferences_dialog.rs
+msgid ""
+"The desktop doesn’t allow GX52 to run in the background, so it also closes "
+"soon after its window closes"
+msgstr ""
+"Prostředí nepovoluje GX52 běžet na pozadí, takže se také ukončí krátce po "
+"zavření okna"
+
+#: src/widgets/preferences_dialog.rs
+msgid "The desktop’s Background portal isn’t available"
+msgstr "Portál prostředí pro běh na pozadí není dostupný"
+
+#: src/widgets/profile_row.rs
+msgid "_Rename"
+msgstr "_Přejmenovat"
+
+#: src/widgets/profile_row.rs
+msgid "_Duplicate"
+msgstr "_Duplikovat"
+
+#: src/widgets/profile_row.rs
+msgid "_Export…"
+msgstr "_Exportovat…"
+
+#: src/widgets/profile_row.rs
+msgid "Use _Single Settings"
+msgstr "Použít _jednotná nastavení"
+
+#: src/widgets/profile_row.rs
+msgid "Use _Per-Mode Settings"
+msgstr "Použít nastavení podle _režimů"
+
+#: src/widgets/profile_row.rs
+msgid "Move _Up"
+msgstr "Přesunout _nahoru"
+
+#: src/widgets/profile_row.rs
+msgid "Move Do_wn"
+msgstr "Přesunout do_lů"
+
+#. Translators: read by a screen reader after a profile's name: the profile in use.
+#: src/widgets/profile_row.rs
+msgid "active"
+msgstr "aktivní"
+
+#. Translators: read by a screen reader after a profile's name: the profile has its own
+#. settings for each of the three modes.
+#: src/widgets/profile_row.rs
+msgid "per-mode"
+msgstr "podle režimů"
+
+#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#: src/widgets/profile_row.rs
+msgid "per-mode, mode {mode}"
+msgstr "podle režimů, režim {mode}"
+
+#: src/widgets/profile_row.rs
+msgid "made by a newer GX52"
+msgstr "vytvořeno v novější verzi GX52"
+
+#. Translators: read by a screen reader after a profile's name: its file cannot be read.
+#: src/widgets/profile_row.rs
+msgid "damaged"
+msgstr "poškozený"
+
+#. Translators: {path} is the rule file's path, /etc/udev/rules.d/70-gx52.rules.
+#: src/widgets/udev_guide.rs
+msgid "Save this line as {path}"
+msgstr "Uložte tento řádek jako {path}"
+
+#: src/widgets/udev_guide.rs
+msgid ""
+"GX52 found your {device} but cannot open it. Install this udev rule so it "
+"can set the LEDs, the MFD text and the clocks."
+msgstr ""
+"GX52 našel {device}, ale nemůže jej otevřít. Nainstalujte toto pravidlo "
+"udev, aby mohl nastavovat LED, text MFD a hodiny."
+
+#: src/widgets/uinput_page.rs
+msgid ""
+"The virtual mouse needs write access to /dev/uinput. Add this line to the "
+"same rule file as the device rule, {path}:"
+msgstr ""
+"Virtuální myš potřebuje právo zápisu do /dev/uinput. Přidejte tento řádek do "
+"stejného souboru jako pravidlo zařízení, {path}:"
+
+#. Translators: the title of the group of clock 2 or 3; {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number}"
+msgstr "Hodiny {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} source"
+msgstr "Zdroj hodin {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} time zone"
+msgstr "Časové pásmo hodin {number}"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} offset from UTC"
+msgstr "Posun hodin {number} od UTC"
+
+#. Translators: {number} is 2 or 3.
+#: src/widgets/zone_clock_group.rs
+msgid "Clock {number} 24-hour format"
+msgstr "24hodinový formát hodin {number}"
+
+#. Translators: under clock 2 or 3: {time} is its time now, {offset} its offset
+#. from UTC ("Shows 21:45 · UTC+09:00").
+#: src/widgets/zone_clock_group.rs
+msgid "Shows {time} · {offset}"
+msgstr "Ukazuje {time} · {offset}"
+
+#: src/widgets/zone_clock_group.rs
+msgid "{place} · {time}"
+msgstr "{place} · {time}"
+
+#. Translators: under clock 2 or 3 on a fixed offset: {time} is its time now,
+#. {offset} the offset from UTC ("Shows 18:30 · UTC+05:45 all year").
+#: src/widgets/zone_clock_group.rs
+msgid "Shows {time} · {offset} all year"
+msgstr "Ukazuje {time} · {offset} po celý rok"
+
+#: src/widgets/zone_dialog.rs
+msgid "Current time zone"
+msgstr "Aktuální časové pásmo"
+
+#. Translators: a time zone in the search: {city} is the place, {time} its
+#. time now ("Tokyo · 21:45").
+#: src/widgets/zone_dialog.rs
+msgid "{city} · {time}"
+msgstr "{city} · {time}"
+
+#. Translators: under a time zone in the search: {country} is its country,
+#. {offset} its offset from UTC ("Japan · UTC+09:00").
+#: src/widgets/zone_dialog.rs
+msgid "{country} · {offset}"
+msgstr "{country} · {offset}"
+
+#: src/window.rs
+msgid "GX52 profiles"
+msgstr "Profily GX52"
+
+#: src/window.rs
+msgid "Use Single Settings?"
+msgstr "Použít jednotná nastavení?"
+
+#: src/window.rs
+msgid ""
+"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
+"dropped."
+msgstr ""
+"„{name}“ si ponechá nastavení režimu 1. Nastavení režimů 2 a 3 budou "
+"zahozena."
+
+#: src/window.rs
+msgid "_Use Single Settings"
+msgstr "_Použít jednotná nastavení"
+
+#: src/window.rs
+msgid "Remove “{name}”?"
+msgstr "Odebrat „{name}“?"
+
+#: src/window.rs
+msgid "Its file is deleted."
+msgstr "Jeho soubor bude smazán."
+
+#: src/window.rs
+msgid "Test Input"
+msgstr "Test ovládání"
+
+#: src/window.rs
+msgid "Device Access"
+msgstr "Přístup k zařízení"
+
+#: src/window.rs
+msgid "Made by a Newer GX52"
+msgstr "Vytvořeno v novější verzi GX52"
+
+#: src/window.rs
+msgid ""
+"This profile can be used once GX52 is updated. It is never changed here."
+msgstr ""
+"Tento profil bude možné použít po aktualizaci GX52. Zde se nikdy nemění."
+
+#: src/window.rs
+msgid "This Profile File Is Damaged"
+msgstr "Soubor tohoto profilu je poškozený"
+
+#: src/window.rs
+msgid "GX52 cannot read it. The file is kept as it is."
+msgstr "GX52 jej nemůže přečíst. Soubor zůstává beze změny."
+
+#: src/window.rs
+msgid ""
+"Start on Login is off: the desktop doesn’t allow GX52 to run in the "
+"background"
+msgstr ""
+"Spouštění po přihlášení je vypnuto: prostředí nepovoluje GX52 běžet na pozadí"
+
+#: src/window.rs
+msgid "Start on Login is off: the desktop’s Background portal isn’t available"
+msgstr ""
+"Spouštění po přihlášení je vypnuto: portál prostředí pro běh na pozadí není "
+"dostupný"
+
+#: src/window.rs
+msgid "x52d Is Running"
+msgstr "x52d běží"
+
+#: src/window.rs
+msgid ""
+"x52d is the daemon of libx52, another program for the X52. While it runs, it "
+"may overwrite the LEDs, the MFD and the clocks that GX52 sets. GX52 does not "
+"stop it; to stop and disable it, run:"
+msgstr ""
+"x52d je démon libx52, jiného programu pro X52. Když běží, může přepsat LED, "
+"MFD a hodiny, které nastavuje GX52. GX52 jej nezastaví; chcete-li jej "
+"zastavit a zakázat, spusťte:"
+
+#: src/window.rs
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: src/window.rs
+msgid "The folder cannot be opened"
+msgstr "Složku nelze otevřít"
+
+#: src/window.rs
+msgid "Another profile import is in progress"
+msgstr "Již probíhá import jiného profilu"
+
+#: src/window.rs
+msgid "The profiles are still loading"
+msgstr "Profily se ještě načítají"
+
+#: src/window.rs
+msgid "Import Profile"
+msgstr "Import profilu"
+
+#: src/window.rs
+msgid "A profile named “{name}” already exists."
+msgstr "Profil s názvem „{name}“ již existuje."
+
+#: src/window.rs
+msgid "Some values in the file are not valid and are replaced by the defaults:"
+msgstr "Některé hodnoty v souboru jsou neplatné a budou nahrazeny výchozími:"
+
+#: src/window.rs
+msgid "Import “{name}”?"
+msgstr "Importovat „{name}“?"
+
+#: src/window.rs
+msgid "_Import"
+msgstr "_Importovat"
+
+#: src/window.rs
+msgid "Export Profile"
+msgstr "Export profilu"
+
+#: src/window.rs
+msgid "Exported “{name}”"
+msgstr "Profil „{name}“ exportován"
+
+#: src/window.rs
+msgid "The profile could not be exported"
+msgstr "Profil nelze exportovat"
+
+#: src/window.rs
+msgid "The file cannot be opened"
+msgstr "Soubor nelze otevřít"
+
+#: src/zones.rs
+msgid "Coordinated Universal Time"
+msgstr "Koordinovaný světový čas"
+
+#: data/com.leinardi.gx52.desktop.in.in
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Configure your X52 HOTAS"
+msgstr "Nastavte svůj HOTAS X52"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/com.leinardi.gx52.desktop.in.in
+msgid "X52;joystick;HOTAS;Logitech;Saitek;MFD;LED;"
+msgstr "X52;joystick;páka;plyn;HOTAS;Logitech;Saitek;MFD;LED;"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window width"
+msgstr "Šířka okna"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window height"
+msgstr "Výška okna"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Window maximized state"
+msgstr "Stav maximalizace okna"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Last editor view"
+msgstr "Poslední zobrazení editoru"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The view of the profile editor shown last, LEDs, MFD, clocks or names; a new "
+"window opens on it."
+msgstr ""
+"Naposledy ukázané zobrazení editoru profilů: LED, MFD, hodiny nebo názvy; "
+"nové okno se otevře v něm."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Active X52 Pro profile"
+msgstr "Aktivní profil X52 Pro"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The id of the profile an X52 Pro shows. An id that names no X52 Pro profile "
+"uses the default profile."
+msgstr ""
+"Identifikátor profilu, který zobrazuje X52 Pro. Pokud neodpovídá žádnému "
+"profilu X52 Pro, použije se výchozí profil."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Active X52 profile"
+msgstr "Aktivní profil X52"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The id of the profile an X52 shows. An id that names no X52 profile uses the "
+"default profile."
+msgstr ""
+"Identifikátor profilu, který zobrazuje X52. Pokud neodpovídá žádnému profilu "
+"X52, použije se výchozí profil."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Order of the X52 Pro profiles"
+msgstr "Pořadí profilů X52 Pro"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The ids of the X52 Pro profiles other than the default, in the order the "
+"profile list shows them. The default profile is always first; profiles not "
+"listed follow in name order."
+msgstr ""
+"Identifikátory profilů X52 Pro kromě výchozího, v pořadí seznamu profilů. "
+"Výchozí profil je vždy první; neuvedené profily následují podle názvu."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Order of the X52 profiles"
+msgstr "Pořadí profilů X52"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The ids of the X52 profiles other than the default, in the order the profile "
+"list shows them. The default profile is always first; profiles not listed "
+"follow in name order."
+msgstr ""
+"Identifikátory profilů X52 kromě výchozího, v pořadí seznamu profilů. "
+"Výchozí profil je vždy první; neuvedené profily následují podle názvu."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Type of the last device"
+msgstr "Typ posledního zařízení"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The device type of the last HOTAS GX52 saw, x52-pro or x52; its profiles are "
+"shown while no HOTAS is connected. Empty before the first one."
+msgstr ""
+"Typ posledního HOTASu, který GX52 zaznamenal, x52-pro nebo x52; jeho profily "
+"se zobrazují, když není připojen žádný HOTAS. Před prvním je prázdný."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Start when logging in"
+msgstr "Spouštět po přihlášení"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Start GX52 in the background when logging in."
+msgstr "Spustit GX52 po přihlášení na pozadí."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Run in the background"
+msgstr "Běžet na pozadí"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"Keep GX52 running when its window is closed, so the HOTAS keeps its profile "
+"and clocks."
+msgstr ""
+"Ponechat GX52 spuštěný po zavření okna, aby si HOTAS zachoval profil a "
+"hodiny."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Use the ministick as a mouse"
+msgstr "Používat ministick jako myš"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"Move the pointer with the ministick, click with the primary and the scroll "
+"wheel buttons and scroll with the scroll wheel. Needs write access to /dev/"
+"uinput."
+msgstr ""
+"Pohybovat ukazatelem pomocí ministicku, klikat hlavním tlačítkem a stiskem "
+"kolečka a posouvat kolečkem. Vyžaduje právo zápisu do /dev/uinput."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse speed"
+msgstr "Rychlost virtuální myši"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "The pointer speed, in pixels per ministick step every 10 ms."
+msgstr "Rychlost ukazatele v pixelech na krok ministicku každých 10 ms."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse curve"
+msgstr "Křivka virtuální myši"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid ""
+"The exponent applied to the ministick offset: 1 is linear, higher values "
+"move slowly near the centre and fast at the edge."
+msgstr ""
+"Exponent použitý na výchylku ministicku: 1 je lineární, vyšší hodnoty dávají "
+"pomalý pohyb poblíž středu a rychlý na okraji."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Virtual mouse deadzone"
+msgstr "Mrtvá zóna virtuální myši"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "The ministick steps around the centre treated as centred."
+msgstr "Kroky ministicku kolem středu považované za střed."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Invert the virtual mouse wheel"
+msgstr "Obrátit kolečko virtuální myši"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Scroll the other way with the scroll wheel."
+msgstr "Posouvat kolečkem opačným směrem."
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "GX52 0.7 profiles imported"
+msgstr "Profily z GX52 0.7 importovány"
+
+#: data/com.leinardi.gx52.gschema.xml.in
+msgid "Whether the one-time import of the GX52 0.7 profile database is over."
+msgstr "Zda je jednorázový import databáze profilů GX52 0.7 dokončen."
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid ""
+"GX52 configures the LEDs, the brightness and the multi-function display of "
+"the Logitech (Saitek) X52 and X52 Pro HOTAS."
+msgstr ""
+"GX52 nastavuje LED, jas a multifunkční displej HOTASů Logitech (Saitek) X52 "
+"a X52 Pro."
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Set the LEDs of a profile"
+msgstr "Nastavte LED profilu"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Write the text of the multi-function display"
+msgstr "Napište text multifunkčního displeje"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Show three clocks in real time zones"
+msgstr "Zobrazte troje hodiny ve skutečných časových pásmech"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Give the controls custom names"
+msgstr "Pojmenujte ovládací prvky vlastními názvy"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Keep a profile per mode, and import and export profiles"
+msgstr "Mějte profil pro každý režim a importujte a exportujte profily"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Run in the background and use the ministick as a mouse"
+msgstr "Nechte aplikaci běžet na pozadí a používejte ministick jako myš"
+
+#: data/com.leinardi.gx52.metainfo.xml.in.in
+msgid "Test every button, axis and hat live"
+msgstr "Vyzkoušejte živě každé tlačítko, osu a hat"
