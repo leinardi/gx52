@@ -69,23 +69,24 @@ pub(crate) fn mfd_text(name: &str) -> MfdText {
 /// or without a `(2)` suffix, and the MFD cannot show the translation. The suffix is kept whole:
 /// the English is cut to the room it leaves on the line.
 fn for_mfd(name: &str, generated: &[(String, &str)]) -> String {
-    let (base, suffix) = name
-        .rfind(" (")
-        .and_then(|at| name.split_at_checked(at))
-        .filter(|(_, suffix)| is_suffix(suffix))
-        .unwrap_or((name, ""));
-    generated
-        .iter()
-        .filter(|(translated, _)| !legible_on_mfd(translated))
-        // `unique` shortens a long base to make room for the suffix.
-        .find(|(translated, _)| base == cut(translated, MAX_CHARS.saturating_sub(suffix.len())))
-        .map_or_else(
-            || name.to_owned(),
-            |(_, english)| {
+    let find = |base: &str, suffix: &str| {
+        generated
+            .iter()
+            .filter(|(translated, _)| !legible_on_mfd(translated))
+            // `unique` shortens a long base to make room for the suffix.
+            .find(|(translated, _)| base == cut(translated, MAX_CHARS.saturating_sub(suffix.len())))
+            .map(|(_, english)| {
                 let room = LINE_BYTES.saturating_sub(suffix.len());
                 format!("{}{suffix}", cut(english, room))
-            },
-        )
+            })
+    };
+    // The whole name first: a translation may itself end like a suffix.
+    find(name, "")
+        .or_else(|| {
+            let (base, suffix) = name.split_at_checked(name.rfind(" (")?)?;
+            is_suffix(suffix).then(|| find(base, suffix))?
+        })
+        .unwrap_or_else(|| name.to_owned())
 }
 
 /// Whether `text` is what [`unique`] puts after a taken name: ` (2)`, ` (3)`, ...

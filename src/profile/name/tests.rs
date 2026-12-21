@@ -130,6 +130,14 @@ fn a_generated_name_shortened_for_its_suffix_is_still_generated() {
 }
 
 #[test]
+fn a_translation_that_ends_like_a_suffix_is_matched_whole() {
+    let generated = [("配置 (2)".to_owned(), "New profile")];
+    assert_eq!(for_mfd("配置 (2)", &generated), "New profile");
+    assert_eq!(for_mfd("配置 (2) (3)", &generated), "New profile (3)");
+    assert_eq!(for_mfd("配置", &generated), "配置");
+}
+
+#[test]
 fn a_name_the_user_gave_is_shown_as_it_is() {
     for name in [
         "夜间飞行",
