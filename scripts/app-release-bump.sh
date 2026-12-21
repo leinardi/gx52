@@ -121,7 +121,7 @@ LAST_TAG=""
 if [[ "${#V_TAGS[@]}" -gt 0 ]]; then
 	LAST_TAG="v${V_TAGS[-1]}"
 fi
-released() { printf '%s\n' "${V_TAGS[@]}" "${LEGACY_TAGS[@]}" | grep -qxF "$1"; }
+released() { grep -qxF -- "$1" < <(printf '%s\n' "${V_TAGS[@]}" "${LEGACY_TAGS[@]}"); }
 # Whether $1 is a release of the application this one replaces.
 legacy() { [[ -n "${LEGACY_FLOOR}" ]] && ! newer "$1" "${LEGACY_FLOOR}"; }
 
