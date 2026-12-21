@@ -64,7 +64,7 @@ elif [[ ${1:-} == --locale ]]; then
     weston_height=4100
     language=${2:-}
     shift "$(($# < 2 ? $# : 2))"
-    grep -v '^#' "$repo/po/LINGUAS" | tr -s ' ' '\n' | grep -qxF -- "$language" ||
+    grep -qxF -- "$language" < <(grep -v '^#' "$repo/po/LINGUAS" | tr -s ' ' '\n') ||
         die "\"$language\" is not a language of po/LINGUAS (LOCALE=TAG)"
     case $language in
         cs) locale=cs_CZ.UTF-8 ;;
