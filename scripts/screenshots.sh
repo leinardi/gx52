@@ -23,7 +23,8 @@
 # With --locale it captures every page and dialog in one language of po/LINGUAS instead, whole, to review
 # its translation. The app compares two labels with the catalog before the first picture, so a run
 # whose translation is not on screen fails rather than saving English pictures. --lc-all runs it under
-# another locale of that language, such as de_DE, which is not UTF-8.
+# another locale of that language, such as de_DE, which is not UTF-8. The pictures show the translations of
+# the installed app: after editing a catalog, use `make locale-screenshots`, which installs it first.
 #
 # With --demo it captures the frames of the demo video instead, and encodes them with ffmpeg.
 #
@@ -70,12 +71,14 @@ elif [[ ${1:-} == --locale ]]; then
         sv) locale=sv_SE.UTF-8 ;;
         uk) locale=uk_UA.UTF-8 ;;
         *_*) locale=$language.UTF-8 ;;
-        *) locale=${language}_${language^^}.UTF-8 ;;
+        de | es | fr | it | nl | pl | ru) locale=${language}_${language^^}.UTF-8 ;;
+        *) locale='' ;;
     esac
     if [[ ${1:-} == --lc-all ]]; then
         locale=${2:?--lc-all needs a locale}
         shift 2
     fi
+    [[ -n $locale ]] || die "no locale is known for $language: add it above, or pass --lc-all"
 fi
 # A relative output is the caller's; the default is the repository's.
 if [[ $run == --demo ]]; then

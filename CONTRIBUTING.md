@@ -133,7 +133,8 @@ To add a language:
    which has 16 characters and no Cyrillic or Chinese; a longer one, or one it cannot show, appears
    there in English ([docs/profiles.md](docs/profiles.md#mfd-lines)).
 4. Look at every page with `make locale-screenshots LOCALE=<code>`, which writes them into
-   `_locale-screenshots/<code>/`.
+   `_locale-screenshots/<code>/`. A code without a territory needs its locale in
+   `scripts/screenshots.sh` (`ja` is `ja_JP.UTF-8`).
 
 ## Reused code
 
