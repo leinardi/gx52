@@ -69,27 +69,31 @@ pub(crate) fn mfd_text(name: &str) -> MfdText {
 /// or without a `(2)` suffix, and the MFD cannot show the translation. The suffix is kept whole:
 /// the English is cut to the room it leaves on the line.
 fn for_mfd(name: &str, generated: &[(String, &str)]) -> String {
+    let (base, suffix) = name
+        .rfind(" (")
+        .and_then(|at| name.split_at_checked(at))
+        .filter(|(_, suffix)| is_suffix(suffix))
+        .unwrap_or((name, ""));
     generated
         .iter()
         .filter(|(translated, _)| !legible_on_mfd(translated))
-        .find_map(|(translated, english)| {
-            let suffix = name.strip_prefix(translated.as_str())?;
-            is_suffix(suffix).then(|| {
+        // `unique` shortens a long base to make room for the suffix.
+        .find(|(translated, _)| base == cut(translated, MAX_CHARS.saturating_sub(suffix.len())))
+        .map_or_else(
+            || name.to_owned(),
+            |(_, english)| {
                 let room = LINE_BYTES.saturating_sub(suffix.len());
                 format!("{}{suffix}", cut(english, room))
-            })
-        })
-        .unwrap_or_else(|| name.to_owned())
+            },
+        )
 }
 
-/// Whether `text` is what [`unique`] puts after a name: nothing, or ` (2)`, ` (3)`, ...
+/// Whether `text` is what [`unique`] puts after a taken name: ` (2)`, ` (3)`, ...
 fn is_suffix(text: &str) -> bool {
-    text.is_empty()
-        || text
-            .strip_prefix(" (")
-            .and_then(|rest| rest.strip_suffix(')'))
-            .and_then(|digits| digits.parse::<u32>().ok())
-            .is_some_and(|counter| counter >= 2 && text == format!(" ({counter})"))
+    text.strip_prefix(" (")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .and_then(|digits| digits.parse::<u32>().ok())
+        .is_some_and(|counter| counter >= 2 && text == format!(" ({counter})"))
 }
 
 /// Why a name cannot be used as it is.

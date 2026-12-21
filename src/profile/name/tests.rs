@@ -121,6 +121,15 @@ fn a_generated_name_keeps_its_whole_suffix_on_the_mfd() {
 }
 
 #[test]
+fn a_generated_name_shortened_for_its_suffix_is_still_generated() {
+    let long = "Ж".repeat(MAX_CHARS);
+    let generated = [(long.clone(), "New profile")];
+    let second = unique(&long, |name| name == long);
+    assert!(!second.starts_with(&long));
+    assert_eq!(for_mfd(&second, &generated), "New profile (2)");
+}
+
+#[test]
 fn a_name_the_user_gave_is_shown_as_it_is() {
     for name in [
         "夜间飞行",
