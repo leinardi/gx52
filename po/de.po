@@ -1674,11 +1674,11 @@ msgstr "E_xportieren…"
 
 #: src/widgets/profile_row.rs
 msgid "_Same Settings in Every Mode"
-msgstr "_Dieselben Einstellungen in jedem Modus"
+msgstr "Die_selben Einstellungen in jedem Modus"
 
 #: src/widgets/profile_row.rs
 msgid "_Separate Settings for Each Mode"
-msgstr "_Eigene Einstellungen für jeden Modus"
+msgstr "Ei_gene Einstellungen für jeden Modus"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"

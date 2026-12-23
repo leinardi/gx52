@@ -1665,7 +1665,7 @@ msgstr "As _mesmas configurações em todos os modos"
 
 #: src/widgets/profile_row.rs
 msgid "_Separate Settings for Each Mode"
-msgstr "_Configurações separadas para cada modo"
+msgstr "Configurações _separadas para cada modo"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"

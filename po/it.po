@@ -1663,7 +1663,7 @@ msgstr "_Esporta…"
 
 #: src/widgets/profile_row.rs
 msgid "_Same Settings in Every Mode"
-msgstr "_Stesse impostazioni in ogni modalità"
+msgstr "Stesse _impostazioni in ogni modalità"
 
 #: src/widgets/profile_row.rs
 msgid "_Separate Settings for Each Mode"

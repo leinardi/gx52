@@ -1658,7 +1658,7 @@ msgstr "_Экспортировать…"
 
 #: src/widgets/profile_row.rs
 msgid "_Same Settings in Every Mode"
-msgstr "О_динаковые настройки во всех режимах"
+msgstr "_Одинаковые настройки во всех режимах"
 
 #: src/widgets/profile_row.rs
 msgid "_Separate Settings for Each Mode"
