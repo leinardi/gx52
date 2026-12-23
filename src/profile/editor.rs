@@ -32,6 +32,8 @@ pub(crate) struct EditorState {
     pub(crate) kind: ProfileKind,
     /// The mode shown.
     pub(crate) mode: Mode,
+    /// The position of the mode selector; `None` while it is not known.
+    pub(crate) selector: Option<Mode>,
     /// The settings of that mode.
     pub(crate) settings: ModeSettings,
     /// The clocks and the date, shared by every mode.

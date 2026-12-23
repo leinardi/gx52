@@ -24,9 +24,27 @@ template $GX52ProfileRow: ListBoxRow {
       StackPage {
         name: "label";
 
-        child: Label title_label {
-          xalign: 0;
-          ellipsize: end;
+        child: Box {
+          orientation: vertical;
+          valign: center;
+          margin-top: 3;
+          margin-bottom: 3;
+
+          Label title_label {
+            xalign: 0;
+            ellipsize: end;
+          }
+
+          Label mode_label {
+            xalign: 0;
+            ellipsize: end;
+            visible: false;
+
+            styles [
+              "caption",
+              "dim-label",
+            ]
+          }
         };
       }
 
@@ -54,36 +72,6 @@ template $GX52ProfileRow: ListBoxRow {
             ]
           }
         };
-      }
-    }
-
-    Box badges {
-      spacing: 2;
-      valign: center;
-      visible: false;
-
-      Label badge_one {
-        label: "1";
-
-        styles [
-          "mode-badge",
-        ]
-      }
-
-      Label badge_two {
-        label: "2";
-
-        styles [
-          "mode-badge",
-        ]
-      }
-
-      Label badge_three {
-        label: "3";
-
-        styles [
-          "mode-badge",
-        ]
       }
     }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: French\n"
@@ -79,6 +79,10 @@ msgstr ""
 #: src/widgets/autostart_page.rs
 msgid "_Try Again"
 msgstr "_Réessayer"
+
+#: data/resources/ui/clock-editor.blp
+msgid "All modes share the clocks and the date format."
+msgstr "Tous les modes partagent les horloges et le format de date."
 
 #: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Clock 1"
@@ -195,8 +199,12 @@ msgid "Show SHIFT on the display"
 msgstr "Afficher SHIFT à l’écran"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Mode à modifier"
+msgid "Separate Settings for Each Mode"
+msgstr "Paramètres distincts pour chaque mode"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Mode à afficher et à modifier"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -209,10 +217,6 @@ msgstr "Mode 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Mode 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "Le sélecteur de mode du manche choisit le mode."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -356,8 +360,8 @@ msgstr "Profils"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
-msgid "New Single Profile"
-msgstr "Nouveau profil unique"
+msgid "New Profile"
+msgstr "Nouveau profil"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
@@ -582,14 +586,6 @@ msgstr "À pr_opos de GX52"
 msgid "_Quit"
 msgstr "_Quitter"
 
-#: data/resources/ui/window.blp
-msgid "New _Single Profile"
-msgstr "Nouveau profil _unique"
-
-#: data/resources/ui/window.blp
-msgid "New _Per-Mode Profile"
-msgstr "Nouveau profil par _mode"
-
 #: data/resources/ui/zone-clock-group.blp
 msgid "Time Zone"
 msgstr "Fuseau horaire"
@@ -776,6 +772,10 @@ msgstr "« {name} » importé"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Impossible d’enregistrer le profil"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Paramètres copiés dans les trois modes"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1098,14 +1098,14 @@ msgstr "Aucune autorisation"
 msgid "x52d is running"
 msgstr "x52d est en cours d’exécution"
 
-#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-#: src/device/status.rs
-msgid "Connected · Mode {mode}"
-msgstr "Connecté · Mode {mode}"
-
 #: src/device/status.rs
 msgid "Connected"
 msgstr "Connecté"
+
+#. Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Selector at {mode}"
+msgstr "Connecté · Sélecteur sur {mode}"
 
 #. Translators: {device} is the joystick's name, {state} what keeps it from showing the
 #. profile, as "No permission" or "x52d is running".
@@ -1588,6 +1588,24 @@ msgstr ""
 "Ces caractères n’existent pas sur le MFD et sont affichés avec leur "
 "remplacement"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Mêmes paramètres dans tous les modes ; le sélecteur n’a aucun effet"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Modification du mode {mode} · Sélecteur indisponible"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Suit le sélecteur de mode"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Affiche le mode {mode} jusqu’à ce que le sélecteur bouge"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Copié dans le presse-papiers"
@@ -1648,12 +1666,12 @@ msgid "_Export…"
 msgstr "_Exporter…"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Single Settings"
-msgstr "Utiliser des paramètres _uniques"
+msgid "_Same Settings in Every Mode"
+msgstr "_Mêmes paramètres dans tous les modes"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Per-Mode Settings"
-msgstr "Utiliser des paramètres par _mode"
+msgid "_Separate Settings for Each Mode"
+msgstr "_Paramètres distincts pour chaque mode"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"
@@ -1663,21 +1681,27 @@ msgstr "Déplacer vers le _haut"
 msgid "Move Do_wn"
 msgstr "Déplacer vers le _bas"
 
+#. Translators: below a profile's name in the list: the profile has separate settings
+#. for each of the three modes of the mode selector.
+#: src/widgets/profile_row.rs
+msgid "3 modes"
+msgstr "3 modes"
+
 #. Translators: read by a screen reader after a profile's name: the profile in use.
 #: src/widgets/profile_row.rs
 msgid "active"
 msgstr "actif"
 
-#. Translators: read by a screen reader after a profile's name: the profile has its own
-#. settings for each of the three modes.
+#. Translators: read by a screen reader after a profile's name.
 #: src/widgets/profile_row.rs
-msgid "per-mode"
-msgstr "par mode"
+msgid "separate settings for each mode"
+msgstr "paramètres distincts pour chaque mode"
 
-#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#. Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+#. settings are shown, as "Mode 2".
 #: src/widgets/profile_row.rs
-msgid "per-mode, mode {mode}"
-msgstr "par mode, mode {mode}"
+msgid "showing {mode}"
+msgstr "affiche {mode}"
 
 #: src/widgets/profile_row.rs
 msgid "made by a newer GX52"
@@ -1771,20 +1795,20 @@ msgid "GX52 profiles"
 msgstr "Profils GX52"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Utiliser des paramètres uniques ?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Utiliser les mêmes paramètres dans tous les modes ?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
 msgstr ""
-"« {name} » conserve les paramètres du mode 1. Les paramètres des modes 2 et "
-"3 sont abandonnés."
+"« {name} » utilisera les paramètres du mode 1 dans tous les modes. Les "
+"paramètres des modes 2 et 3 seront supprimés."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Utiliser des paramètres uniques"
+msgid "_Use Mode 1’s Settings"
+msgstr "_Utiliser les paramètres du mode 1"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

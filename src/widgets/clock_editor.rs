@@ -24,10 +24,10 @@ use jiff::tz::TimeZone;
 use x52::clock::{Clock1Source, ZoneSource};
 use x52::command::OffsetClock;
 
-use crate::profile::ZoneSpec;
 use crate::profile::clocks::{self, DATE_FORMATS};
 use crate::profile::editor::EditorState;
 use crate::profile::mfd;
+use crate::profile::{ProfileKind, ZoneSpec};
 use crate::time;
 use crate::widgets::ticker::{TickSources, Ticker, Ticking};
 
@@ -62,6 +62,8 @@ mod imp {
         pub(super) clock3_group: TemplateChild<ZoneClockGroup>,
         #[template_child]
         pub(super) date_group: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub(super) shared_note: TemplateChild<gtk::Label>,
         /// The date format row, built in code.
         pub(super) date_row: OnceCell<adw::ComboRow>,
         /// The date format labels, with today's date as an example.
@@ -215,6 +217,9 @@ impl ClockEditor {
             row.set_selected(position);
         }
         imp.syncing.set(false);
+        // Said only where the other views have settings per mode.
+        imp.shared_note
+            .set_visible(state.kind == ProfileKind::PerMode);
         imp.clock2_group.show(&state.profile, &clocks.clock2);
         imp.clock3_group.show(&state.profile, &clocks.clock3);
         imp.state.replace(Some(state.clone()));

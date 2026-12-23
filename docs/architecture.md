@@ -409,7 +409,7 @@ flowchart LR
       edits not yet saved and, in 1.x, MFD pages and D-Bus requests. The **mode shown** is the
       picked mode, else the active mode, else mode 1 (`src/profile/editing.rs`); the pick is dropped
       when the selector moves, the active profile changes or becomes single, or the device goes or
-      is selected again. The device, the editor and the profile list's badges all show the mode
+      is selected again. The device, the editor and the profile list's caption all show the mode
       shown; the sidebar footer keeps the selector's mode. The editor's edits change the active
       profile's settings of the mode shown, go to the device at once and are saved after the
       debounce (`src/application/editing.rs`).

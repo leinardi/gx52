@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -75,6 +75,10 @@ msgstr "GX52 无法得知问题何时解决。解决后请重试。"
 #: src/widgets/autostart_page.rs
 msgid "_Try Again"
 msgstr "重试(_T)"
+
+#: data/resources/ui/clock-editor.blp
+msgid "All modes share the clocks and the date format."
+msgstr "所有模式共用时钟和日期格式。"
 
 #: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Clock 1"
@@ -183,8 +187,12 @@ msgid "Show SHIFT on the display"
 msgstr "在显示屏上显示 SHIFT"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "正在编辑的模式"
+msgid "Separate Settings for Each Mode"
+msgstr "每个模式使用单独的设置"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "要显示和编辑的模式"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -197,10 +205,6 @@ msgstr "模式 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "模式 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "模式由摇杆上的模式选择器决定。"
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -339,8 +343,8 @@ msgstr "配置文件"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
-msgid "New Single Profile"
-msgstr "新建单一配置文件"
+msgid "New Profile"
+msgstr "新建配置文件"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
@@ -561,14 +565,6 @@ msgstr "关于 GX52(_A)"
 msgid "_Quit"
 msgstr "退出(_Q)"
 
-#: data/resources/ui/window.blp
-msgid "New _Single Profile"
-msgstr "新建单一配置文件(_S)"
-
-#: data/resources/ui/window.blp
-msgid "New _Per-Mode Profile"
-msgstr "新建分模式配置文件(_P)"
-
 #: data/resources/ui/zone-clock-group.blp
 msgid "Time Zone"
 msgstr "时区"
@@ -745,6 +741,10 @@ msgstr "已导入“{name}”"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "无法保存配置文件"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "设置已复制到全部三个模式"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1067,14 +1067,14 @@ msgstr "没有权限"
 msgid "x52d is running"
 msgstr "x52d 正在运行"
 
-#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-#: src/device/status.rs
-msgid "Connected · Mode {mode}"
-msgstr "已连接 · 模式 {mode}"
-
 #: src/device/status.rs
 msgid "Connected"
 msgstr "已连接"
+
+#. Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Selector at {mode}"
+msgstr "已连接 · 选择器在 {mode}"
 
 #. Translators: {device} is the joystick's name, {state} what keeps it from showing the
 #. profile, as "No permission" or "x52d is running".
@@ -1538,6 +1538,24 @@ msgstr "第 {number} 行文本"
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "MFD 没有这些字符，将以替代字符显示"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "每个模式的设置相同；选择器不起作用"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "正在编辑模式 {mode} · 选择器不可用"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "跟随模式选择器"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "显示模式 {mode}，直到选择器移动"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
@@ -1594,12 +1612,12 @@ msgid "_Export…"
 msgstr "导出(_E)…"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Single Settings"
-msgstr "使用单一设置(_G)"
+msgid "_Same Settings in Every Mode"
+msgstr "每个模式使用相同的设置(_S)"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Per-Mode Settings"
-msgstr "使用分模式设置(_P)"
+msgid "_Separate Settings for Each Mode"
+msgstr "每个模式使用单独的设置(_S)"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"
@@ -1609,21 +1627,27 @@ msgstr "上移(_U)"
 msgid "Move Do_wn"
 msgstr "下移(_W)"
 
+#. Translators: below a profile's name in the list: the profile has separate settings
+#. for each of the three modes of the mode selector.
+#: src/widgets/profile_row.rs
+msgid "3 modes"
+msgstr "3 个模式"
+
 #. Translators: read by a screen reader after a profile's name: the profile in use.
 #: src/widgets/profile_row.rs
 msgid "active"
 msgstr "使用中"
 
-#. Translators: read by a screen reader after a profile's name: the profile has its own
-#. settings for each of the three modes.
+#. Translators: read by a screen reader after a profile's name.
 #: src/widgets/profile_row.rs
-msgid "per-mode"
-msgstr "分模式"
+msgid "separate settings for each mode"
+msgstr "每个模式使用单独的设置"
 
-#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#. Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+#. settings are shown, as "Mode 2".
 #: src/widgets/profile_row.rs
-msgid "per-mode, mode {mode}"
-msgstr "分模式，模式 {mode}"
+msgid "showing {mode}"
+msgstr "显示{mode}"
 
 #: src/widgets/profile_row.rs
 msgid "made by a newer GX52"
@@ -1717,18 +1741,19 @@ msgid "GX52 profiles"
 msgstr "GX52 配置文件"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "使用单一设置？"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "在每个模式中使用相同的设置？"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
-msgstr "“{name}”将保留模式 1 的设置。模式 2 和模式 3 的设置将被丢弃。"
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
+msgstr ""
+"“{name}”将在每个模式中使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "使用单一设置(_U)"
+msgid "_Use Mode 1’s Settings"
+msgstr "使用模式 1 的设置(_U)"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

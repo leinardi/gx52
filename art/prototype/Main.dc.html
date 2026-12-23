@@ -33,24 +33,24 @@ body{margin:0}
 .gx-prow.is-drop-before{box-shadow:inset 0 2px 0 0 var(--accent-bg-color)}
 .gx-prow.is-drop-after{box-shadow:inset 0 -2px 0 0 var(--accent-bg-color)}
 .gx-prow.is-dragging{opacity:.45}
-.gx-pmain{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:start;border-radius:6px;cursor:default}
+.gx-pmain{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:start;border-radius:6px;cursor:default}
 .gx-pmain:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:-2px}
+.gx-ptext .gx-pname{flex:none}
 .gx-pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gx-drag{width:14px;flex:none;display:flex;justify-content:center;color:var(--dimmed-fg-color);cursor:grab;visibility:hidden}
 .gx-prow:hover .gx-drag,.gx-prow:focus-within .gx-drag{visibility:visible}
 .gx-drag.is-none{cursor:default;visibility:hidden !important}
 .gx-dot{width:7px;height:7px;border-radius:50%;flex:none;background:transparent}
 .gx-dot.is-on{background:var(--accent-bg-color)}
-.gx-badges{display:flex;gap:2px;flex:none}
-.gx-badge{font-size:10px;font-weight:700;min-width:15px;height:16px;line-height:16px;text-align:center;border-radius:5px;background:var(--button-bg-color);color:var(--dimmed-fg-color)}
-.gx-badge.is-current{background:var(--accent-bg-color);color:var(--accent-fg-color)}
+.gx-ptext{flex:1;min-width:0;display:flex;flex-direction:column}
+.gx-psub{display:flex;min-width:0;white-space:pre;font-size:12px;line-height:1.3;color:var(--dimmed-fg-color)}
 .gx-rename{flex:1;display:flex;flex-direction:column;gap:4px;padding:2px 3px 4px 6px;min-width:0}
 .gx-rename-err{color:var(--error-color)}
 .gx-footer{display:flex;align-items:center;gap:12px;padding:10px 18px;min-height:58px;box-sizing:border-box}
 .gx-footer-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .gx-footer-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gx-footer-sub{display:flex;align-items:center;gap:5px;min-width:0}
-.gx-footer-subtext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-footer-subtext{min-width:0;overflow-wrap:anywhere}
 .gx-footer-sub .gx-warnicon{display:inline-flex;flex:none;opacity:1}
 .gx-sdot{width:10px;height:10px;border-radius:50%;flex:none;box-sizing:border-box}
 .gx-sdot.is-green{background:var(--success-bg-color)}
@@ -58,8 +58,17 @@ body{margin:0}
 .gx-sdot.is-grey{border:2px solid var(--dimmed-fg-color)}
 .gx-footer .gx-warnicon{color:var(--warning-color)}
 .gx-page{box-sizing:border-box;padding:24px 12px 36px;display:flex;flex-direction:column;gap:24px}
-.gx-modebar{display:flex;flex-direction:column;gap:6px}
-.gx-modebar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gx-modebar{display:flex;flex-direction:column;gap:12px}
+.gx-modebar-row{display:flex;align-items:center;gap:6px}
+.gx-modebar-toggles{flex:1;min-width:0}
+.gx-mt{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;max-width:100%}
+.gx-mt-name{display:flex;min-width:0;max-width:100%;font-size:12.5px;font-weight:400;white-space:pre}
+.gx-mt-head{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gx-mt-tail{flex:none}
+.is-narrow .gx-mt{flex-direction:column;align-items:center;gap:0;line-height:1.2}
+.is-narrow .gx-modebar-toggles .adw-toggle{height:40px;padding:0 5px}
+.gx-modebar-toggles .adw-toggle-group{width:100%;box-sizing:border-box}
+.gx-shared{margin:0;text-align:center}
 .gx-cards{display:flex;flex-wrap:wrap;gap:12px}
 .gx-ledcard{flex:1 1 190px;padding:12px 18px 18px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
 .gx-ledgrid{display:grid;gap:14px 18px;justify-content:center;grid-template-columns:repeat(2,64px)}
@@ -237,10 +246,10 @@ body{margin:0}
                             <span class="{{r.dragCls}}" aria-hidden="true"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1.3"></circle><circle cx="6" cy="2" r="1.3"></circle><circle cx="2" cy="7" r="1.3"></circle><circle cx="6" cy="7" r="1.3"></circle><circle cx="2" cy="12" r="1.3"></circle><circle cx="6" cy="12" r="1.3"></circle></g></svg></span>
                             <button class="gx-pmain" aria-current="{{r.ariaCurrent}}" aria-label="{{r.aria}}" title="{{r.tip}}" onClick="{{r.select}}">
                               <span class="{{r.dotCls}}" aria-hidden="true"></span>
-                              <span class="gx-pname">{{r.name}}</span>
-                              <sc-if value="{{r.perMode}}" hint-placeholder-val="{{ false }}">
-                                <span class="gx-badges" aria-hidden="true"><sc-for list="{{r.badges}}" as="b" hint-placeholder-count="3"><span class="{{b.cls}}">{{b.n}}</span></sc-for></span>
-                              </sc-if>
+                              <span class="gx-ptext">
+                                <span class="gx-pname">{{r.name}}</span>
+                                <sc-if value="{{r.perMode}}" hint-placeholder-val="{{ false }}"><span class="gx-psub"><span class="gx-mt-head">{{r.modeHead}}</span><span class="gx-mt-tail">{{r.modeTail}}</span></span></sc-if>
+                              </span>
                               <sc-if value="{{r.failed}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Adw.Icon" name="dialog-warning"></x-import></sc-if>
                             </button>
                             <x-import component-from-global-scope="Adw.MenuButton" icon="view-more" variant="flat" tooltip="{{r.menuTip}}" menu="{{r.menu}}" actions="{{r.actions}}" open="{{r.menuOpen}}" on-open-change="{{r.onMenuOpenChange}}" popup-halign="end"></x-import>
@@ -386,13 +395,18 @@ body{margin:0}
                   <x-import component-from-global-scope="Adw.ToolbarView" top="{{editorTop}}" bottom="{{editorBottom}}">
                     <x-import component-from-global-scope="Adw.Clamp" max-width="{{clampW}}">
                       <div class="gx-page">
-                        <sc-if value="{{showModeBar}}" hint-placeholder-val="{{ false }}">
+                        <sc-if value="{{showModeBar}}" hint-placeholder-val="{{ true }}">
                           <div class="gx-modebar">
-                            <div class="gx-modebar-row">
-                              <span class="heading">Editing mode</span>
-                              <x-import component-from-global-scope="Adw.ToggleGroup" items="{{modeItems}}" selected="{{editModeIdx}}" on-select="{{onEditMode}}" label="Editing mode"></x-import>
-                            </div>
-                            <span class="caption dimmed">The mode selector on the stick picks the mode.</span>
+                            <x-import component-from-global-scope="Adw.PreferencesGroup">
+                              <x-import component-from-global-scope="Adw.SwitchRow" title="Separate Settings for Each Mode" subtitle="{{modeBar.subtitle}}" active="{{modeBar.switchOn}}" on-toggle="{{modeBar.onToggle}}"></x-import>
+                            </x-import>
+                            <sc-if value="{{modeBar.perMode}}" hint-placeholder-val="{{ true }}">
+                              <div class="{{modeBar.rowCls}}">
+                                <div class="gx-modebar-toggles"><x-import component-from-global-scope="Adw.ToggleGroup" items="{{modeBar.items}}" selected="{{editModeIdx}}" on-select="{{onEditMode}}" label="Mode to show and edit" homogeneous="{{yes}}" can-shrink="{{yes}}"></x-import></div>
+                                <sc-if value="{{modeBar.canName}}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Adw.Button" icon="document-edit" tooltip="Name Modes" variant="flat" on-click="{{modeBar.nameModes}}"></x-import></sc-if>
+                              </div>
+                            </sc-if>
+                            <span class="gx-sr" aria-live="polite">{{modeBar.announce}}</span>
                           </div>
                         </sc-if>
 
@@ -475,6 +489,12 @@ body{margin:0}
                                   </x-import>
                                 </x-import>
                               </sc-if>
+                              <sc-if value="{{lr.isMode}}" hint-placeholder-val="{{ false }}">
+                                <x-import component-from-global-scope="Adw.EntryRow" title="{{lr.modeRow.title}}" value="{{lr.modeRow.value}}" status="{{lr.modeRow.status}}" suffix="{{lr.modeRow.suffix}}" on-change="{{lr.modeRow.onChange}}"></x-import>
+                              </sc-if>
+                              <sc-if value="{{lr.modeOnlyHere}}" hint-placeholder-val="{{ false }}">
+                                <x-import component-from-global-scope="Adw.ButtonRow" title="{{lr.useInAllText}}" on-activate="{{lr.useInAll}}"></x-import>
+                              </sc-if>
                             </sc-for>
                           </x-import>
                           <x-import component-from-global-scope="Adw.PreferencesGroup">
@@ -491,6 +511,7 @@ body{margin:0}
                         </sc-if>
 
                         <sc-if value="{{vClocks}}" hint-placeholder-val="{{ false }}">
+                          <sc-if value="{{modeBar.perMode}}" hint-placeholder-val="{{ false }}"><p class="gx-shared dimmed">All modes share the clocks and the date format.</p></sc-if>
                           <x-import component-from-global-scope="Adw.PreferencesGroup" title="Clock 1" description="{{clk.c1desc}}">
                             <x-import component-from-global-scope="Adw.ActionRow" title="Source">
                               <x-import component-from-global-scope="Adw.Slot" name="suffix"><x-import component-from-global-scope="Adw.ToggleGroup" items="{{c1Items}}" selected="{{clk.c1sel}}" on-select="{{onC1Source}}" label="Clock 1 source" valign="center"></x-import></x-import>
@@ -540,6 +561,16 @@ body{margin:0}
                             </div>
                             <span class="caption dimmed gx-center-text" aria-live="polite">{{names.previewNote}}</span>
                           </div>
+                          <sc-if value="{{modeBar.perMode}}" hint-placeholder-val="{{ false }}">
+                            <x-import component-from-global-scope="Adw.PreferencesGroup" title="Mode Names" description="{{modeNames.desc}}">
+                              <sc-for list="{{modeNames.rows}}" as="r" hint-placeholder-count="3">
+                                <x-import component-from-global-scope="Adw.EntryRow" id="{{r.id}}" title="{{r.title}}" value="{{r.value}}" status="{{r.status}}" suffix="{{r.suffix}}" on-change="{{r.onChange}}"></x-import>
+                              </sc-for>
+                              <sc-if value="{{modeNames.notShown}}" hint-placeholder-val="{{ false }}">
+                                <x-import component-from-global-scope="Adw.ActionRow" icon="dialog-information" title="{{modeNames.notShownText}}" subtitle="Choose “Mode name” for one of its lines" navigation="{{yes}}" on-activate="{{names.goToLines}}"></x-import>
+                              </sc-if>
+                            </x-import>
+                          </sc-if>
                           <sc-if value="{{names.noLastLine}}" hint-placeholder-val="{{ false }}">
                             <x-import component-from-global-scope="Adw.PreferencesGroup">
                               <x-import component-from-global-scope="Adw.ActionRow" icon="dialog-information" title="Names aren’t shown on the MFD" subtitle="{{names.noLastLineText}}">
@@ -653,7 +684,7 @@ body{margin:0}
 
         <x-import component-from-global-scope="Adw.ShortcutsDialog" open="{{shortcutsOpen}}" on-close="{{closeShortcuts}}">
           <x-import component-from-global-scope="Adw.ShortcutsSection" title="Profiles">
-            <x-import component-from-global-scope="Adw.ShortcutsItem" title="New Single Profile" accelerator="{{acc.newp}}"></x-import>
+            <x-import component-from-global-scope="Adw.ShortcutsItem" title="New Profile" accelerator="{{acc.newp}}"></x-import>
             <x-import component-from-global-scope="Adw.ShortcutsItem" title="Import Profile" accelerator="{{acc.imp}}"></x-import>
             <x-import component-from-global-scope="Adw.ShortcutsItem" title="Export the Selected Profile" accelerator="{{acc.exp}}"></x-import>
             <x-import component-from-global-scope="Adw.ShortcutsItem" title="Rename the Selected Profile" accelerator="F2"></x-import>
@@ -762,7 +793,7 @@ body{margin:0}
         <x-import component-from-global-scope="Adw.ActionRow" title="Style">
           <x-import component-from-global-scope="Adw.Slot" name="suffix"><x-import component-from-global-scope="Adw.ToggleGroup" items="{{themeItems}}" selected="{{themeIdx}}" on-select="{{onTheme}}" label="Style" valign="center"></x-import></x-import>
         </x-import>
-        <x-import component-from-global-scope="Adw.SwitchRow" title="Narrow Window" subtitle="360 × 720 px: the sidebar collapses" active="{{narrow}}" on-toggle="{{onNarrow}}"></x-import>
+        <x-import component-from-global-scope="Adw.ComboRow" title="Window Size" subtitle="Narrow collapses the sidebar" items="{{winSizeItems}}" selected="{{winSize}}" on-select="{{onWinSize}}"></x-import>
       </x-import>
     </div>
   </aside>
@@ -789,6 +820,9 @@ var SG_STATES = ['off', 'on'], SG_LABELS = ['Off', 'On'];
 var STATE_LABEL = { off: 'Off', on: 'On', green: 'Green', red: 'Red', amber: 'Amber' };
 var LINE_SOURCES = ['text', 'profile_name', 'last_button', 'empty'];
 var LINE_LABELS = ['Custom text', 'Profile name', 'Last button', 'Empty'];
+/* "Mode name" is offered only on a per-mode profile: a Single profile has no mode to name. */
+var LINE_SOURCES_PM = ['text', 'profile_name', 'mode_name', 'last_button', 'empty'];
+var LINE_LABELS_PM = ['Custom text', 'Profile name', 'Mode name', 'Last button', 'Empty'];
 var DATE_FORMATS = ['dd-mm-yy', 'mm-dd-yy', 'yy-mm-dd'];
 var DATE_LABELS = ['DD-MM-YY', 'MM-DD-YY', 'YY-MM-DD'];
 var DEV_NAMES = { 'x52-pro': 'X52 Pro', 'x52': 'X52' };
@@ -849,6 +883,20 @@ function fitMfdText(prev, next) {
 }
 /* A whitespace-only name counts as empty. */
 function isNamed(v) { return !!(v && String(v).trim()); }
+/* Mode names: optional, at most 16 MFD bytes like every other MFD text, so a line never cuts them. */
+function modeNameOf(p, n) { var m = p && p.kind === 'per_mode' && p.modes[n - 1]; return m && isNamed(m.modeName) ? m.modeName.trim() : ''; }
+function modeLabel(p, n) { return modeNameOf(p, n) || 'Mode ' + n; }
+/* On the MFD an unnamed mode shows the translated "Mode 2"; when the MFD character set lacks any of its characters
+   (they would show as "?") or it is over 16 bytes, it shows the English text instead. */
+function mfdModeLabel(p, n) { var x = modeLabel(p, n); return modeNameOf(p, n) || (convert(x).chars.length <= 16 && !convert(x).reps.some(function (r) { return / → \?$/.test(r); })) ? x : 'Mode ' + n; }
+function modeFull(p, n) { var x = modeNameOf(p, n); return 'Mode ' + n + (x ? ' · ' + x : ''); }
+/* Per-mode to Single keeps mode 1. Single has no mode names, so a "Mode name" line keeps the text it showed as custom
+   text; the fallback "Mode 1" would be wrong at the other selector positions, so an unnamed mode leaves the line empty. */
+function toSingle(c) {
+  var m = c.modes[0], name = modeNameOf(c, 1);
+  m.lines = m.lines.map(function (l) { return l.source !== 'mode_name' ? l : name ? L('text', name) : L('empty', l.text); });
+  delete m.modeName; c.kind = 'single'; c.modes = [m];
+}
 var HOLD_OPTIONS = (function () {
   var o = [];
   BUTTONS.forEach(function (b) { if (b[0] < 715 || b[0] > 717) o.push({ code: b[0], name: b[1] }); });
@@ -934,9 +982,9 @@ function uid() { _n += 1; return 'f' + Math.random().toString(16).slice(2, 10) +
 function seedProfiles() {
   var def = P('x52-pro-default', 'Default', 'single', [MS(128, 128, builtinLeds(), [L('text', 'GX52'), L('profile_name'), L('last_button')])], null, 'yy-mm-dd', { isDefault: true });
   var dcs = P('6f1c2a90-4b7e-4d2a-9e51-0c3a7b1d2e44', 'DCS World', 'per_mode', [
-    MS(64, 96, leds('on', 'on', 'green', 'green', 'red', 'red', 'amber', 'amber', 'amber', 'green', 'off'), [L('text', 'GX52'), L('last_button'), L('profile_name')], { names: { 294: 'Gear', 295: 'Emerg. Lights', 707: 'Flaps up', 709: 'Flaps down' } }),
-    MS(96, 112, leds('on', 'off', 'red', 'red', 'red', 'red', 'red', 'red', 'red', 'red', 'amber'), [L('text', 'MASTER ARM'), L('profile_name'), L('last_button')], { shift: true, names: { 289: 'Gun', 290: 'Missile', 291: 'Bomb', 295: 'Chaff/Flare', 302: 'Gun burst' } }),
-    MS(48, 80, leds('off', 'on', 'amber', 'amber', 'green', 'green', 'green', 'off', 'off', 'amber', 'green'), [L('text', 'GEAR / FLAPS'), L('profile_name'), L('last_button')], { blink: true, names: { 294: 'Gear', 718: 'Wheel brakes', 707: 'Flaps up', 709: 'Flaps down' } })
+    MS(64, 96, leds('on', 'on', 'green', 'green', 'red', 'red', 'amber', 'amber', 'amber', 'green', 'off'), [L('mode_name'), L('last_button'), L('profile_name')], { modeName: 'Navigation', names: { 294: 'Gear', 295: 'Emerg. Lights', 707: 'Flaps up', 709: 'Flaps down' } }),
+    MS(96, 112, leds('on', 'off', 'red', 'red', 'red', 'red', 'red', 'red', 'red', 'red', 'amber'), [L('mode_name'), L('profile_name'), L('last_button')], { modeName: 'Air-to-ground', shift: true, names: { 289: 'Gun', 290: 'Missile', 291: 'Bomb', 295: 'Chaff/Flare', 302: 'Gun burst' } }),
+    MS(48, 80, leds('off', 'on', 'amber', 'amber', 'green', 'green', 'green', 'off', 'off', 'amber', 'green'), [L('mode_name'), L('profile_name'), L('last_button')], { modeName: 'Landing', blink: true, names: { 294: 'Gear', 718: 'Wheel brakes', 707: 'Flaps up', 709: 'Flaps down' } })
   ], [{ source: 'local', h24: true }, { type: 'zone', zone: 'Europe/Rome', offset: 60, h24: true }, { type: 'offset', zone: 'Asia/Kathmandu', offset: 345, h24: false }], 'dd-mm-yy');
   var elite = P('b2e4c8d1-7a3f-4e90-8c21-5d6f7a8b9c0d', 'Elite Dangerous', 'single', [
     MS(96, 112, leds('on', 'on', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'green'), [L('text', 'o7 CMDR'), L('last_button'), L('profile_name')], { names: { 290: 'Boost', 291: 'FSD', 294: 'Landing gear', 295: 'Cargo scoop', 'pov1-up': 'Pips: SYS', 'pov1-left': 'Pips: ENG', 'pov1-right': 'Pips: WEP' } })
@@ -962,7 +1010,7 @@ class Component extends DCLogic {
     super(props);
     var self = this;
     this.state = {
-      theme: 'light', narrow: false, showContent: true,
+      theme: 'light', narrow: false, winSize: 0, showContent: true,
       connected: true, devType: 'x52-pro', lastType: 'x52-pro', permission: true, x52d: false,
       mode: 2, editMode: 2, holdCode: 289, holding: false, moveAxes: true, t: 0, now: Date.now(),
       profiles: seedProfiles(), active: { 'x52-pro': '6f1c2a90-4b7e-4d2a-9e51-0c3a7b1d2e44', 'x52': 'x52-default' }, viewId: null,
@@ -984,7 +1032,7 @@ class Component extends DCLogic {
      'onAlertResponse', 'closeDetails', 'closeX52d', 'closeTz', 'closePrefs', 'closeShortcuts', 'closeAbout',
      'onRunBg', 'onStartLogin', 'onFindToggle', 'cancelFind', 'openLoginHelp', 'onPrefsSub', 'turnOnLoginElsewhere', 'onBgPerm', 'simulateLoginStart', 'retryLogin', 'onMouse', 'onSpeed', 'onCurve', 'onDeadzone', 'onInvert', 'openUinputHelp',
      'onToastAction', 'dismissToast', 'showWindow', 'onDevice', 'onPermission', 'onX52d', 'forgetDevice', 'onStickMode', 'onHoldPick', 'onHolding', 'onMoveAxes',
-     'import07Ok', 'import07Problems', 'import07Deferred', 'addDamaged', 'addNewer', 'startImport', 'importWrongType', 'importNewer', 'onUinput', 'onTrayHost', 'onTheme', 'onNarrow',
+     'import07Ok', 'import07Problems', 'import07Deferred', 'addDamaged', 'addNewer', 'startImport', 'importWrongType', 'importNewer', 'onUinput', 'onTrayHost', 'onTheme', 'onWinSize',
      'onTzQuery'].forEach(function (n) { self[n] = self[n].bind(self); });
     this._lastFocused = null;
   }
@@ -1041,11 +1089,22 @@ class Component extends DCLogic {
   /* ---------- toasts ---------- */
   showToast(t) {
     var self = this; clearTimeout(this._tt);
-    this.setState({ toast: { title: t.title, actionLabel: t.actionLabel, action: t.action, n: Date.now() } });
+    this.setState({ toast: { title: t.title, actionLabel: t.actionLabel, action: t.action, valid: t.valid, n: Date.now() } });
     this._tt = setTimeout(function () { self.dismissToast(); }, t.timeout || 5000);
   }
   dismissToast() { clearTimeout(this._tt); this.setState({ toast: null, removed: null }); }
-  onToastAction() { var t = this.state.toast; clearTimeout(this._tt); this.setState({ toast: null }); if (t && t.action) t.action(); }
+  onToastAction() { var t = this.state.toast; clearTimeout(this._tt); this.setState({ toast: null }); if (t && t.action && (!t.valid || t.valid())) t.action(); }
+  /* An Undo with a `valid` test is withdrawn, toast and all, as soon as the test fails. */
+  componentDidUpdate() { var t = this.state.toast; if (t && t.valid && !t.valid()) this.dismissToast(); }
+  /* True while this profile is the one shown in the editor and its kind and mode settings are as they are now. */
+  undoGuard(id) {
+    var self = this, sig = function () { var p = self.find(id); return p ? JSON.stringify([p.kind, p.modes]) : ''; }, was = null;
+    return function () {
+      var s = self.state, inf = self.info(s), now = sig();
+      if (was === null) was = now;
+      return s.page === 'profile' && !!inf.view && inf.view.id === id && now === was;
+    };
+  }
   copy(text) { try { navigator.clipboard.writeText(text); } catch (e) {} this.showToast({ title: 'Copied to clipboard' }); }
   copyUdevRule() { this.copy(UDEV_RULE); }
   copyUdevCmd() { this.copy(UDEV_CMD); }
@@ -1055,7 +1114,7 @@ class Component extends DCLogic {
   openAlert(kind, data) {
     var a;
     if (kind === 'remove') a = { heading: 'Remove “' + data.name + '”?', body: data.failed ? 'The profile file is deleted from your profiles folder.' : 'The profile and all its settings are removed.', responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'remove', label: 'Remove', appearance: 'destructive' }], def: 'cancel', close: 'cancel' };
-    if (kind === 'single') a = { heading: 'Use Single Settings?', body: 'Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 will be removed.', responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'single', label: 'Use Single Settings', appearance: 'destructive' }], def: 'cancel', close: 'cancel' };
+    if (kind === 'single') a = { heading: 'Use the Same Settings in Every Mode?', body: data.name1 ? 'The settings of mode 1, “' + data.name1 + '”, will be used in every mode. The settings of modes 2 and 3 and all mode names will be removed.' : 'Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 will be removed' + (data.named ? ', with their names.' : '.'), responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'single', label: 'Use Mode 1’s Settings', appearance: 'destructive' }], def: 'cancel', close: 'cancel' };
     if (kind === 'import') a = { heading: 'Import “Falcon BMS”?', body: 'Some values in “Falcon BMS.toml” are not valid. They will be replaced with the default values:', list: ['LED brightness 200 is above 128: set to 128', 'MFD line 2 is longer than 16 characters: set to empty', 'Clock 3 zone “Mars/Olympus_Mons” is unknown: set to UTC+08:00'], responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'import', label: 'Import', appearance: 'suggested' }], def: 'import', close: 'cancel' };
     if (kind === 'wrongType') a = { heading: 'Can’t Import This Profile', body: '“Hornet.toml” is a profile for the ' + data.other + ', not for the ' + data.here + '. Profiles apply to one model only.', responses: [{ id: 'close', label: 'Close' }], def: 'close', close: 'close' };
     if (kind === 'newerFile') a = { heading: 'Can’t Import This Profile', body: '“Space Shuttle.toml” was made by GX52 1.1, a newer version than this one (1.0.0). Update GX52 to import it.', responses: [{ id: 'close', label: 'Close' }], def: 'close', close: 'close' };
@@ -1066,7 +1125,7 @@ class Component extends DCLogic {
     var kind = this.state.alertKind, data = this.state.alertData;
     this.setState({ alertOpen: false, alertKind: null });
     if (kind === 'remove' && id === 'remove') this.doRemove(data.id);
-    if (kind === 'single' && id === 'single') this.updateProfile(data.id, function (c) { c.kind = 'single'; c.modes = [c.modes[0]]; });
+    if (kind === 'single' && id === 'single') this.updateProfile(data.id, toSingle);
     if (kind === 'import' && id === 'import') this.doImportFile();
   }
 
@@ -1077,7 +1136,9 @@ class Component extends DCLogic {
     var inf = this.info(this.state);
     if (p.status !== 'ok') { this.setState({ viewId: id, page: 'profile', showContent: true, ledPopOpen: false }); return; }
     var active = Object.assign({}, this.state.active); active[inf.ty] = id;
-    this.setState({ active: active, viewId: null, page: 'profile', showContent: true, ledPopOpen: false, editMode: this.state.mode });
+    this.setState({ active: active, viewId: null, page: 'profile', showContent: true, ledPopOpen: false,
+      /* another profile starts at the selector; going back to the active one keeps the mode picked in the editor */
+      editMode: inf.active && inf.active.id === id ? this.state.editMode : this.state.mode });
   }
   newProfile(kind) {
     var self = this, s = this.state, ty = this.typeOf(s); if (!ty) return;
@@ -1136,8 +1197,14 @@ class Component extends DCLogic {
   }
   toggleKind(id) {
     var p = this.find(id); if (!p) return;
-    if (p.kind === 'single') this.updateProfile(id, function (c) { c.kind = 'per_mode'; c.modes = [clone(c.modes[0]), clone(c.modes[0]), clone(c.modes[0])]; });
-    else this.openAlert('single', { id: id });
+    if (p.kind === 'single') {
+      var self = this, before = clone(p.modes);
+      this.updateProfile(id, function (c) { c.kind = 'per_mode'; c.modes = [clone(c.modes[0]), clone(c.modes[0]), clone(c.modes[0])]; });
+      /* Undo only for the profile being shown, and only until its settings are edited: it can never discard an edit. For another
+         profile (from its row menu) nothing is lost without it, as switching back keeps mode 1, the same settings. */
+      if (this.selectedId() !== id || this.state.page !== 'profile') this.showToast({ title: 'Settings copied to all three modes' });
+      else this.showToast({ title: 'Settings copied to all three modes', actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.kind = 'single'; c.modes = before; }); } });
+    } else this.openAlert('single', { id: id, name1: modeNameOf(p, 1), named: !!(modeNameOf(p, 2) || modeNameOf(p, 3)) });
   }
   askRemove(id) { var p = this.find(id); if (!p || p.isDefault) return; this.openAlert('remove', { id: id, name: p.name, failed: p.status !== 'ok' }); }
   doRemove(id) {
@@ -1343,7 +1410,7 @@ class Component extends DCLogic {
   onPermission(v) { this.setState(function (s) { var r = { permission: v }; if (v && s.connected) { r.lastType = s.devType; r.fullGuide = false; } return r; }); }
   onX52d(v) { this.setState({ x52d: v }); }
   forgetDevice() { this.setState({ lastType: null, connected: false, fullGuide: false, page: 'profile', viewId: null }); }
-  onStickMode(i) { this.setState({ mode: i + 1, editMode: i + 1 }); }
+  onStickMode(i) { if (i + 1 !== this.state.mode) this.setState({ mode: i + 1, editMode: i + 1, ledPopOpen: false }); }
   holdList() { return holdOptionsFor(this.typeOf(this.state) || 'x52-pro'); }
   heldOption() { var l = this.holdList(), c = this.state.holdCode; for (var i = 0; i < l.length; i++) if (l[i].code === c) return l[i]; return l[0]; }
   onHoldPick(i) { var o = this.holdList()[i]; if (!o) return; this.setState({ holdCode: o.code }); if (this.state.holding) this.pressed(o); }
@@ -1365,8 +1432,11 @@ class Component extends DCLogic {
     var g = groupOf(code); if (!g) return;
     var open = Object.assign({}, this.state.namesOpen); open[g.key] = true;
     this.setState({ findMode: false, namePreview: code, namesOpen: open, view: 'names', page: 'profile', viewId: null });
+    this.focusRow('name-' + code);
+  }
+  focusRow(id) {
     setTimeout(function () {
-      var el = document.getElementById('name-' + code); if (!el) return;
+      var el = document.getElementById(id); if (!el) return;
       try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
       var text = el.querySelector('input, [role="textbox"]');
       /* the row draws its text until it gets focus, then shows its input */
@@ -1374,6 +1444,17 @@ class Component extends DCLogic {
       var tries = 0;
       (function focusInput() { var i = el.querySelector('input'); if (i) { i.focus(); return; } if (tries++ < 10) setTimeout(focusInput, 40); })();
     }, 180);
+  }
+  nameModes() { this.setState({ view: 'names', ledPopOpen: false }); this.focusRow('modename-' + this.state.editMode); }
+  setModeName(n, v) {
+    var inf = this.info(this.state); if (!inf.view) return;
+    this.updateProfile(inf.view.id, function (c) { var m = c.modes[n - 1]; if (m) m.modeName = fitMfdText(m.modeName || '', v); });
+  }
+  modeNameInAll(idx) {
+    var self = this, inf = this.info(this.state); if (!inf.view) return;
+    var id = inf.view.id, before = inf.view.modes.map(function (m) { return m.lines[idx].source; });
+    this.updateProfile(id, function (c) { c.modes.forEach(function (m) { m.lines[idx].source = 'mode_name'; }); });
+    this.showToast({ title: 'Mode name shown in every mode', actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.modes.forEach(function (m, i) { if (before[i]) m.lines[idx].source = before[i]; }); }); } });
   }
   onFindToggle(v) { this.setState({ findMode: v }); }
   cancelFind() { this.setState({ findMode: false }); }
@@ -1385,21 +1466,25 @@ class Component extends DCLogic {
   }
   copyNamesFrom(mode) {
     var self = this, inf = this.info(this.state); if (!inf.view) return;
+    /* Undo goes back to the profile and mode the names were changed in, whatever mode is shown by then */
+    var id = inf.view.id, idx = inf.msIdx;
     var before = clone((inf.view.modes[inf.msIdx] || {}).names || {}), src = clone((inf.view.modes[mode - 1] || {}).names || {});
     this.updateMS(function (m) { m.names = src; });
-    this.showToast({ title: 'Copied names from mode ' + mode, actionLabel: 'Undo', action: function () { self.updateMS(function (m) { m.names = before; }); } });
+    this.showToast({ title: 'Copied names from mode ' + mode, actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.modes[idx].names = before; }); } });
   }
   clearNames() {
     var self = this, inf = this.info(this.state); if (!inf.view) return;
+    /* Undo goes back to the profile and mode the names were changed in, whatever mode is shown by then */
+    var id = inf.view.id, idx = inf.msIdx;
     var before = clone((inf.view.modes[inf.msIdx] || {}).names || {});
     this.updateMS(function (m) { m.names = {}; });
-    this.showToast({ title: 'Custom names cleared', actionLabel: 'Undo', action: function () { self.updateMS(function (m) { m.names = before; }); } });
+    this.showToast({ title: 'Custom names cleared', actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.modes[idx].names = before; }); } });
   }
   onMoveAxes(v) { this.setState({ moveAxes: v }); }
   onUinput(v) { this.setState({ uinputOk: v }); }
   onTrayHost(v) { this.setState({ trayHost: v }); }
   onTheme(i) { this.setState({ theme: i === 1 ? 'dark' : 'light' }); }
-  onNarrow(v) { this.setState({ narrow: v, showContent: !v }); }
+  onWinSize(i) { this.setState({ winSize: i, narrow: i === 2, showContent: i !== 2 }); }
 
   /* ---------- render ---------- */
   renderVals() {
@@ -1420,7 +1505,7 @@ class Component extends DCLogic {
     if (!s.connected) status = { dotCls: 'gx-sdot is-grey', title: 'Not connected', sub: 'Waiting for an X52 or X52 Pro', warn: false };
     else if (!s.permission) status = { dotCls: 'gx-sdot is-red', title: devName, sub: 'No permission', warn: false };
     else if (s.x52d) status = { dotCls: 'gx-sdot is-green', title: devName, sub: 'x52d is running', warn: true };
-    else status = { dotCls: 'gx-sdot is-green', title: devName, sub: active && active.kind === 'per_mode' ? 'Connected · Mode ' + s.mode : 'Connected', warn: false };
+    else status = { dotCls: 'gx-sdot is-green', title: devName, sub: 'Connected · Selector\u00a0at\u00a0' + s.mode, warn: false };
     status.aria = 'Device: ' + status.title + ', ' + status.sub;
 
     /* main menu and + menu */
@@ -1430,9 +1515,7 @@ class Component extends DCLogic {
              { section: [{ label: 'Quit', action: 'app.quit', accel: '<Control>q' }] }],
       actions: { 'win.import': { enabled: !!ty, activate: function () { self.startImport(); } }, 'app.preferences': { activate: function () { self.setState({ prefsOpen: true }); } },
                  'win.shortcuts': { activate: function () { self.setState({ shortcutsOpen: true }); } }, 'app.about': { activate: function () { self.setState({ aboutOpen: true }); } }, 'app.quit': { activate: function () { self.quit(); } } } };
-    var plusMenu = { type: 'MenuButton', icon: 'list-add', tooltip: 'New Profile',
-      menu: [{ section: [{ label: 'New Single Profile', action: 'win.new-single', accel: '<Control>n' }, { label: 'New Per-Mode Profile', action: 'win.new-per-mode' }] }],
-      actions: { 'win.new-single': { activate: function () { self.newProfile('single'); } }, 'win.new-per-mode': { activate: function () { self.newProfile('per_mode'); } } } };
+    var plusButton = { type: 'Button', icon: 'list-add', tooltip: 'New Profile', onClick: function () { self.newProfile('single'); } };
 
     /* rows */
     var renameError = this.renameErr(s);
@@ -1449,7 +1532,7 @@ class Component extends DCLogic {
         actions['row.show'] = { activate: function () { self.showFile(); } };
       } else {
         menu = [{ section: [{ label: 'Rename', action: 'row.rename', accel: 'F2' }, { label: 'Duplicate', action: 'row.duplicate' }, { label: 'Export…', action: 'row.export', accel: '<Shift><Control>e' }] },
-                { section: [{ label: p.kind === 'single' ? 'Use Per-Mode Settings' : 'Use Single Settings', action: 'row.kind' }] }];
+                { section: [{ label: p.kind === 'single' ? 'Separate Settings for Each Mode' : 'Same Settings in Every Mode', action: 'row.kind' }] }];
         if (!p.isDefault) menu.push({ section: [{ label: 'Move Up', action: 'row.up' }, { label: 'Move Down', action: 'row.down' }] });
         if (!p.isDefault) menu.push({ section: [{ label: 'Remove', action: 'row.remove', accel: 'Delete' }] });
         actions['row.rename'] = { activate: function () { self.startRename(p.id); } };
@@ -1460,14 +1543,16 @@ class Component extends DCLogic {
         actions['row.down'] = { enabled: idx < list.length - 1, activate: function () { self.move(p.id, 1); } };
       }
       if (!p.isDefault) actions['row.remove'] = { activate: function () { self.askRemove(p.id); } };
-      var badges = [1, 2, 3].map(function (n) { return { n: String(n), cls: 'gx-badge' + (isActive && s.connected && s.mode === n ? ' is-current' : '') }; });
-      var aria = p.name + (p.kind === 'per_mode' ? ', per-mode' : '') + (isActive ? ', active' : '') + (failed ? (p.status === 'newer' ? ', made by a newer GX52' : ', failed to load') : '');
+      /* the mode being shown: the one picked in the editor, or else the selector's position */
+      var perMode = p.kind === 'per_mode' && !failed, showsMode = perMode && isActive && s.connected;
+      var modeText = !perMode ? '' : showsMode ? (modeNameOf(p, s.editMode) ? s.editMode + ' · ' + modeNameOf(p, s.editMode) : 'Mode ' + s.editMode) : '3 modes';
+      var aria = p.name + (perMode ? ', separate settings for each mode' : '') + (isActive ? ', active' : '') + (showsMode ? ', showing ' + modeFull(p, s.editMode).replace(' · ', ', ') : '') + (failed ? (p.status === 'newer' ? ', made by a newer GX52' : ', failed to load') : '');
       return {
-        id: p.id, name: p.name, cls: cls, perMode: p.kind === 'per_mode' && !failed, badges: badges, failed: failed,
+        id: p.id, name: p.name, cls: cls, perMode: perMode, modeHead: modeText.length > 12 ? modeText.slice(0, -4) : modeText, modeTail: modeText.length > 12 ? modeText.slice(-4) : '', failed: failed,
         renaming: s.renaming === p.id, notRenaming: s.renaming !== p.id,
         dotCls: 'gx-dot' + (isActive && !onProfilePage ? ' is-on' : '') + (isActive && s.viewId ? ' is-on' : ''),
         dragCls: 'gx-drag' + (p.isDefault ? ' is-none' : ''), draggable: !p.isDefault && s.renaming !== p.id,
-        ariaCurrent: isActive ? 'true' : 'false', aria: aria, tip: failed ? (p.status === 'newer' ? 'Made by a newer GX52' : 'This profile file is damaged') : p.name,
+        ariaCurrent: isActive ? 'true' : 'false', aria: aria, tip: failed ? (p.status === 'newer' ? 'Made by a newer GX52' : 'This profile file is damaged') : p.name + (modeText ? '\n' + (showsMode ? modeFull(p, s.editMode) : modeText) : ''),
         menu: menu, actions: actions, menuTip: 'Menu for “' + p.name + '”', menuOpen: s.menuOpen === p.id,
         onMenuOpenChange: function (o) { self.setState({ menuOpen: o ? p.id : null }); },
         select: function () { self.selectProfile(p.id); },
@@ -1539,12 +1624,22 @@ class Component extends DCLogic {
 
     /* MFD */
     /* the mode whose settings are on the device: the mode bar's pick on a per-mode profile (until the selector moves), else the selector */
+    var perModeView = !!(view && view.kind === 'per_mode' && view.modes);
+    var lineSources = perModeView ? LINE_SOURCES_PM : LINE_SOURCES;
+    function modeNameRow(n, id, title) {
+      var val = (view.modes[n - 1] || {}).modeName || '', cv = convert(val);
+      return { id: id, title: title, value: val, status: cv.reps.length ? 'warning' : undefined,
+        suffix: (cv.reps.length ? [{ type: 'Text', variant: 'caption', tone: 'warning', children: cv.reps.join(', '), valign: 'center' }] : []).concat(val ? [{ type: 'Text', variant: 'caption', dimmed: true, children: cv.chars.length + '/16', valign: 'center' }] : []),
+        onChange: function (v) { self.setModeName(n, v); } };
+    }
+    var modeLineIdx = -1; for (var mx = 0; mx < 3; mx++) if (perModeView && modeLineIdx < 0 && m.lines[mx] && m.lines[mx].source === 'mode_name') modeLineIdx = mx;
     var lineChars = [], lineRows = [];
     var mfdLinesText = [];
     for (var li = 0; li < 3; li++) {
       var ln = m.lines[li] || L('empty'), raw = '';
       if (ln.source === 'text') raw = ln.text;
       else if (ln.source === 'profile_name') raw = active ? active.name : '';
+      else if (ln.source === 'mode_name' && perModeView) raw = mfdModeLabel(view, s.editMode);
       else if (ln.source === 'last_button') raw = lastBtn;
       var cv = convert(raw), shown = cv.chars.slice(0, 16);
       mfdLinesText.push(shown.join('').trim());
@@ -1553,11 +1648,15 @@ class Component extends DCLogic {
       (function (idx, ln) {
         var tc = convert(ln.text), n = tc.chars.length;
         lineRows.push({
-          title: 'Line ' + (idx + 1), sel: LINE_SOURCES.indexOf(ln.source) < 0 ? LINE_SOURCES.indexOf('empty') : LINE_SOURCES.indexOf(ln.source), isText: ln.source === 'text',
+          title: 'Line ' + (idx + 1), sel: lineSources.indexOf(ln.source) < 0 ? lineSources.indexOf('empty') : lineSources.indexOf(ln.source),
+          isMode: idx === modeLineIdx, modeRow: idx === modeLineIdx ? modeNameRow(s.editMode, '', 'Name of mode ' + s.editMode + ' (optional)') : {},
+          modeOnlyHere: idx === modeLineIdx && view.modes.some(function (x) { return x.lines[idx].source !== 'mode_name'; }),
+          useInAllText: 'Show the Mode Name in Every Mode', useInAll: function () { self.modeNameInAll(idx); },
+          isText: ln.source === 'text',
           textTitle: 'Line ' + (idx + 1) + ' text', text: ln.text, status: tc.reps.length ? 'warning' : undefined,
           hasReps: tc.reps.length > 0, reps: tc.reps.join(', '), repsTip: 'These characters are not on the MFD and are shown as their replacement',
           count: n + '/16', countCls: 'caption numeric dimmed', countAria: n + ' of 16 bytes on the MFD',
-          onSelect: function (i) { self.setLine(idx, { source: LINE_SOURCES[i] }); },
+          onSelect: function (i) { self.setLine(idx, { source: lineSources[i] }); },
           /* each character converts to one MFD byte, so stop accepting input at 16 */
           onText: function (v) { self.setLine(idx, { text: fitMfdText(ln.text, v) }); }
         });
@@ -1567,12 +1666,11 @@ class Component extends DCLogic {
     var bl = m.mfdB === 0 ? 0 : m.mfdB <= 40 ? 1 : m.mfdB <= 90 ? 2 : 3;
     var mfdTime = view ? clockTime(view, mfdClockIdx, now) : '';
     var mfdDateStr = view ? mfdDate(view, now) : '';
-    var shownMode = active && active.kind === 'per_mode' ? s.editMode : s.mode;
     var timeParts = mfdTime.split(' ');
     var mfd = { cls: 'gx-mfd bl-' + bl, lines: lineChars, time: timeParts[0], ampm: timeParts[1] || '', date: mfdDateStr, dateShown: s.mfdClockFlash ? ' ' + (mfdClockIdx + 1) + '      ' : mfdDateStr,
-      modes: [1, 2, 3].map(function (n) { return { n: String(n), cls: 'gx-mfd-modenum' + (s.connected && n === shownMode ? '' : ' is-ghost') }; }),
+      modes: [1, 2, 3].map(function (n) { return { n: String(n), cls: 'gx-mfd-modenum' + /* the device lights the selector's position itself, whatever mode is picked in the editor */ (s.connected && n === s.mode ? '' : ' is-ghost') }; }),
       shiftCls: 'gx-mfd-shift' + (isPro && m.shift ? '' : ' is-ghost'),
-      aria: 'Simulated MFD: mode ' + shownMode + (isPro && m.shift ? ', SHIFT on' : '') + '; ' + mfdLinesText.map(function (t) { return t || 'blank'; }).join(', ') + '; clock ' + (mfdClockIdx + 1) + ' ' + mfdTime + ', date ' + mfdDateStr };
+      aria: 'Simulated MFD: ' + (s.connected ? 'mode ' + s.mode : 'no mode lit') + (isPro && m.shift ? ', SHIFT on' : '') + '; ' + mfdLinesText.map(function (t) { return t || 'blank'; }).join(', ') + '; clock ' + (mfdClockIdx + 1) + ' ' + mfdTime + ', date ' + mfdDateStr };
 
     /* clocks */
     var clk = { c1desc: '', c1sel: 0, c1h24: true, others: [], dateSel: 0 };
@@ -1651,7 +1749,6 @@ class Component extends DCLogic {
     var testSr = 'Buttons pressed: ' + (pressed.length ? pressed.join(', ') : 'none') + '. Mode ' + s.mode + '.';
 
     /* names view */
-    var perModeView = !!(view && view.kind === 'per_mode');
     var modeWord = perModeView ? 'mode ' + s.editMode : 'this profile';
     var customCount = Object.keys(mNames).filter(function (k) { var c = isNaN(+k) ? k : +k; return groupOf(c) && hasControl(ty, c) && isNamed(mNames[k]); }).length;
     var nameGroups = NAME_GROUPS.map(function (g) {
@@ -1680,7 +1777,7 @@ class Component extends DCLogic {
     });
     var previewInfo = s.namePreview != null ? ctrlInfo(s.namePreview) : null;
     var namesMenu = [];
-    if (perModeView) namesMenu.push({ section: [1, 2, 3].filter(function (n) { return n !== s.editMode; }).map(function (n) { return { label: 'Copy Names From Mode ' + n, action: 'names.copy' + n }; }) });
+    if (perModeView) namesMenu.push({ section: [1, 2, 3].filter(function (n) { return n !== s.editMode; }).map(function (n) { return { label: 'Copy Names From ' + modeFull(view, n), action: 'names.copy' + n }; }) });
     namesMenu.push({ section: [{ label: 'Clear All Names', action: 'names.clear' }] });
     var namesActions = { 'names.copy1': { activate: function () { self.copyNamesFrom(1); } }, 'names.copy2': { activate: function () { self.copyNamesFrom(2); } }, 'names.copy3': { activate: function () { self.copyNamesFrom(3); } },
       'names.clear': { enabled: customCount > 0, activate: function () { self.clearNames(); } } };
@@ -1701,9 +1798,32 @@ class Component extends DCLogic {
         : 'Press a control or edit a name to preview it here. The preview is not sent to the device.'
     };
 
+    /* mode bar, mode names */
+    var askingSingle = s.alertOpen && s.alertKind === 'single' && s.alertData && view && s.alertData.id === view.id;
+    var overriding = s.connected && s.editMode !== s.mode;
+    var modeSub = !perModeView ? 'Same settings in every mode; the selector has no effect'
+      : overriding ? 'Showing mode ' + s.editMode + ' until the selector moves'
+      : 'Follows the mode selector';
+    var modeBar = {
+      perMode: perModeView, subtitle: modeSub, announce: (s.connected ? 'Mode selector at ' + s.mode + '. ' : '') + modeSub,
+      /* the switch shows its new position while the confirmation is open and goes back on Cancel */
+      switchOn: perModeView && !askingSingle, onToggle: function () { if (view) self.toggleKind(view.id); },
+      rowCls: 'gx-modebar-row' + (s.narrow ? ' is-narrow' : ''), canName: s.view !== 'names', nameModes: function () { self.nameModes(); },
+      items: [1, 2, 3].map(function (n) { var x = modeNameOf(view, n); if (!x) return { label: 'Mode ' + n };
+        /* number and name; a long name is shortened in the middle (PANGO_ELLIPSIZE_MIDDLE), so names with the same start stay apart */
+        var ch = Array.from(x), cut = ch.length > 8 ? ch.length - 4 : ch.length;
+        return { tooltip: modeFull(view, n), content: window.Adw.fromSpec({ type: 'Text', className: 'gx-mt', children: [{ type: 'Text', key: 'n', children: String(n) }, { type: 'Text', key: 'x', className: 'gx-mt-name', children: [{ type: 'Text', key: 'h', className: 'gx-mt-head', children: ch.slice(0, cut).join('') }, { type: 'Text', key: 't', className: 'gx-mt-tail', children: ch.slice(cut).join('') }] }] }) }; })
+    };
+    var anyModeName = perModeView && [1, 2, 3].some(function (n) { return modeNameOf(view, n); });
+    var modeNames = {
+      rows: perModeView ? [1, 2, 3].map(function (n) { return modeNameRow(n, 'modename-' + n, 'Mode ' + n); }) : [],
+      desc: 'Optional, for example the game you use the mode for.' + (modeLineIdx >= 0 ? ' Shown on MFD line ' + (modeLineIdx + 1) + ' in mode ' + s.editMode + '.' : ''),
+      notShown: anyModeName && modeLineIdx < 0, notShownText: 'The MFD doesn’t show the mode name in mode ' + s.editMode
+    };
+
     /* tray */
     var trayVisible = s.running && s.prefs.runBg && s.trayHost;
-    var trayStatus = s.connected ? (devName + (active && active.kind === 'per_mode' ? ' · Mode ' + s.mode : '') + (active ? ' · ' + active.name : '')) : 'Not connected';
+    var trayStatus = s.connected ? (devName + (active && active.kind === 'per_mode' ? ' · ' + modeLabel(active, s.editMode) : '') + (active ? ' · ' + active.name : '')) : 'Not connected';
     var trayProfiles = list.filter(function (p) { return p.status === 'ok'; }).map(function (p) { return { label: p.name, action: 'tray.profile', target: p.id }; });
     var trayMenu = [
       { section: [{ label: trayStatus, disabled: true }] },
@@ -1714,7 +1834,7 @@ class Component extends DCLogic {
     ];
     var trayActions = {
       'tray.toggle': { activate: function () { self.setState({ windowShown: !self.state.windowShown }); } },
-      'tray.profile': { state: active ? active.id : '', activate: function (target) { var a = Object.assign({}, self.state.active); a[ty] = target; self.setState({ active: a, viewId: null }); } },
+      'tray.profile': { state: active ? active.id : '', activate: function (target) { var a = Object.assign({}, self.state.active); var same = a[ty] === target; a[ty] = target; self.setState({ active: a, viewId: null, editMode: same ? self.state.editMode : self.state.mode }); } },
       'tray.prefs': { activate: function () { self.setState({ windowShown: true, prefsOpen: true }); } },
       'tray.about': { activate: function () { self.setState({ windowShown: true, aboutOpen: true }); } },
       'tray.quit': { activate: function () { self.quit(); } }
@@ -1746,7 +1866,7 @@ class Component extends DCLogic {
     } catch (e) { subpages = []; }
 
     var hidden = !s.windowShown || !s.running;
-    var winW = s.narrow ? 360 : 1100, winH = s.narrow ? 720 : 760;
+    var winW = [1100, 800, 360][s.winSize], winH = [760, 600, 720][s.winSize];
 
     return {
       yes: true, theme: s.theme, themeIdx: s.theme === 'dark' ? 1 : 0, narrow: s.narrow, showContent: s.narrow ? s.showContent : true,
@@ -1759,7 +1879,7 @@ class Component extends DCLogic {
       showFull: !ty, showSplit: !!ty, fullStatus: !ty && !s.fullGuide, fullGuide: !ty && s.fullGuide,
       fullCanFix: s.connected && !s.permission, fullDesc: s.connected && !s.permission ? 'A device is connected, but GX52 is not allowed to open it.' : 'GX52 shows your profiles once the joystick is plugged in.',
       fullTop: [{ type: 'HeaderBar', title: 'GX52', start: s.fullGuide && !ty ? [{ type: 'Button', icon: 'go-previous', tooltip: 'Back', onClick: function () { self.setState({ fullGuide: false }); } }, mainMenu] : [mainMenu] }].concat(loginBanner ? [loginBanner] : []),
-      sidebarTop: [{ type: 'HeaderBar', start: [mainMenu], end: [plusMenu], windowControls: s.narrow ? ['close'] : [] }],
+      sidebarTop: [{ type: 'HeaderBar', start: [mainMenu], end: [plusButton], windowControls: s.narrow ? ['close'] : [] }],
       plainTop: loginBanner ? [{ type: 'HeaderBar' }, loginBanner] : [{ type: 'HeaderBar' }], dlgTop: [{ type: 'HeaderBar' }],
       rows: rows, renameValue: s.renameValue, renameStatus: renameError ? 'error' : undefined, renameError: renameError, renameHasError: !!renameError && !!s.renaming,
       testRowCls: 'gx-prow' + (s.page === 'test' ? ' is-selected' : ''), testAriaCurrent: s.page === 'test' ? 'page' : 'false',
@@ -1769,7 +1889,7 @@ class Component extends DCLogic {
       ax: ax, toggles: toggles, modeInds: modeInds, btnGroups: btnGroups, povs: povs, testSr: testSr,
       togglesAria: 'Toggles and mode: ' + testSr, buttonsAria: 'Buttons. ' + testSr, povsAria: 'POVs. ' + testSr,
       editorTop: editorTop, editorBottom: editorBottom, clampW: s.view === 'clocks' ? 600 : 760,
-      showModeBar: !!(view && view.kind === 'per_mode') && s.view !== 'clocks',
+      showModeBar: s.view !== 'clocks', modeBar: modeBar, modeNames: modeNames,
       modeItems: [{ label: '1' }, { label: '2' }, { label: '3' }], editModeIdx: s.editMode - 1, modeIdx: s.mode - 1,
       linesDesc: 'Last button shows the control being held, by its custom name if it has one, and clears on release. Wheel notches are short pulses: their name stays for 0.7 seconds, or until another control is pressed.',
       vLeds: s.view === 'leds', vMfd: s.view === 'mfd', vClocks: s.view === 'clocks', vNames: s.view === 'names', names: names,
@@ -1779,7 +1899,7 @@ class Component extends DCLogic {
       ledPopItems: (popDef.bi ? BI_LABELS : SG_LABELS).map(function (l) { return { label: l }; }),
       ledPopSelected: Math.max(0, (popDef.bi ? BI_STATES : SG_STATES).indexOf(popState)),
       mfd: mfd, mfdClock: s.mfdClock, clockItems: [{ label: '1', tooltip: 'Clock 1' }, { label: '2', tooltip: 'Clock 2' }, { label: '3', tooltip: 'Clock 3' }],
-      lineRows: lineRows, lineSourceItems: LINE_LABELS,
+      lineRows: lineRows, lineSourceItems: perModeView ? LINE_LABELS_PM : LINE_LABELS,
       clk: clk, c1Items: [{ label: 'Local Time' }, { label: 'UTC' }], c2Items: [{ label: 'Time Zone' }, { label: 'Fixed Offset' }], dateItems: dateItems, fmtOffset: fmtOffset,
       alert: s.alert, alertOpen: s.alertOpen,
       details: s.details, detailsOpen: s.detailsOpen, x52dOpen: s.x52dOpen,
@@ -1792,7 +1912,7 @@ class Component extends DCLogic {
       prefsSubpages: subpages, prefsSub: s.prefsSub, onPrefsSub: this.onPrefsSub,
       shortcutsOpen: s.shortcutsOpen, aboutOpen: s.aboutOpen, appIcon: GX_ICON,
       acc: { newp: '<Control>n', imp: '<Control>o', exp: '<Shift><Control>e', v1: '<Control>1', v2: '<Control>2', v3: '<Control>3', v4: '<Control>4', prefs: '<Control>comma', keys: '<Control>question', close: '<Control>w', quit: '<Control>q' },
-      releaseNotes: '<p>GX52 is rewritten for GNOME, in Rust with GTK 4 and libadwaita.</p><ul><li>Single and per-mode profiles: the mode selector on the stick can switch LEDs, MFD and brightness</li><li>A live simulated MFD and an input tester</li><li>Clocks in any time zone, with daylight saving time</li><li>Use the ministick as a mouse</li><li>Profiles from GX52 0.7 are imported automatically</li></ul>',
+      releaseNotes: '<p>GX52 is rewritten for GNOME, in Rust with GTK 4 and libadwaita.</p><ul><li>Single and per-mode profiles: the mode selector on the stick can switch LEDs, MFD and brightness, and each mode can have a name</li><li>A live simulated MFD and an input tester</li><li>Clocks in any time zone, with daylight saving time</li><li>Use the ministick as a mouse</li><li>Profiles from GX52 0.7 are imported automatically</li></ul>',
       developers: ['Roberto Leinardi https://github.com/leinardi'],
       hasToast: !!s.toast, toast: s.toast || { title: '' },
       topClock: now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
@@ -1813,7 +1933,7 @@ class Component extends DCLogic {
       onDevice: this.onDevice, onPermission: this.onPermission, onX52d: this.onX52d, forgetDevice: this.forgetDevice, onStickMode: this.onStickMode,
       onHoldPick: this.onHoldPick, onHolding: this.onHolding, onMoveAxes: this.onMoveAxes, import07Ok: this.import07Ok, import07Problems: this.import07Problems,
       import07Deferred: this.import07Deferred, addDamaged: this.addDamaged, addNewer: this.addNewer, startImport: this.startImport, importWrongType: this.importWrongType, importNewer: this.importNewer,
-      onUinput: this.onUinput, onTrayHost: this.onTrayHost, onTheme: this.onTheme, onNarrow: this.onNarrow
+      onUinput: this.onUinput, onTrayHost: this.onTrayHost, onTheme: this.onTheme, onWinSize: this.onWinSize, winSize: s.winSize, winSizeItems: ['Wide, 1100 × 760', 'Default, 800 × 600', 'Narrow, 360 × 720']
     };
   }
 }

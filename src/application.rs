@@ -124,6 +124,7 @@ mod imp {
     use crate::profile::removals::Removals;
     use crate::profile::reservations::Reservations;
     use crate::profile::store::ProfileStore;
+    use crate::profile::undo::SettingsUndo;
     use crate::profile::writes::WriteQueue;
     use crate::tray::{ModelSlot, TrayHandle, TrayLifecycle, TrayMessage, TrayModel};
     use crate::widgets::PreferencesDialog;
@@ -165,6 +166,9 @@ mod imp {
         pub(crate) name_generations: RefCell<NameGenerations>,
         /// The last Copy or Clear of names and its toast, while its Undo can still apply.
         pub(crate) names_undo: RefCell<Option<(NamesUndo, adw::Toast)>>,
+        /// The last change of all the mode settings of a profile and its toast, while its Undo can
+        /// still apply.
+        pub(crate) settings_undo: RefCell<Option<(SettingsUndo, adw::Toast)>>,
         /// The window whose Names view waits for a press on the device to find a control.
         pub(crate) finding: RefCell<Option<glib::WeakRef<Window>>>,
         /// The other axes of the selected device, known only while an input tester listens.
@@ -687,7 +691,7 @@ impl Application {
     }
 
     /// The kind of the shown device type's active profile.
-    pub(crate) fn active_profile_kind(&self) -> ProfileKind {
+    fn active_profile_kind(&self) -> ProfileKind {
         self.shown_device_type()
             .and_then(|device_type| self.active_profile_id(device_type))
             .and_then(|id| Some(self.profile(&id)?.kind()))
@@ -832,6 +836,7 @@ impl Application {
 
     /// Shows the current state in every window and in the tray.
     fn update_windows(&self) {
+        self.expire_settings_undo();
         for window in self.windows() {
             if let Ok(window) = window.downcast::<Window>() {
                 window.refresh();
@@ -895,7 +900,7 @@ impl Application {
             return;
         }
         let mut status = imp.device_status.get();
-        let changed = status.apply(event);
+        let mut changed = status.apply(event);
         if changed {
             tracing::info!("Device status: {status:?}");
             imp.device_status.set(status);
@@ -920,7 +925,9 @@ impl Application {
             }
             DeviceEvent::Mode { mode, .. } => {
                 if imp.active_mode.replace(Some(*mode)) != Some(*mode) {
-                    // The selector moved: it picks the mode shown again.
+                    // The selector moved: it picks the mode shown again. The footer shows it, also
+                    // when the status kept the same mode of the device before.
+                    changed = true;
                     self.clear_editing_mode();
                     self.push_desired_state();
                 }

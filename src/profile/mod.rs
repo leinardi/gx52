@@ -38,6 +38,7 @@ pub(crate) mod reservations;
 pub(crate) mod schema;
 pub(crate) mod startup;
 pub(crate) mod store;
+pub(crate) mod undo;
 pub(crate) mod writes;
 
 use std::collections::BTreeMap;

@@ -32,9 +32,10 @@ use super::Application;
 use crate::profile::exchange::ImportPreview;
 use crate::profile::name::{self, GeneratedName, NameProblem};
 use crate::profile::removals::{DeleteEnd, PutBack};
-use crate::profile::store::{Entry, SaveJob, StoreError};
+use crate::profile::store::{Entry, ProfileStore, SaveJob, StoreError};
+use crate::profile::undo::SettingsUndo;
 use crate::profile::writes::{Command, DEBOUNCE, Op, Outcome};
-use crate::profile::{Profile, ProfileId, ProfileKind, active, order};
+use crate::profile::{ModeSets, Profile, ProfileId, ProfileKind, active, order};
 use crate::window::Window;
 
 /// Why a name was not given to a profile.
@@ -77,6 +78,30 @@ enum Placement {
 /// The name a new profile is offered under.
 fn new_profile_name() -> String {
     GeneratedName::New.text()
+}
+
+/// Replaces the mode settings of `id` in `store` with what `change` makes of them; returns the
+/// Undo when they changed.
+fn replace_stored_settings(
+    store: &mut ProfileStore,
+    id: &ProfileId,
+    change: impl FnOnce(&ModeSets) -> Option<ModeSets>,
+) -> Option<SettingsUndo> {
+    let mut undo = None;
+    let edited = store.edit(id, |profile| {
+        if let Some(after) = change(&profile.settings) {
+            let before = std::mem::replace(&mut profile.settings, after.clone());
+            undo = Some(SettingsUndo::new(id.clone(), before, after));
+        }
+    });
+    match edited {
+        Ok(true) => undo,
+        Ok(false) => None,
+        Err(error) => {
+            tracing::debug!("The mode settings of profile {id} cannot be replaced: {error}");
+            None
+        }
+    }
 }
 
 impl Application {
@@ -509,16 +534,13 @@ impl Application {
         self.push_desired_state();
     }
 
-    /// Creates a single or per-mode profile with the built-in values, last in the list, as the
-    /// active profile, its name open for editing.
-    pub(crate) fn new_profile(&self, kind: ProfileKind) {
+    /// Creates a single profile with the built-in values, last in the list, as the active profile,
+    /// its name open for editing.
+    pub(crate) fn new_profile(&self) {
         let Some(device_type) = self.shown_device_type() else {
             return;
         };
-        let mut profile = Profile::builtin(device_type, String::new());
-        if kind == ProfileKind::PerMode {
-            profile.settings = profile.settings.into_per_mode();
-        }
+        let profile = Profile::builtin(device_type, String::new());
         self.add_profile(profile, &new_profile_name(), Placement::LastAndActive);
     }
 
@@ -729,44 +751,55 @@ impl Application {
         Ok(())
     }
 
-    /// Changes the kind of `id`: per-mode copies its settings into the three modes, single keeps
-    /// mode 1's.
+    /// Changes the kind of `id`: per-mode copies its settings into the three modes, with a toast
+    /// to undo it; single keeps mode 1's.
     pub(crate) fn set_profile_kind(&self, id: &ProfileId, kind: ProfileKind) {
+        let undo = self.replace_settings(id, |current| {
+            (current.kind() != kind).then(|| match kind {
+                ProfileKind::PerMode => current.clone().into_per_mode(),
+                ProfileKind::Single => current.clone().into_single(),
+            })
+        });
+        if kind == ProfileKind::PerMode
+            && let Some(undo) = undo
         {
-            let mut profiles = self.imp().profiles.borrow_mut();
-            let Some(store) = profiles.as_mut() else {
-                return;
-            };
-            let Some(mut profile) = store.loaded(id).map(|loaded| loaded.profile.clone()) else {
-                return tracing::debug!("Profile {id} cannot change its kind: it is not usable");
-            };
-            if profile.kind() == kind {
-                return;
-            }
-            profile.settings = match kind {
-                ProfileKind::PerMode => profile.settings.into_per_mode(),
-                ProfileKind::Single => profile.settings.into_single(),
-            };
-            if let Err(error) = store.update(id, profile) {
-                return tracing::warn!("Cannot change the kind of profile {id}: {error}");
-            }
+            self.toast_settings_undo(undo, &gettext("Settings copied to all three modes"));
         }
+    }
+
+    /// Replaces the mode settings of `id` with what `change` makes of them, and shows, saves and
+    /// sends them; returns the Undo when they changed.
+    pub(super) fn replace_settings(
+        &self,
+        id: &ProfileId,
+        change: impl FnOnce(&ModeSets) -> Option<ModeSets>,
+    ) -> Option<SettingsUndo> {
+        let replaced = {
+            let mut profiles = self.imp().profiles.borrow_mut();
+            profiles
+                .as_mut()
+                .and_then(|store| replace_stored_settings(store, id, change))
+        };
+        let Some(undo) = replaced else {
+            // The switch that asked for the change shows the stored kind again.
+            self.update_windows();
+            return None;
+        };
         // The sets are made again: an Undo of names never restores into one.
         self.imp().name_generations.borrow_mut().bump_profile(id);
         self.expire_names_undo();
-        // A single profile has no mode to pick: the selector's mode is shown.
-        if kind == ProfileKind::Single
-            && self
-                .shown_device_type()
-                .and_then(|device_type| self.active_profile_id(device_type))
-                .as_ref()
-                == Some(id)
-        {
-            self.clear_editing_mode();
+        let active = self
+            .shown_device_type()
+            .and_then(|device_type| self.active_profile_id(device_type));
+        if active.as_ref() == Some(id) {
+            let mut editing = self.imp().editing_mode.get();
+            editing.follow_kind(undo.after().kind());
+            self.imp().editing_mode.set(editing);
         }
         self.profile_edited(id);
         self.refresh_profiles();
         self.push_desired_state();
+        Some(undo)
     }
 
     /// Moves `id` one place up (`-1`) or down (`1`) among the non-default profiles.

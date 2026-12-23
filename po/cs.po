@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Czech\n"
@@ -77,6 +77,10 @@ msgstr "GX52 nepozná, kdy je problém vyřešen. Po vyřešení to zkuste znovu
 #: src/widgets/autostart_page.rs
 msgid "_Try Again"
 msgstr "_Zkusit znovu"
+
+#: data/resources/ui/clock-editor.blp
+msgid "All modes share the clocks and the date format."
+msgstr "Hodiny a formát data jsou společné pro všechny režimy."
 
 #: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Clock 1"
@@ -192,8 +196,12 @@ msgid "Show SHIFT on the display"
 msgstr "Zobrazit na displeji SHIFT"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Upravovaný režim"
+msgid "Separate Settings for Each Mode"
+msgstr "Samostatná nastavení pro každý režim"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Režim k zobrazení a úpravám"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -206,10 +214,6 @@ msgstr "Režim 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Režim 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "Režim se volí přepínačem režimů na páce."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -352,8 +356,8 @@ msgstr "Profily"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
-msgid "New Single Profile"
-msgstr "Nový jednotný profil"
+msgid "New Profile"
+msgstr "Nový profil"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
@@ -577,14 +581,6 @@ msgstr "_O aplikaci GX52"
 msgid "_Quit"
 msgstr "_Ukončit"
 
-#: data/resources/ui/window.blp
-msgid "New _Single Profile"
-msgstr "Nový _jednotný profil"
-
-#: data/resources/ui/window.blp
-msgid "New _Per-Mode Profile"
-msgstr "Nový profil podle _režimů"
-
 #: data/resources/ui/zone-clock-group.blp
 msgid "Time Zone"
 msgstr "Časové pásmo"
@@ -768,6 +764,10 @@ msgstr "Profil „{name}“ importován"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Profil nelze uložit"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Nastavení zkopírována do všech tří režimů"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1090,14 +1090,14 @@ msgstr "Chybí oprávnění"
 msgid "x52d is running"
 msgstr "x52d běží"
 
-#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-#: src/device/status.rs
-msgid "Connected · Mode {mode}"
-msgstr "Připojeno · Režim {mode}"
-
 #: src/device/status.rs
 msgid "Connected"
 msgstr "Připojeno"
+
+#. Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Selector at {mode}"
+msgstr "Připojeno · Přepínač na {mode}"
 
 #. Translators: {device} is the joystick's name, {state} what keeps it from showing the
 #. profile, as "No permission" or "x52d is running".
@@ -1577,6 +1577,24 @@ msgstr "Text řádku {number}"
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Tyto znaky MFD nezobrazuje; místo nich se zobrazí náhradní znaky"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Stejná nastavení ve všech režimech; přepínač nemá žádný vliv"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Úprava režimu {mode} · Přepínač není dostupný"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Řídí se přepínačem režimů"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Režim {mode} se zobrazuje, dokud se přepínač nepohne"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Zkopírováno do schránky"
@@ -1635,12 +1653,12 @@ msgid "_Export…"
 msgstr "_Exportovat…"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Single Settings"
-msgstr "Použít _jednotná nastavení"
+msgid "_Same Settings in Every Mode"
+msgstr "_Stejná nastavení ve všech režimech"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Per-Mode Settings"
-msgstr "Použít nastavení podle _režimů"
+msgid "_Separate Settings for Each Mode"
+msgstr "_Samostatná nastavení pro každý režim"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"
@@ -1650,21 +1668,27 @@ msgstr "Přesunout _nahoru"
 msgid "Move Do_wn"
 msgstr "Přesunout do_lů"
 
+#. Translators: below a profile's name in the list: the profile has separate settings
+#. for each of the three modes of the mode selector.
+#: src/widgets/profile_row.rs
+msgid "3 modes"
+msgstr "3 režimy"
+
 #. Translators: read by a screen reader after a profile's name: the profile in use.
 #: src/widgets/profile_row.rs
 msgid "active"
 msgstr "aktivní"
 
-#. Translators: read by a screen reader after a profile's name: the profile has its own
-#. settings for each of the three modes.
+#. Translators: read by a screen reader after a profile's name.
 #: src/widgets/profile_row.rs
-msgid "per-mode"
-msgstr "podle režimů"
+msgid "separate settings for each mode"
+msgstr "samostatná nastavení pro každý režim"
 
-#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#. Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+#. settings are shown, as "Mode 2".
 #: src/widgets/profile_row.rs
-msgid "per-mode, mode {mode}"
-msgstr "podle režimů, režim {mode}"
+msgid "showing {mode}"
+msgstr "zobrazuje se {mode}"
 
 #: src/widgets/profile_row.rs
 msgid "made by a newer GX52"
@@ -1758,20 +1782,20 @@ msgid "GX52 profiles"
 msgstr "Profily GX52"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Použít jednotná nastavení?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Použít stejná nastavení ve všech režimech?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
 msgstr ""
-"„{name}“ si ponechá nastavení režimu 1. Nastavení režimů 2 a 3 budou "
-"zahozena."
+"„{name}“ bude ve všech režimech používat nastavení režimu 1. Nastavení "
+"režimů 2 a 3 budou odstraněna."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Použít jednotná nastavení"
+msgid "_Use Mode 1’s Settings"
+msgstr "_Použít nastavení režimu 1"
 
 #: src/window.rs
 msgid "Remove “{name}”?"
