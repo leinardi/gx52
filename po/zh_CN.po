@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 19:09+0100\n"
+"POT-Creation-Date: 2026-12-23 21:12+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -1589,15 +1589,6 @@ msgstr "第 {number} 行"
 msgid "Line {number} text"
 msgstr "第 {number} 行文本"
 
-#: src/widgets/mfd_editor.rs
-msgid "Show the Mode Name in Every Mode"
-msgstr "在每个模式中显示模式名称"
-
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-#: src/widgets/mfd_editor.rs
-msgid "Name of mode {mode} (optional)"
-msgstr "模式 {mode} 的名称（可选）"
-
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "MFD 没有这些字符，将以替代字符显示"
@@ -1615,10 +1606,11 @@ msgstr "正在编辑模式 {mode} · 选择器不可用"
 msgid "Follows the mode selector"
 msgstr "跟随模式选择器"
 
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#. Translators: {mode} is the number of the mode shown and {selector} the number of the
+#. mode the selector on the joystick is at, both 1 to 3.
 #: src/widgets/mode_bar.rs
-msgid "Showing mode {mode} until the selector moves"
-msgstr "显示模式 {mode}，直到选择器移动"
+msgid "Previewing mode {mode} · Selector at mode {selector}"
+msgstr "正在预览模式 {mode} · 选择器在模式 {selector}"
 
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"

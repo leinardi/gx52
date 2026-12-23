@@ -393,7 +393,6 @@ mod tests {
         settings.blink = blink;
         EditorState {
             mode_names: ModeNames::default(),
-            mode_name_everywhere: [false; crate::profile::MFD_LINES],
             profile: ProfileId::default_for(DeviceType::X52Pro),
             device_type: DeviceType::X52Pro,
             kind: ProfileKind::Single,

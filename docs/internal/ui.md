@@ -209,7 +209,7 @@ The LEDs, MFD and Names views start with a bar:
   | --- | --- | --- |
   | Single |  | "Same settings in every mode; the selector has no effect" |
   | Per-mode | The selector's | "Follows the mode selector" |
-  | Per-mode | Another one, picked | "Showing mode 3 until the selector moves" |
+  | Per-mode | Another one, picked | "Previewing mode 3 · Selector at mode 1" |
   | Per-mode, the selector's position unknown | Mode 1 or a picked one | "Editing mode 1 · Selector unavailable" |
 
   A change is announced to screen readers by the bar on screen, while the window is the active one.
@@ -303,14 +303,17 @@ The schematic layout of [spike S7](research/spikes/07-led-editor.md#design-for-t
   | Mode name | Per-mode profiles only: the [name](#mode-names) of the mode shown, else "Mode 2", in English where the MFD cannot show the translation |
   | Empty | Nothing |
 
-  Below the first line that shows the mode name, an `adw::EntryRow` "Name of mode 2 (optional)"
-  edits it, and **Show the Mode Name in Every Mode** makes the same line of the other modes show
-  theirs. The button is there while one of them shows something else; its toast offers **Undo**
-  under the rules of [Profile kinds](#profile-kinds).
+  A line switched to Mode name in one mode shows it **in every mode**, each its own name. When the
+  line of another mode changed too, a toast says "Mode name shown in every mode" and offers **Undo**
+  under the rules of [Profile kinds](#profile-kinds). The line can still be switched to another
+  source in a single mode afterwards. The names are edited in the [Names view](#mode-names), which
+  the pencil button of the [mode bar](#mode-bar) opens. Up to 1.3.0 the view had an entry for the
+  name and a button "Show the Mode Name in Every Mode"; both were retired after the feedback in
+  [issue #85](https://github.com/leinardi/gx52/issues/85).
 
   A line switched from Custom text to another source keeps its text for the session: switching it
   back to Custom text in the same profile, mode settings and line brings the text back; anywhere
-  else Custom text starts empty. That includes the lines "Show the Mode Name in Every Mode" changed.
+  else Custom text starts empty. That includes the lines of the other modes that Mode name replaced.
 - **Below:** Brightness (0–128) and Shift (`adw::SwitchRow`, "Show SHIFT on the display"; X52 Pro
   only).
 
@@ -399,9 +402,8 @@ in [issue #86](https://github.com/leinardi/gx52/issues/86); decided on 2026-12-2
 prototype ([roadmap.md](roadmap.md#1x)). The data is in [profiles.md](../profiles.md#mode-names).
 
 - **Edited in** the "Mode Names" group of the Names view, one entry per mode whichever mode is
-  shown, and below the "Mode name" line of the [MFD view](#mfd-view) for the mode shown. The entries
-  follow the ones of the control names: the counter, the limit of 16 bytes, the replaced characters,
-  and blank for no name.
+  shown. The entries follow the ones of the control names: the counter, the limit of 16 bytes, the
+  replaced characters, and blank for no name.
 - **Not on the MFD:** while a mode has a name but no line of the mode shown is a "Mode name" one, a
   row "The MFD doesn’t show the mode name in mode 2" opens the MFD view. When a line
   shows it, the group's description names that line.

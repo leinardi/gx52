@@ -106,11 +106,12 @@ fn a_line_shows_the_mode_name_in_every_mode() {
     sets.for_mode_mut(Mode::One).mfd_lines[1] = MfdLineSource::ModeName;
     assert_eq!(name_line(sets.for_mode(Mode::One)), Some(1));
     assert_eq!(name_line(sets.for_mode(Mode::Two)), None);
-    assert_eq!(lines_everywhere(&sets), [false; 3]);
+    assert!(others_lack_it(&sets, Mode::One, 1));
 
     let mut drafts = TextDrafts::default();
     let changed = show_everywhere(&profile(), &sets, 1, &mut drafts).expect("two modes change");
-    assert_eq!(lines_everywhere(&changed), [false, true, false]);
+    assert!(!others_lack_it(&changed, Mode::One, 1));
+    assert!(others_lack_it(&changed, Mode::One, 0));
     for mode in Mode::ALL {
         let mut expected = sets.for_mode(mode).clone();
         expected.mfd_lines[1] = MfdLineSource::ModeName;
@@ -121,8 +122,21 @@ fn a_line_shows_the_mode_name_in_every_mode() {
 }
 
 #[test]
+fn a_line_changed_in_the_mode_shown_only_leaves_the_others_alone() {
+    let mut sets = named([None, None, None]);
+    for mode in [Mode::One, Mode::Three] {
+        sets.for_mode_mut(mode).mfd_lines[0] = MfdLineSource::ModeName;
+    }
+    // Mode 2 is the only one without it: switching its line changes no other mode.
+    assert!(!others_lack_it(&sets, Mode::Two, 0));
+    assert!(others_lack_it(&sets, Mode::One, 0));
+    assert!(!others_lack_it(&sets, Mode::One, 9));
+}
+
+#[test]
 fn a_single_profile_never_gets_a_mode_name_line() {
     let single = Profile::builtin_default(DeviceType::X52Pro).settings;
+    assert!(!others_lack_it(&single, Mode::One, 0));
     let mut drafts = TextDrafts::default();
     assert_eq!(show_everywhere(&profile(), &single, 0, &mut drafts), None);
 }
