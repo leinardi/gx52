@@ -19,7 +19,8 @@ use x52::device::DeviceType;
 use x52::input::Mode;
 
 use super::clocks::ProfileClocks;
-use super::{ModeSettings, ProfileId, ProfileKind};
+use super::mode_names::ModeNames;
+use super::{MFD_LINES, ModeSettings, ProfileId, ProfileKind};
 
 /// What the profile editor shows: the shown device type's active profile, in the mode shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +35,10 @@ pub(crate) struct EditorState {
     pub(crate) mode: Mode,
     /// The position of the mode selector; `None` while it is not known.
     pub(crate) selector: Option<Mode>,
+    /// The names of the modes; none in a single profile.
+    pub(crate) mode_names: ModeNames,
+    /// For each MFD line, whether it shows the mode's name in every mode.
+    pub(crate) mode_name_everywhere: [bool; MFD_LINES],
     /// The settings of that mode.
     pub(crate) settings: ModeSettings,
     /// The clocks and the date, shared by every mode.

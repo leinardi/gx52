@@ -416,14 +416,6 @@ fn placeholders_typed_into_a_line_stay_as_typed_in_the_label() {
 }
 
 #[test]
-fn fill_replaces_known_placeholders_once_and_keeps_the_rest() {
-    assert_eq!(
-        fill("{a} and {b}, {c} {", &[("a", "{b}"), ("b", "2")]),
-        "{b} and 2, {c} {"
-    );
-}
-
-#[test]
 fn a_name_insertion_drops_control_characters_then_fits_the_line() {
     assert_eq!(
         accepted_name_insert("", "Emerg.\nLights", ""),

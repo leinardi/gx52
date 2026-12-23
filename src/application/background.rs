@@ -25,8 +25,7 @@ use gtk::glib;
 use super::Application;
 use crate::device::watch;
 use crate::preferences::RUN_IN_BACKGROUND;
-use crate::profile::list;
-use crate::profile::order;
+use crate::profile::{ProfileKind, list, mode_names, order};
 use crate::tray::{
     self, Gx52Tray, ProfileChoices, TrayAction, TrayGeneration, TrayHandle, TrayMessage, TrayModel,
     WatcherReport,
@@ -333,11 +332,17 @@ impl Application {
             .device_type
             .and_then(|device_type| self.active_profile_id(device_type))
             .and_then(|id| self.profile(&id).map(|profile| (id, profile)));
+        let mode = active
+            .as_ref()
+            .filter(|(_, profile)| profile.kind() == ProfileKind::PerMode)
+            .map(|(_, profile)| {
+                let mode = self.shown_mode();
+                mode_names::name_or_number(profile.settings_for(mode), mode)
+            });
         let line = status.tray_line(
-            self.selector_mode(),
             active
                 .as_ref()
-                .map(|(_, profile)| (profile.name.as_str(), profile.kind())),
+                .map(|(_, profile)| (profile.name.as_str(), mode.as_deref())),
         );
         TrayModel {
             status: line,

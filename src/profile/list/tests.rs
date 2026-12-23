@@ -16,6 +16,7 @@
 use std::fs;
 
 use super::*;
+use crate::profile::mode_names::ModeNames;
 use crate::profile::store::DefaultPersistence;
 use crate::profile::tests::fixture;
 
@@ -28,6 +29,7 @@ fn row(text: &str, title: &str, kind: RowKind) -> Row {
         id: id(text),
         title: title.to_owned(),
         kind,
+        mode_names: ModeNames::default(),
     }
 }
 

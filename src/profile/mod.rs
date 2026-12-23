@@ -30,6 +30,7 @@ pub(crate) mod legacy;
 pub(crate) mod list;
 pub(crate) mod mfd;
 pub(crate) mod migrate;
+pub(crate) mod mode_names;
 pub(crate) mod name;
 pub(crate) mod names;
 pub(crate) mod order;

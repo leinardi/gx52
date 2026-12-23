@@ -32,3 +32,11 @@ fn a_text_is_legible_until_a_character_becomes_a_question_mark() {
         assert!(!legible_on_mfd(text), "{text}");
     }
 }
+
+#[test]
+fn fill_replaces_known_placeholders_once_and_keeps_the_rest() {
+    assert_eq!(
+        fill("{a} and {b}, {c} {", &[("a", "{b}"), ("b", "2")]),
+        "{b} and 2, {c} {"
+    );
+}

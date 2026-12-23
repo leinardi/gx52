@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:24+0100\n"
+"POT-Creation-Date: 2026-12-23 16:32+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -194,23 +194,38 @@ msgstr "每个模式使用单独的设置"
 msgid "Mode to show and edit"
 msgstr "要显示和编辑的模式"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
 msgstr "模式 1"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 2"
 msgstr "模式 2"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "模式 3"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Name Modes"
+msgstr "为模式命名"
 
 #: data/resources/ui/names-editor.blp
 msgid ""
 "While a name is edited, the display shows its control as if held. Nothing is "
 "sent to the device."
 msgstr "编辑名称时，显示屏会按该控件被按住的样子显示。不会向设备发送任何内容。"
+
+#: data/resources/ui/names-editor.blp
+msgid "Mode Names"
+msgstr "模式名称"
+
+#: data/resources/ui/names-editor.blp
+msgid "Choose “Mode name” for one of its lines"
+msgstr "为其中一行选择“模式名称”"
 
 #: data/resources/ui/names-editor.blp
 msgid "Names Aren’t Shown on the MFD"
@@ -665,6 +680,10 @@ msgstr "机器翻译；欢迎指正：https://github.com/leinardi/gx52/issues"
 msgid "Apply HOTAS profiles when you log in"
 msgstr "登录时应用 HOTAS 配置文件"
 
+#: src/application/editing.rs
+msgid "Mode name shown in every mode"
+msgstr "已在每个模式中显示模式名称"
+
 #. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
 #: src/application/editing.rs
 msgid "Names copied from mode {mode}"
@@ -1082,11 +1101,11 @@ msgstr "已连接 · 选择器在 {mode}"
 msgid "{device} · {state}"
 msgstr "{device} · {state}"
 
-#. Translators: {device} is the joystick's name, {mode} the position of the mode
-#. selector, 1, 2 or 3, and {profile} the active profile's name.
+#. Translators: {device} is the joystick's name, {mode} the mode shown, by the name
+#. the user gave it or as "Mode 2", and {profile} the active profile's name.
 #: src/device/status.rs
-msgid "{device} · Mode {mode} · {profile}"
-msgstr "{device} · 模式 {mode} · {profile}"
+msgid "{device} · {mode} · {profile}"
+msgstr "{device} · {mode} · {profile}"
 
 #. Translators: {device} is the joystick's name, {profile} the active profile's
 #. name.
@@ -1297,6 +1316,40 @@ msgstr "模拟 MFD：{lines}；时钟 {number} {time}，日期 {date}"
 msgid ""
 "Simulated MFD: {indicators}; {lines}; clock {number} {time}, date {date}"
 msgstr "模拟 MFD：{indicators}；{lines}；时钟 {number} {time}，日期 {date}"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/profile/mode_names.rs
+msgid "_Copy Names From Mode {mode}"
+msgstr "从模式 {mode} 复制名称(_C)"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3,
+#. and {name} the name the user gave it, as "Navigation".
+#: src/profile/mode_names.rs
+msgid "_Copy Names From Mode {mode} · {name}"
+msgstr "从模式 {mode} · {name} 复制名称(_C)"
+
+#: src/profile/mode_names.rs
+msgid ""
+"“{profile}” will use the settings of mode 1, “{name}”, in every mode. The "
+"settings of modes 2 and 3 and all mode names will be removed."
+msgstr ""
+"“{profile}”将在每个模式中使用模式 1“{name}”的设置。模式 2 和模式 3 的设置以及"
+"所有模式名称都将被移除。"
+
+#: src/profile/mode_names.rs
+msgid ""
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed, with their names."
+msgstr ""
+"“{name}”将在每个模式中使用模式 1 的设置。模式 2 和模式 3 的设置及其名称将被移"
+"除。"
+
+#: src/profile/mode_names.rs
+msgid ""
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
+msgstr ""
+"“{name}”将在每个模式中使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
 
 #. Translators: the name of the built-in profile.
 #: src/profile/name.rs
@@ -1540,6 +1593,15 @@ msgstr "第 {number} 行"
 msgid "Line {number} text"
 msgstr "第 {number} 行文本"
 
+#: src/widgets/mfd_editor.rs
+msgid "Show the Mode Name in Every Mode"
+msgstr "在每个模式中显示模式名称"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Name of mode {mode} (optional)"
+msgstr "模式 {mode} 的名称（可选）"
+
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "MFD 没有这些字符，将以替代字符显示"
@@ -1566,14 +1628,25 @@ msgstr "显示模式 {mode}，直到选择器移动"
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
+#: src/widgets/names_editor.rs
+msgid "Optional, for example the game you use the mode for."
+msgstr "可选，例如使用此模式的游戏。"
+
+#. Translators: {line} is the number of an MFD line and {mode} the number of a mode
+#. of the mode selector, both 1 to 3.
+#: src/widgets/names_editor.rs
+msgid "Shown on MFD line {line} in mode {mode}."
+msgstr "在模式 {mode} 下显示于 MFD 第 {line} 行。"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/names_editor.rs
+msgid "The MFD doesn’t show the mode name in mode {mode}"
+msgstr "MFD 在模式 {mode} 下不显示模式名称"
+
 #. Translators: {name} is the built-in name of a control, such as "E".
 #: src/widgets/names_editor.rs
 msgid "Reset to “{name}”"
 msgstr "恢复为“{name}”"
-
-#: src/widgets/names_editor.rs
-msgid "_Copy Names From Mode {mode}"
-msgstr "从模式 {mode} 复制名称(_C)"
 
 #: src/widgets/names_editor.rs
 msgid "C_lear All Names"
@@ -1749,13 +1822,6 @@ msgstr "GX52 配置文件"
 #: src/window.rs
 msgid "Use the Same Settings in Every Mode?"
 msgstr "在每个模式中使用相同的设置？"
-
-#: src/window.rs
-msgid ""
-"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
-"and 3 will be removed."
-msgstr ""
-"“{name}”将在每个模式中使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
 
 #: src/window.rs
 msgid "_Use Mode 1’s Settings"

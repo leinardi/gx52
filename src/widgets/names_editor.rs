@@ -29,10 +29,11 @@ use x52::device::DeviceType;
 use x52::input::{Input, InputMap, Mode};
 
 use crate::device::names::input_name;
+use crate::i18n::fill;
 use crate::profile::editor::EditorState;
 use crate::profile::mfd::{self, ShownClock};
 use crate::profile::names::{self, NameGroup};
-use crate::profile::{MfdLineSource, ProfileId, ProfileKind, mode_index};
+use crate::profile::{MfdLineSource, ProfileId, ProfileKind, mode_index, mode_names};
 use crate::time;
 use crate::widgets::mfd_display::DateArea;
 use crate::widgets::mfd_entry::MfdEntry;
@@ -75,7 +76,8 @@ mod imp {
     use x52::input::{Input, Mode};
 
     use super::GroupRows;
-    use crate::profile::{ProfileId, ProfileKind};
+    use crate::profile::ProfileId;
+    use crate::widgets::mfd_entry::MfdEntry;
     use crate::widgets::ticker::Ticker;
     use crate::widgets::{MfdDisplay, ModeBar};
 
@@ -88,6 +90,17 @@ mod imp {
         pub(super) mode_bar: TemplateChild<ModeBar>,
         #[template_child]
         pub(super) display: TemplateChild<MfdDisplay>,
+        #[template_child]
+        pub(super) mode_names_group: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub(super) mode_1_row: TemplateChild<adw::EntryRow>,
+        #[template_child]
+        pub(super) mode_2_row: TemplateChild<adw::EntryRow>,
+        #[template_child]
+        pub(super) mode_3_row: TemplateChild<adw::EntryRow>,
+        /// Leads to the MFD view while no line of the mode shown shows its name.
+        #[template_child]
+        pub(super) no_mode_name_row: TemplateChild<adw::ActionRow>,
         #[template_child]
         pub(super) no_line_group: TemplateChild<adw::PreferencesGroup>,
         #[template_child]
@@ -109,8 +122,10 @@ mod imp {
         /// The profile and mode the groups were last expanded for: groups with a name start
         /// expanded.
         pub(super) expanded_for: RefCell<Option<(ProfileId, Mode)>>,
-        /// The kind and mode the menu was built for.
-        pub(super) menu_for: Cell<Option<(ProfileKind, Mode)>>,
+        /// The entries of the mode names, by mode.
+        pub(super) mode_entries: RefCell<Vec<(Mode, MfdEntry)>>,
+        /// The Copy items the menu was built with: they change with the mode and the mode names.
+        pub(super) menu_for: RefCell<Option<Vec<(Mode, String)>>>,
         /// The control whose name has the focus, shown on the display as if held.
         pub(super) focused: Cell<Option<Input>>,
         /// The minute tick of the display.
@@ -159,6 +174,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let obj = self.obj();
+            obj.setup_mode_names();
             obj.setup_find();
             Ticker::tick(&*obj);
         }
@@ -189,6 +205,75 @@ glib::wrapper! {
 }
 
 impl NamesEditor {
+    /// Sends the mode names typed to the application.
+    fn setup_mode_names(&self) {
+        let imp = self.imp();
+        // The view has the names itself.
+        imp.mode_bar.hide_name_button();
+        let rows = [&imp.mode_1_row, &imp.mode_2_row, &imp.mode_3_row];
+        let entries = Mode::ALL
+            .into_iter()
+            .zip(rows)
+            .map(|(mode, row)| {
+                let entry = MfdEntry::new(
+                    row.get(),
+                    mfd::accepted_name_insert,
+                    glib::clone!(
+                        #[weak(rename_to = editor)]
+                        self,
+                        #[upgrade_or]
+                        true,
+                        move || editor.imp().syncing.get()
+                    ),
+                );
+                row.connect_changed(glib::clone!(
+                    #[weak(rename_to = editor)]
+                    self,
+                    move |row| {
+                        if editor.imp().syncing.get() {
+                            return;
+                        }
+                        if let Some(app) = crate::widgets::app_of(&editor) {
+                            app.set_mode_name(mode, &row.text());
+                        }
+                    }
+                ));
+                (mode, entry)
+            })
+            .collect();
+        imp.mode_entries.replace(entries);
+    }
+
+    /// Shows the names of the modes of a per-mode profile, and whether the mode shown puts its own
+    /// on the MFD. The caller is syncing.
+    fn show_mode_names(&self, state: &EditorState) {
+        let imp = self.imp();
+        imp.mode_names_group
+            .set_visible(state.kind == ProfileKind::PerMode);
+        for (mode, entry) in imp.mode_entries.borrow().iter() {
+            entry.show_name(state.mode_names.get(*mode).unwrap_or_default());
+        }
+        let mode = mfd::mode_number(state.mode);
+        let line = mode_names::name_line(&state.settings);
+        let mut description = gettext("Optional, for example the game you use the mode for.");
+        if let Some(line) = line {
+            description.push(' ');
+            description.push_str(&fill(
+                // Translators: {line} is the number of an MFD line and {mode} the number of a mode
+                // of the mode selector, both 1 to 3.
+                &gettext("Shown on MFD line {line} in mode {mode}."),
+                &[("line", &(line + 1).to_string()), ("mode", &mode)],
+            ));
+        }
+        imp.mode_names_group.set_description(Some(&description));
+        imp.no_mode_name_row.set_title(
+            // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+            &gettext("The MFD doesn’t show the mode name in mode {mode}").replace("{mode}", &mode),
+        );
+        imp.no_mode_name_row
+            .set_visible(line.is_none() && state.mode_names.any());
+    }
+
     /// Starts and ends a find from the rows.
     fn setup_find(&self) {
         let imp = self.imp();
@@ -370,18 +455,11 @@ impl NamesEditor {
         imp.mode_bar.show(state);
         let names = &state.settings.names;
         imp.syncing.set(true);
+        self.show_mode_names(state);
         for group in imp.groups.borrow().iter() {
             for row in &group.rows {
                 let text = names.get(&row.input).map_or("", String::as_str);
-                let entry = row.entry.row();
-                // Only a different text is set: setting it again would move the cursor. A blank
-                // field is no name, as the stored one is, so a space typed first stays.
-                let typed = entry.text();
-                let same = typed == text || (text.is_empty() && typed.trim().is_empty());
-                if !same {
-                    entry.set_text(text);
-                }
-                row.entry.show_info(text);
+                row.entry.show_name(text);
                 row.reset.set_visible(!text.is_empty());
             }
             let custom: Vec<&str> = group
@@ -394,7 +472,11 @@ impl NamesEditor {
         imp.syncing.set(false);
         self.expand_named(&state.profile, state.mode, names);
         self.show_summary(state, per_mode);
-        self.show_menu(state.kind, state.mode);
+        self.show_menu(mode_names::copy_items(
+            state.kind,
+            state.mode,
+            &state.mode_names,
+        ));
         self.action_set_enabled("names.clear", !names.is_empty());
         self.show_find_row();
         self.refresh_display();
@@ -432,21 +514,19 @@ impl NamesEditor {
         imp.no_line_group.set_visible(line.is_none());
     }
 
-    /// The menu: Copy from each other mode of a per-mode profile, and Clear.
-    fn show_menu(&self, kind: ProfileKind, mode: Mode) {
+    /// The menu: `copy_items`, which copy the names of each other mode of a per-mode profile, and
+    /// Clear.
+    fn show_menu(&self, copy_items: Vec<(Mode, String)>) {
         let imp = self.imp();
-        if imp.menu_for.replace(Some((kind, mode))) == Some((kind, mode)) {
+        if imp.menu_for.borrow().as_ref() == Some(&copy_items) {
             return;
         }
         let menu = gio::Menu::new();
-        if kind == ProfileKind::PerMode {
+        if !copy_items.is_empty() {
             let copy = gio::Menu::new();
-            for from in Mode::ALL.into_iter().filter(|from| *from != mode) {
-                let number = u8::try_from(mode_index(from) + 1).unwrap_or(1);
-                // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-                let label =
-                    gettext("_Copy Names From Mode {mode}").replace("{mode}", &number.to_string());
-                let item = gio::MenuItem::new(Some(&label), None);
+            for (from, label) in &copy_items {
+                let number = u8::try_from(mode_index(*from) + 1).unwrap_or(1);
+                let item = gio::MenuItem::new(Some(label), None);
                 item.set_action_and_target_value(
                     Some("names.copy-from"),
                     Some(&number.to_variant()),
@@ -459,6 +539,7 @@ impl NamesEditor {
         clear.append(Some(&gettext("C_lear All Names")), Some("names.clear"));
         menu.append_section(None, &clear);
         imp.menu_button.set_menu_model(Some(&menu));
+        imp.menu_for.replace(Some(copy_items));
     }
 
     /// The Find row: sensitive only while the device's input node is open, and saying why not.
@@ -490,9 +571,27 @@ impl NamesEditor {
             group.expander.set_expanded(true);
             Some(row.entry.row().clone())
         });
-        let Some(row) = row else {
-            return;
-        };
+        if let Some(row) = row {
+            self.reveal_row(&row);
+        }
+    }
+
+    /// Scrolls to the name of `mode` and focuses it.
+    pub(crate) fn reveal_mode_name(&self, mode: Mode) {
+        let row = self
+            .imp()
+            .mode_entries
+            .borrow()
+            .iter()
+            .find(|(named, _)| *named == mode)
+            .map(|(_, entry)| entry.row().clone());
+        if let Some(row) = row {
+            self.reveal_row(&row);
+        }
+    }
+
+    /// Focuses `row` and scrolls until it is in view.
+    fn reveal_row(&self, row: &adw::EntryRow) {
         row.grab_focus();
         // A group that was closed gives its rows a place only in a later layout, and the page
         // grows while it opens: the scroll is tried again each frame until the row is in view.

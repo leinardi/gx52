@@ -29,6 +29,7 @@ use crate::application::{Application, Refusal, RenameProblem};
 use crate::config;
 use crate::model::{ProfileObject, ProfileState};
 use crate::profile::exchange::{self, ImportPreview, ImportStep};
+use crate::profile::mode_names::{self, ModeNames};
 use crate::profile::{self, ProfileId, ProfileKind, files};
 use crate::widgets::{ProfileRow, RowAction};
 
@@ -320,6 +321,13 @@ impl Window {
         imp.names_editor.reveal_name(input);
     }
 
+    /// Shows the Names view with the name of `mode` focused.
+    pub(crate) fn reveal_mode_name(&self, mode: x52::input::Mode) {
+        let imp = self.imp();
+        imp.view_stack.set_visible_child_name("names");
+        imp.names_editor.reveal_mode_name(mode);
+    }
+
     /// Shows the live input again in the input tester, and nothing else; the tester does
     /// nothing while it is not shown.
     pub(crate) fn refresh_tester(&self) {
@@ -498,12 +506,10 @@ impl Window {
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Use the Same Settings in Every Mode?")),
             // The row menu may ask about another profile than the one shown.
-            Some(
-                &gettext(
-                    "“{name}” will use mode 1’s settings in every mode. The settings of modes 2 and 3 will be removed.",
-                )
-                .replace("{name}", &profile.name),
-            ),
+            Some(&mode_names::single_question(
+                &profile.name,
+                &ModeNames::of(&profile.settings),
+            )),
         );
         dialog.add_responses(&[
             ("cancel", &gettext("_Cancel")),

@@ -31,7 +31,7 @@ use x52::input::Mode;
 use x52::state::DeviceState;
 
 use super::{MFD_LINES, MFD_TEXT_MAX_CHARS, MfdLineSource, ProfileId, ProfileKind};
-use crate::i18n::join_list;
+use crate::i18n::{fill, join_list};
 
 /// Minutes in a day.
 const DAY_MINUTES: i32 = 1440;
@@ -484,31 +484,6 @@ pub(crate) fn accessible_label(preview: &MfdPreview) -> String {
     )
 }
 
-/// `template` with each `{key}` of `values` replaced by its value, in one pass: a value is never
-/// searched for placeholders, so text the user typed into a line stays as it is.
-fn fill(template: &str, values: &[(&str, &str)]) -> String {
-    let mut filled = String::with_capacity(template.len());
-    let mut rest = template;
-    while let Some(start) = rest.find('{') {
-        filled.push_str(&rest[..start]);
-        let placeholder = &rest[start + 1..];
-        let found = values.iter().find(|(key, _)| {
-            placeholder
-                .strip_prefix(key)
-                .is_some_and(|after| after.starts_with('}'))
-        });
-        if let Some((key, value)) = found {
-            filled.push_str(value);
-            rest = &placeholder[key.len() + 1..];
-        } else {
-            filled.push('{');
-            rest = placeholder;
-        }
-    }
-    filled.push_str(rest);
-    filled
-}
-
 /// The number of `mode`, as the MODE area draws it.
 pub(crate) fn mode_number(mode: Mode) -> String {
     (super::mode_index(mode) + 1).to_string()
@@ -566,6 +541,23 @@ impl TextDrafts {
     pub(crate) fn resume(&mut self, key: &DraftKey) -> String {
         self.texts.remove(key).unwrap_or_default()
     }
+}
+
+/// Makes `line` show `source`. A custom text line switched to another source keeps its text in
+/// `drafts` under `key`, and gets it back when it switches to custom text again.
+pub(crate) fn switch_source(
+    line: &mut MfdLineSource,
+    source: LineSource,
+    key: &DraftKey,
+    drafts: &mut TextDrafts,
+) {
+    if LineSource::of(line) == source {
+        return;
+    }
+    if let MfdLineSource::Text(text) = std::mem::take(line) {
+        drafts.leave(key.clone(), text);
+    }
+    *line = source.to_line(|| drafts.resume(key));
 }
 
 #[cfg(test)]

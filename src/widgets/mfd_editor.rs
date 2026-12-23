@@ -26,7 +26,7 @@ use jiff::tz::TimeZone;
 
 use crate::profile::editor::EditorState;
 use crate::profile::mfd::{self, LineSource, ShownClock};
-use crate::profile::{MfdLineSource, ProfileKind};
+use crate::profile::{MfdLineSource, ProfileKind, mode_names};
 use crate::time;
 use crate::widgets::mfd_display::DateArea;
 use crate::widgets::mfd_entry::MfdEntry;
@@ -43,6 +43,10 @@ struct LineRow {
     source: adw::ComboRow,
     /// The text of a custom text line.
     text: MfdEntry,
+    /// The name of the mode shown, below the first line that shows it.
+    mode_name: MfdEntry,
+    /// Shows the mode name on this line in every mode.
+    everywhere: adw::ButtonRow,
 }
 
 /// What a custom text row lets in of an insertion: the part that fits the line.
@@ -56,6 +60,7 @@ mod imp {
     use adw::subclass::prelude::*;
     use gtk::glib;
     use gtk::prelude::*;
+    use x52::input::Mode;
 
     use super::LineRow;
     use crate::profile::ProfileKind;
@@ -84,6 +89,8 @@ mod imp {
         pub(super) rows: RefCell<Vec<LineRow>>,
         /// The profile kind whose sources the line rows list.
         pub(super) sources_for: Cell<Option<ProfileKind>>,
+        /// The mode shown, whose name the entry below a mode name line edits.
+        pub(super) mode: Cell<Option<Mode>>,
         /// The clock the display shows: the user's choice, never the device's.
         pub(super) clock: Cell<ShownClock>,
         /// The minute tick of the display.
@@ -169,10 +176,36 @@ impl MfdEditor {
                         move || editor.imp().syncing.get()
                     ),
                 );
+                let mode_name = MfdEntry::new(
+                    adw::EntryRow::new(),
+                    mfd::accepted_name_insert,
+                    glib::clone!(
+                        #[weak(rename_to = editor)]
+                        self,
+                        #[upgrade_or]
+                        true,
+                        move || editor.imp().syncing.get()
+                    ),
+                );
+                let everywhere = adw::ButtonRow::builder()
+                    .title(gettext("Show the Mode Name in Every Mode"))
+                    .build();
                 self.connect_line(line, &source, text.row());
-                imp.lines_group.add(&source);
-                imp.lines_group.add(text.row());
-                LineRow { source, text }
+                self.connect_mode_name(line, &source, mode_name.row(), &everywhere);
+                for row in [
+                    source.upcast_ref::<gtk::Widget>(),
+                    text.row().upcast_ref(),
+                    mode_name.row().upcast_ref(),
+                    everywhere.upcast_ref(),
+                ] {
+                    imp.lines_group.add(row);
+                }
+                LineRow {
+                    source,
+                    text,
+                    mode_name,
+                    everywhere,
+                }
             })
             .collect();
         imp.rows.replace(rows);
@@ -208,6 +241,44 @@ impl MfdEditor {
                 }
                 if let Some(app) = crate::widgets::app_of(&editor) {
                     app.set_mfd_text(line, row.text().into());
+                }
+            }
+        ));
+    }
+
+    /// Sends the name typed below line `line` to the application, and the press of its button.
+    fn connect_mode_name(
+        &self,
+        line: usize,
+        source: &adw::ComboRow,
+        name: &adw::EntryRow,
+        everywhere: &adw::ButtonRow,
+    ) {
+        name.connect_changed(glib::clone!(
+            #[weak(rename_to = editor)]
+            self,
+            move |row| {
+                let imp = editor.imp();
+                if imp.syncing.get() {
+                    return;
+                }
+                if let Some(mode) = imp.mode.get()
+                    && let Some(app) = crate::widgets::app_of(&editor)
+                {
+                    app.set_mode_name(mode, &row.text());
+                }
+            }
+        ));
+        everywhere.connect_activated(glib::clone!(
+            #[weak(rename_to = editor)]
+            self,
+            #[weak]
+            source,
+            move |_| {
+                // The button goes once it is done: the focus stays at its line.
+                source.grab_focus();
+                if let Some(app) = crate::widgets::app_of(&editor) {
+                    app.show_mode_name_everywhere(line);
                 }
             }
         ));
@@ -283,7 +354,20 @@ impl MfdEditor {
         let settings = &state.settings;
         imp.syncing.set(true);
         self.list_sources(state.kind);
-        for (row, line) in imp.rows.borrow().iter().zip(&settings.mfd_lines) {
+        imp.mode.set(Some(state.mode));
+        let name_title = gettext(
+            // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+            "Name of mode {mode} (optional)",
+        )
+        .replace("{mode}", &mfd::mode_number(state.mode));
+        let name_line = mode_names::name_line(settings);
+        for (index, (row, line)) in imp
+            .rows
+            .borrow()
+            .iter()
+            .zip(&settings.mfd_lines)
+            .enumerate()
+        {
             let source = LineSource::of(line);
             let position = source
                 .position(state.kind)
@@ -303,6 +387,14 @@ impl MfdEditor {
             }
             entry.set_visible(source == LineSource::CustomText);
             row.text.show_info(text);
+            let names_mode = name_line == Some(index);
+            let entry = row.mode_name.row();
+            entry.set_title(&name_title);
+            entry.set_visible(names_mode);
+            row.mode_name
+                .show_name(state.mode_names.get(state.mode).unwrap_or_default());
+            row.everywhere
+                .set_visible(names_mode && !state.mode_name_everywhere[index]);
         }
         let level = settings.mfd_brightness.level();
         imp.brightness_scale.set_value(f64::from(level));
