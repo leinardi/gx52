@@ -41,6 +41,7 @@ src/widgets/input_tester.rs
 src/widgets/led_button.rs
 src/widgets/mfd_editor.rs
 src/widgets/mfd_entry.rs
+src/widgets/mode_bar.rs
 src/widgets/mod.rs
 src/widgets/names_editor.rs
 src/widgets/preferences_dialog.rs

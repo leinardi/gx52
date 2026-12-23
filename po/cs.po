@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Czech\n"
@@ -192,8 +192,12 @@ msgid "Show SHIFT on the display"
 msgstr "Zobrazit na displeji SHIFT"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Upravovaný režim"
+msgid "Separate Settings for Each Mode"
+msgstr "Samostatná nastavení pro každý režim"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Režim k zobrazení a úpravám"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -206,10 +210,6 @@ msgstr "Režim 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Režim 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "Režim se volí přepínačem režimů na páce."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -768,6 +768,10 @@ msgstr "Profil „{name}“ importován"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Profil nelze uložit"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Nastavení zkopírována do všech tří režimů"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1577,6 +1581,24 @@ msgstr "Text řádku {number}"
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Tyto znaky MFD nezobrazuje; místo nich se zobrazí náhradní znaky"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Stejná nastavení ve všech režimech; přepínač nemá žádný vliv"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Úprava režimu {mode} · Přepínač není dostupný"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Řídí se přepínačem režimů"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Režim {mode} se zobrazuje, dokud se přepínač nepohne"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Zkopírováno do schránky"
@@ -1758,20 +1780,20 @@ msgid "GX52 profiles"
 msgstr "Profily GX52"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Použít jednotná nastavení?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Použít stejná nastavení ve všech režimech?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
 msgstr ""
-"„{name}“ si ponechá nastavení režimu 1. Nastavení režimů 2 a 3 budou "
-"zahozena."
+"Ve všech režimech se použijí nastavení režimu 1. Nastavení režimů 2 a 3 "
+"budou odstraněna."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Použít jednotná nastavení"
+msgid "_Use Mode 1’s Settings"
+msgstr "_Použít nastavení režimu 1"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

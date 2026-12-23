@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,7 +182,11 @@ msgid "Show SHIFT on the display"
 msgstr ""
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
+msgid "Separate Settings for Each Mode"
+msgstr ""
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
 msgstr ""
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
@@ -195,10 +199,6 @@ msgstr ""
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
-msgstr ""
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
 msgstr ""
 
 #: data/resources/ui/names-editor.blp
@@ -740,6 +740,10 @@ msgstr ""
 
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
+msgstr ""
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
 msgstr ""
 
 #: src/device/names.rs
@@ -1534,6 +1538,24 @@ msgstr ""
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr ""
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr ""
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr ""
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr ""
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr ""
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr ""
@@ -1709,17 +1731,17 @@ msgid "GX52 profiles"
 msgstr ""
 
 #: src/window.rs
-msgid "Use Single Settings?"
+msgid "Use the Same Settings in Every Mode?"
 msgstr ""
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
 msgstr ""
 
 #: src/window.rs
-msgid "_Use Single Settings"
+msgid "_Use Mode 1’s Settings"
 msgstr ""
 
 #: src/window.rs

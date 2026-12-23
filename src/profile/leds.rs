@@ -395,6 +395,7 @@ mod tests {
             device_type: DeviceType::X52Pro,
             kind: ProfileKind::Single,
             mode: Mode::One,
+            selector: None,
             settings,
             clocks: ProfileClocks::of(&Profile::builtin_default(DeviceType::X52Pro)),
         }

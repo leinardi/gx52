@@ -124,6 +124,7 @@ mod imp {
     use crate::profile::removals::Removals;
     use crate::profile::reservations::Reservations;
     use crate::profile::store::ProfileStore;
+    use crate::profile::undo::SettingsUndo;
     use crate::profile::writes::WriteQueue;
     use crate::tray::{ModelSlot, TrayHandle, TrayLifecycle, TrayMessage, TrayModel};
     use crate::widgets::PreferencesDialog;
@@ -165,6 +166,9 @@ mod imp {
         pub(crate) name_generations: RefCell<NameGenerations>,
         /// The last Copy or Clear of names and its toast, while its Undo can still apply.
         pub(crate) names_undo: RefCell<Option<(NamesUndo, adw::Toast)>>,
+        /// The last change of all the mode settings of a profile and its toast, while its Undo can
+        /// still apply.
+        pub(crate) settings_undo: RefCell<Option<(SettingsUndo, adw::Toast)>>,
         /// The window whose Names view waits for a press on the device to find a control.
         pub(crate) finding: RefCell<Option<glib::WeakRef<Window>>>,
         /// The other axes of the selected device, known only while an input tester listens.
@@ -832,6 +836,7 @@ impl Application {
 
     /// Shows the current state in every window and in the tray.
     fn update_windows(&self) {
+        self.expire_settings_undo();
         for window in self.windows() {
             if let Ok(window) = window.downcast::<Window>() {
                 window.refresh();

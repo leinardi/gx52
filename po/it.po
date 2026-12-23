@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Italian\n"
@@ -196,8 +196,12 @@ msgid "Show SHIFT on the display"
 msgstr "Mostra SHIFT sul display"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Modalità da modificare"
+msgid "Separate Settings for Each Mode"
+msgstr "Impostazioni separate per ogni modalità"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Modalità da mostrare e modificare"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -210,10 +214,6 @@ msgstr "Modalità 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Modalità 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "Il selettore di modalità sullo stick sceglie la modalità."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -778,6 +778,10 @@ msgstr "«{name}» importato"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Impossibile salvare il profilo"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Impostazioni copiate in tutte e tre le modalità"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1586,6 +1590,24 @@ msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr ""
 "Questi caratteri non esistono sull’MFD e sono mostrati con il loro sostituto"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Stesse impostazioni in ogni modalità; il selettore non ha effetto"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Modifica della modalità {mode} · Selettore non disponibile"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Segue il selettore di modalità"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Mostra la modalità {mode} finché il selettore non si muove"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Copiato negli appunti"
@@ -1767,20 +1789,20 @@ msgid "GX52 profiles"
 msgstr "Profili di GX52"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Usare impostazioni singole?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Usare le stesse impostazioni in ogni modalità?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
 msgstr ""
-"«{name}» mantiene le impostazioni della modalità 1. Le impostazioni delle "
-"modalità 2 e 3 vengono eliminate."
+"Le impostazioni della modalità 1 verranno usate in ogni modalità. Le "
+"impostazioni delle modalità 2 e 3 verranno rimosse."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Usa impostazioni singole"
+msgid "_Use Mode 1’s Settings"
+msgstr "_Usa le impostazioni della modalità 1"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

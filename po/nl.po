@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Dutch\n"
@@ -195,8 +195,12 @@ msgid "Show SHIFT on the display"
 msgstr "SHIFT op het scherm tonen"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Te bewerken modus"
+msgid "Separate Settings for Each Mode"
+msgstr "Aparte instellingen voor elke modus"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Modus om te tonen en te bewerken"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -209,10 +213,6 @@ msgstr "Modus 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Modus 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "De modusschakelaar op de stick bepaalt de modus."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -775,6 +775,10 @@ msgstr "‘{name}’ geïmporteerd"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Het profiel kon niet worden opgeslagen"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Instellingen naar alle drie de modi gekopieerd"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1583,6 +1587,24 @@ msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr ""
 "Deze tekens bestaan niet op het MFD en worden getoond als hun vervanging"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Dezelfde instellingen in elke modus; de schakelaar heeft geen effect"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Modus {mode} wordt bewerkt · Schakelaar niet beschikbaar"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Volgt de modusschakelaar"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Toont modus {mode} totdat de schakelaar beweegt"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Gekopieerd naar het klembord"
@@ -1765,20 +1787,20 @@ msgid "GX52 profiles"
 msgstr "GX52-profielen"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Enkele instellingen gebruiken?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Dezelfde instellingen in elke modus gebruiken?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
 msgstr ""
-"‘{name}’ behoudt de instellingen van modus 1. De instellingen van modus 2 en "
-"3 vervallen."
+"De instellingen van modus 1 worden in elke modus gebruikt. De instellingen "
+"van modus 2 en 3 worden verwijderd."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Enkele instellingen gebruiken"
+msgid "_Use Mode 1’s Settings"
+msgstr "Instellingen van modus 1 _gebruiken"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

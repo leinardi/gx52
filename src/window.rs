@@ -43,6 +43,7 @@ mod imp {
 
     use crate::config;
     use crate::profile::ProfileKind;
+    use crate::profile::editing::PendingSingle;
     use crate::widgets::{
         ClockEditor, DeviceFooter, InputTester, LedEditor, MfdEditor, NamesEditor, RowAction,
         UdevGuide,
@@ -107,6 +108,9 @@ mod imp {
         /// Whether the input tester is shown in place of a profile; the active profile stays on
         /// the device and its row keeps the marker.
         pub tester_open: Cell<bool>,
+        /// The profile whose modes 2 and 3 a dialog asks about: its switch stays off while the
+        /// dialog is open.
+        pub(super) confirming_single: RefCell<PendingSingle>,
     }
 
     #[glib::object_subclass]
@@ -234,6 +238,19 @@ pub(crate) struct Placement {
     selected_failed: Option<String>,
     /// Whether the collapsed split view showed the content page instead of the sidebar.
     show_content: bool,
+}
+
+/// A question about dropping modes 2 and 3 of a profile: see [`Window::begin_confirm_single`].
+struct ConfirmGuard(glib::WeakRef<Window>);
+
+impl Drop for ConfirmGuard {
+    fn drop(&mut self) {
+        if let Some(window) = self.0.upgrade() {
+            window.imp().confirming_single.borrow_mut().end();
+            // The switch shows the stored kind again, whatever the answer was.
+            window.refresh();
+        }
+    }
 }
 
 /// The filter of the import and export dialogs: profile files.
@@ -451,26 +468,48 @@ impl Window {
         }
     }
 
+    /// Whether the editor shows the profile `id` now.
+    pub(crate) fn shows_editor_of(&self, id: &ProfileId) -> bool {
+        self.imp().content_stack.visible_child_name().as_deref() == Some("editor")
+            && self.selected().and_then(|item| item.profile_id()).as_ref() == Some(id)
+    }
+
+    /// Whether a dialog asks about dropping modes 2 and 3 of `id`.
+    pub(crate) fn is_confirming_single(&self, id: &ProfileId) -> bool {
+        self.imp().confirming_single.borrow().is_about(id)
+    }
+
+    /// Marks `id` as the profile the dialog asks about, until the returned guard is dropped;
+    /// `None` while another question is open.
+    fn begin_confirm_single(&self, id: &ProfileId) -> Option<ConfirmGuard> {
+        let begun = self.imp().confirming_single.borrow_mut().begin(id);
+        begun.then(|| ConfirmGuard(self.downgrade()))
+    }
+
     /// Asks before a per-mode profile drops modes 2 and 3.
     async fn confirm_single(&self, id: &ProfileId) {
+        let guard = self.begin_confirm_single(id);
+        // The switch goes off behind the dialog, also when the row menu asked; a second request
+        // shows the stored kind again.
+        self.refresh();
+        let Some(_guard) = guard else {
+            return;
+        };
         let Some(app) = self.app() else {
             return;
         };
-        let Some(profile) = app.profile(id) else {
+        if app.profile(id).is_none() {
             return;
-        };
+        }
         let dialog = adw::AlertDialog::new(
-            Some(&gettext("Use Single Settings?")),
-            Some(
-                &gettext(
-                    "“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are dropped.",
-                )
-                .replace("{name}", &profile.name),
-            ),
+            Some(&gettext("Use the Same Settings in Every Mode?")),
+            Some(&gettext(
+                "Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 will be removed.",
+            )),
         );
         dialog.add_responses(&[
             ("cancel", &gettext("_Cancel")),
-            ("single", &gettext("_Use Single Settings")),
+            ("single", &gettext("_Use Mode 1’s Settings")),
         ]);
         dialog.set_response_appearance("single", adw::ResponseAppearance::Destructive);
         dialog.set_close_response("cancel");
@@ -585,6 +624,7 @@ impl Window {
             imp.switcher_bar.set_visible(false);
             imp.x52d_banner.set_revealed(false);
             imp.input_tester.refresh();
+            app.drop_settings_undo();
             return;
         }
         let status = app.device_status();
@@ -629,6 +669,9 @@ impl Window {
             imp.names_editor.show(&state);
         } else {
             imp.clock_editor.close_zone_dialogs();
+        }
+        if page != "editor" {
+            app.drop_settings_undo();
         }
         imp.content_stack.set_visible_child_name(page);
         // Only the editor has views to switch; the other pages show their title (the narrow

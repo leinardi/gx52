@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Ukrainian\n"
@@ -195,8 +195,12 @@ msgid "Show SHIFT on the display"
 msgstr "Показувати SHIFT на дисплеї"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "Режим для редагування"
+msgid "Separate Settings for Each Mode"
+msgstr "Окремі налаштування для кожного режиму"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "Режим для показу та редагування"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -209,10 +213,6 @@ msgstr "Режим 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Режим 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "Режим вибирають перемикачем режимів на ручці."
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -773,6 +773,10 @@ msgstr "Профіль «{name}» імпортовано"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "Не вдалося зберегти профіль"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "Налаштування скопійовано в усі три режими"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1581,6 +1585,24 @@ msgstr "Текст рядка {number}"
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Цих символів немає на MFD, замість них показано заміни"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "Однакові налаштування в усіх режимах; перемикач ні на що не впливає"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "Редагується режим {mode} · Перемикач недоступний"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "Відповідає перемикачу режимів"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "Режим {mode} показано, доки перемикач не зрушать"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "Скопійовано до буфера обміну"
@@ -1763,20 +1785,20 @@ msgid "GX52 profiles"
 msgstr "Профілі GX52"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "Використати єдині налаштування?"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "Використовувати однакові налаштування в усіх режимах?"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
 msgstr ""
-"У «{name}» залишаться налаштування режиму 1. Налаштування режимів 2 і 3 буде "
-"вилучено."
+"В усіх режимах використовуватимуться налаштування режиму 1. Налаштування "
+"режимів 2 і 3 буде вилучено."
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "_Використати єдині налаштування"
+msgid "_Use Mode 1’s Settings"
+msgstr "_Використати налаштування режиму 1"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

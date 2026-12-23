@@ -17,6 +17,7 @@
 //! or its clocks, go to the device at once and are saved after the debounce (docs/internal/ui.md,
 //! "Profile editor").
 
+use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::glib;
@@ -30,9 +31,11 @@ use crate::profile::leds::{self, EditorLed, LedChoice};
 use crate::profile::mfd::{DraftKey, LineSource, SettingsSet};
 use crate::profile::names::{self, NamesUndo};
 use crate::profile::store::StoreError;
+use crate::profile::undo::SettingsUndo;
 use crate::profile::{
     self, MFD_LINES, MfdLineSource, ModeSettings, Profile, ProfileId, ProfileKind,
 };
+use crate::window::Window;
 
 /// The profile and the set of mode settings an edit changes.
 struct EditTarget {
@@ -66,6 +69,7 @@ impl Application {
             device_type,
             kind: profile.kind(),
             mode,
+            selector: self.selector_mode(),
             settings: profile.settings_for(mode).clone(),
             clocks: ProfileClocks::of(&profile),
         })
@@ -231,16 +235,7 @@ impl Application {
     /// Shows the toast of a Copy or Clear of names, with its Undo; the toast of an earlier one
     /// goes.
     fn toast_names_undo(&self, undo: NamesUndo, title: &str) {
-        let toast = adw::Toast::builder()
-            .title(title)
-            .button_label(gettext("_Undo"))
-            .use_markup(false)
-            .build();
-        toast.connect_button_clicked(glib::clone!(
-            #[weak(rename_to = app)]
-            self,
-            move |_| app.undo_names()
-        ));
+        let toast = self.undo_toast(title, Self::undo_names);
         toast.connect_dismissed(glib::clone!(
             #[weak(rename_to = app)]
             self,
@@ -261,6 +256,98 @@ impl Application {
             previous.dismiss();
         }
         self.queue_toast(toast);
+    }
+
+    /// A toast showing `title` with an Undo button, which runs `undo`.
+    fn undo_toast(&self, title: &str, undo: fn(&Self)) -> adw::Toast {
+        let toast = adw::Toast::builder()
+            .title(title)
+            .button_label(gettext("_Undo"))
+            .use_markup(false)
+            .build();
+        toast.connect_button_clicked(glib::clone!(
+            #[weak(rename_to = app)]
+            self,
+            move |_| undo(&app)
+        ));
+        toast
+    }
+
+    /// Shows `title` after a change of all the mode settings of a profile, with its Undo while
+    /// the editor shows that profile: the Undo is there to be checked against what it changes.
+    pub(super) fn toast_settings_undo(&self, undo: SettingsUndo, title: &str) {
+        let shown = self
+            .active_window()
+            .and_downcast::<Window>()
+            .is_some_and(|window| window.shows_editor_of(undo.profile()));
+        if !shown {
+            return self.toast(title);
+        }
+        let toast = self.undo_toast(title, Self::undo_settings);
+        toast.connect_dismissed(glib::clone!(
+            #[weak(rename_to = app)]
+            self,
+            move |toast| {
+                let imp = app.imp();
+                let ours = imp
+                    .settings_undo
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|(_, shown)| shown == toast);
+                if ours {
+                    imp.settings_undo.take();
+                }
+            }
+        ));
+        let previous = self
+            .imp()
+            .settings_undo
+            .replace(Some((undo, toast.clone())));
+        if let Some((_, previous)) = previous {
+            previous.dismiss();
+        }
+        self.queue_toast(toast);
+    }
+
+    /// Puts back the mode settings the last change of all of them replaced, unless they were
+    /// edited since.
+    fn undo_settings(&self) {
+        let Some((undo, _)) = self.imp().settings_undo.take() else {
+            return;
+        };
+        let id = undo.profile().clone();
+        self.replace_settings(&id, |current| undo.restore(current));
+    }
+
+    /// Dismisses the toast of [`Self::toast_settings_undo`] once its Undo no longer applies: the
+    /// settings were edited, or another profile is active, or the profile is gone.
+    pub(super) fn expire_settings_undo(&self) {
+        let expired = {
+            let undo = self.imp().settings_undo.borrow();
+            let Some((undo, _)) = undo.as_ref() else {
+                return;
+            };
+            let shown = self
+                .shown_device_type()
+                .and_then(|device_type| self.active_profile_id(device_type));
+            !shown.is_some_and(|id| {
+                self.profile(&id)
+                    .is_some_and(|profile| undo.is_current(&id, &profile.settings))
+            })
+        };
+        if expired {
+            self.drop_settings_undo();
+        }
+    }
+
+    /// Dismisses the toast of [`Self::toast_settings_undo`]: the editor no longer shows its
+    /// profile.
+    pub(crate) fn drop_settings_undo(&self) {
+        // Taken first: dismissing the toast runs its `dismissed` handler.
+        let undo = self.imp().settings_undo.take();
+        if let Some((_, toast)) = undo {
+            toast.dismiss();
+        }
     }
 
     /// Puts back the names the last Copy or Clear replaced, unless a names edit came after it.

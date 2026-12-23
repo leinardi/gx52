@@ -24,9 +24,9 @@ use gettextrs::gettext;
 use gtk::glib;
 use jiff::tz::TimeZone;
 
+use crate::profile::MfdLineSource;
 use crate::profile::editor::EditorState;
 use crate::profile::mfd::{self, LineSource, ShownClock};
-use crate::profile::{MfdLineSource, ProfileKind};
 use crate::time;
 use crate::widgets::mfd_display::DateArea;
 use crate::widgets::mfd_entry::MfdEntry;
@@ -259,8 +259,7 @@ impl MfdEditor {
     /// Shows `state`.
     pub(crate) fn show(&self, state: &EditorState) {
         let imp = self.imp();
-        imp.mode_bar.set_visible(state.kind == ProfileKind::PerMode);
-        imp.mode_bar.show(state.mode);
+        imp.mode_bar.show(state);
         let settings = &state.settings;
         imp.syncing.set(true);
         for (row, line) in imp.rows.borrow().iter().zip(&settings.mfd_lines) {

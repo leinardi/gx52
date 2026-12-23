@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-21 13:50+0100\n"
+"POT-Creation-Date: 2026-12-23 15:43+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -183,8 +183,12 @@ msgid "Show SHIFT on the display"
 msgstr "在显示屏上显示 SHIFT"
 
 #: data/resources/ui/mode-bar.blp
-msgid "Editing mode"
-msgstr "正在编辑的模式"
+msgid "Separate Settings for Each Mode"
+msgstr "每个模式使用单独的设置"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Mode to show and edit"
+msgstr "要显示和编辑的模式"
 
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
@@ -197,10 +201,6 @@ msgstr "模式 2"
 #: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "模式 3"
-
-#: data/resources/ui/mode-bar.blp
-msgid "The mode selector on the stick picks the mode."
-msgstr "模式由摇杆上的模式选择器决定。"
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -745,6 +745,10 @@ msgstr "已导入“{name}”"
 #: src/application/persistence.rs
 msgid "The profile could not be saved"
 msgstr "无法保存配置文件"
+
+#: src/application/persistence.rs
+msgid "Settings copied to all three modes"
+msgstr "设置已复制到全部三个模式"
 
 #: src/device/names.rs
 msgid "POV 1 up"
@@ -1538,6 +1542,24 @@ msgstr "第 {number} 行文本"
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "MFD 没有这些字符，将以替代字符显示"
 
+#: src/widgets/mode_bar.rs
+msgid "Same settings in every mode; the selector has no effect"
+msgstr "每个模式的设置相同；选择器不起作用"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Editing mode {mode} · Selector unavailable"
+msgstr "正在编辑模式 {mode} · 选择器不可用"
+
+#: src/widgets/mode_bar.rs
+msgid "Follows the mode selector"
+msgstr "跟随模式选择器"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mode_bar.rs
+msgid "Showing mode {mode} until the selector moves"
+msgstr "显示模式 {mode}，直到选择器移动"
+
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
@@ -1717,18 +1739,18 @@ msgid "GX52 profiles"
 msgstr "GX52 配置文件"
 
 #: src/window.rs
-msgid "Use Single Settings?"
-msgstr "使用单一设置？"
+msgid "Use the Same Settings in Every Mode?"
+msgstr "在每个模式中使用相同的设置？"
 
 #: src/window.rs
 msgid ""
-"“{name}” keeps the settings of mode 1. The settings of modes 2 and 3 are "
-"dropped."
-msgstr "“{name}”将保留模式 1 的设置。模式 2 和模式 3 的设置将被丢弃。"
+"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
+"will be removed."
+msgstr "每个模式都将使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
 
 #: src/window.rs
-msgid "_Use Single Settings"
-msgstr "使用单一设置(_U)"
+msgid "_Use Mode 1’s Settings"
+msgstr "使用模式 1 的设置(_U)"
 
 #: src/window.rs
 msgid "Remove “{name}”?"

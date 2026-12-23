@@ -20,7 +20,6 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::glib;
 
-use crate::profile::ProfileKind;
 use crate::profile::editor::EditorState;
 use crate::profile::leds::{self, Card, PLACES};
 use crate::widgets::{LedButton, brightness_at};
@@ -196,8 +195,7 @@ impl LedEditor {
                 button.close();
             }
         }
-        imp.mode_bar.set_visible(state.kind == ProfileKind::PerMode);
-        imp.mode_bar.show(state.mode);
+        imp.mode_bar.show(state);
         let has_leds = state.device_type.has_leds();
         imp.cards.set_visible(has_leds);
         if has_leds {

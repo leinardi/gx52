@@ -367,8 +367,7 @@ impl NamesEditor {
         }
         self.build_for(state.device_type);
         let per_mode = state.kind == ProfileKind::PerMode;
-        imp.mode_bar.set_visible(per_mode);
-        imp.mode_bar.show(state.mode);
+        imp.mode_bar.show(state);
         let names = &state.settings.names;
         imp.syncing.set(true);
         for group in imp.groups.borrow().iter() {
