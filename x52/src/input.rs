@@ -464,8 +464,8 @@ const PRO_BUTTONS: [(u16, Button); 39] = [
     (726, Button::Select),
 ];
 
-/// The X52's buttons: GX52 0.7's candidate map, not verified on a device. It has no Page Up,
-/// Page Down, Up, Down or Select.
+/// The X52's buttons: GX52 0.7's map, confirmed on a device by a user (docs/protocol.md, "X52
+/// (non-Pro)"). It has no Page Up, Page Down, Up, Down or Select.
 const X52_BUTTONS: [(u16, Button); 34] = [
     (288, Button::TriggerStage1),
     (289, Button::Fire),
@@ -518,9 +518,9 @@ const PRO_AXES: [(u16, Axis); 11] = [
     (0x29, Axis::MinistickY),
 ];
 
-/// The X52's axes: assumed as on the Pro. The ministick is on `ABS_MISC` and the code after it
-/// as on the Pro: the kernel applies `HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE` to all three X52
-/// IDs (docs/protocol.md, "X52 (non-Pro)"); not checked on a device.
+/// The X52's axes: as on the Pro, confirmed on a device by a user. The ministick is on `ABS_MISC`
+/// and the code after it: the kernel applies `HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE` to all three
+/// X52 IDs (docs/protocol.md, "X52 (non-Pro)").
 const X52_AXES: [(u16, Axis); 11] = [
     (0x00, Axis::StickX),
     (0x01, Axis::StickY),
@@ -540,7 +540,6 @@ const X52_AXES: [(u16, Axis); 11] = [
 pub struct InputMap {
     buttons: &'static [(u16, Button)],
     axes: &'static [(u16, Axis)],
-    verified: bool,
 }
 
 impl InputMap {
@@ -551,20 +550,12 @@ impl InputMap {
             DeviceType::X52Pro => Self {
                 buttons: &PRO_BUTTONS,
                 axes: &PRO_AXES,
-                verified: true,
             },
             DeviceType::X52 => Self {
                 buttons: &X52_BUTTONS,
                 axes: &X52_AXES,
-                verified: false,
             },
         }
-    }
-
-    /// Whether the map was checked on a device; the X52's is GX52 0.7's unverified candidate.
-    #[must_use]
-    pub const fn is_verified(&self) -> bool {
-        self.verified
     }
 
     /// The button of an `EV_KEY` code, or `None` for a code the device does not have.

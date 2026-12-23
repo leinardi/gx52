@@ -443,8 +443,8 @@ Buttons   (Trigger·1) (Fire·2) (A·3) (B·4) …          POVs   [3×3] [3×3]
   squares put the rest value in the middle, the upper of the two middle values of an even range
   (the ministick rests at 8 of 0–15), each half scaled on its own. The raw values keep the width
   of their widest values, so the cards do not change size as they move.
-- **Ministick:** a second square, on both models. The X52 (non-Pro)'s codes are derived from the
-  kernel's HID quirk and libx52, not tested on a device
+- **Ministick:** a second square, on both models. The X52 (non-Pro)'s codes come from the
+  kernel's HID quirk and libx52, and a user confirmed them on a device
   ([protocol.md, "X52 (non-Pro)"](../protocol.md#x52-non-pro)).
 - **Toggles:** T1–T6 in pairs. **Mode:** 1 / 2 / 3, the current one highlighted.
 - **Buttons:** one indicator per button, lit while pressed, labelled with the name on the device
@@ -463,8 +463,9 @@ Buttons   (Trigger·1) (Fire·2) (A·3) (B·4) …          POVs   [3×3] [3×3]
   shown, shows that name with the built-in name smaller beside it; the tooltip and the accessible
   label give both. The named directions of a hat (POV 1, POV 2, the throttle hat) are listed under
   its grid ("↑ Pips: SYS").
-- **X52 (non-Pro):** a warning line under the intro, "The X52 input map has not been verified on a
-  device yet. Names may not match the controls." ([protocol.md](../protocol.md#x52-non-pro)).
+- **X52 (non-Pro):** no warning line. Up to 1.2.0 one said that the input map had not been verified
+  on a device; it was retired when a user confirmed the map
+  ([protocol.md](../protocol.md#x52-non-pro)).
 - **POVs:** POV 1, POV 2 and the throttle hat as 3×3 direction grids, the cell the hat points at
   lit (a diagonal lights a corner).
 - **Mode:** the selector's position after the debounce of

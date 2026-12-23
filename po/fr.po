@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:42+0100\n"
+"POT-Creation-Date: 2026-12-23 19:09+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: French\n"
@@ -135,14 +135,6 @@ msgid ""
 msgstr ""
 "État en direct de l’appareil. Les commandes sont lues sans accès exclusif, "
 "les jeux continuent donc à les recevoir."
-
-#: data/resources/ui/input-tester.blp
-msgid ""
-"The X52 input map has not been verified on a device yet. Names may not match "
-"the controls."
-msgstr ""
-"La correspondance des commandes du X52 n’a pas encore été vérifiée sur un "
-"appareil. Les noms peuvent ne pas correspondre aux commandes."
 
 #: data/resources/ui/led-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Brightness"

@@ -351,7 +351,6 @@ fn the_pro_map_matches_the_protocol() {
     // docs/protocol.md, "Buttons" and "Axes", row by row.
     use Button::*;
     let map = InputMap::for_device(DeviceType::X52Pro);
-    assert!(map.is_verified());
     let buttons: Vec<(u16, Button)> = map.buttons().collect();
     assert_eq!(
         buttons,
@@ -421,9 +420,9 @@ fn the_pro_map_matches_the_protocol() {
 }
 
 #[test]
-fn the_x52_map_is_the_unverified_candidate() {
+fn the_x52_map_matches_the_protocol() {
+    // docs/protocol.md, "X52 (non-Pro)".
     let map = InputMap::for_device(DeviceType::X52);
-    assert!(!map.is_verified());
     for (code, mode) in [(711, Mode::One), (712, Mode::Two), (713, Mode::Three)] {
         assert_eq!(map.mode_for(code), Some(mode));
     }

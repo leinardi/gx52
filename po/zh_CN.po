@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:42+0100\n"
+"POT-Creation-Date: 2026-12-23 19:09+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -127,12 +127,6 @@ msgid ""
 "Live view of the device. Input is read without grabbing it, so games keep "
 "receiving it."
 msgstr "设备的实时状态。读取输入时不会独占设备，因此游戏仍能收到输入。"
-
-#: data/resources/ui/input-tester.blp
-msgid ""
-"The X52 input map has not been verified on a device yet. Names may not match "
-"the controls."
-msgstr "X52 的控件映射尚未在设备上验证，名称可能与控件不符。"
 
 #: data/resources/ui/led-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Brightness"

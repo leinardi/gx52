@@ -67,8 +67,6 @@ mod imp {
         #[template_child]
         pub(super) stack: TemplateChild<gtk::Stack>,
         #[template_child]
-        pub(super) unverified: TemplateChild<gtk::Label>,
-        #[template_child]
         pub(super) cards: TemplateChild<adw::WrapBox>,
         /// The indicators, built for one device type.
         pub(super) view: RefCell<Option<View>>,
@@ -193,7 +191,6 @@ impl InputTester {
         }
         imp.cards.remove_all();
         let map = InputMap::for_device(device_type);
-        imp.unverified.set_visible(!map.is_verified());
         let view = View::build(map, &imp.cards);
         imp.view.replace(Some(view));
     }
