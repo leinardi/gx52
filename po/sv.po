@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:32+0100\n"
+"POT-Creation-Date: 2026-12-23 16:42+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Swedish\n"
@@ -1351,6 +1351,8 @@ msgstr "_Kopiera namn från läge {mode}"
 msgid "_Copy Names From Mode {mode} · {name}"
 msgstr "_Kopiera namn från läge {mode} · {name}"
 
+#. Translators: {profile} is a profile's name and {name} the name the user gave mode
+#. 1, as "Navigation".
 #: src/profile/mode_names.rs
 msgid ""
 "“{profile}” will use the settings of mode 1, “{name}”, in every mode. The "

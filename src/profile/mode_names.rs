@@ -22,7 +22,8 @@ use x52::input::Mode;
 
 use super::mfd::{DraftKey, LineSource, SettingsSet, TextDrafts, mode_number, switch_source};
 use super::{
-    MFD_LINES, MfdLineSource, ModeSets, ModeSettings, ProfileId, ProfileKind, mode_index, mode_text,
+    MFD_LINES, MfdLineSource, ModeSets, ModeSettings, Profile, ProfileId, ProfileKind, mode_index,
+    mode_text,
 };
 use crate::i18n::fill;
 
@@ -64,12 +65,13 @@ impl ModeNames {
     }
 }
 
-/// `mode` by its name alone: "Air-to-ground", or "Mode 2".
-pub(crate) fn name_or_number(settings: &ModeSettings, mode: Mode) -> String {
-    settings
-        .mode_name
-        .clone()
-        .unwrap_or_else(|| mode_text(mode))
+/// What the tray says of `mode`, the mode shown of `profile`: its name alone, "Air-to-ground", or
+/// "Mode 2"; nothing for a single profile, which has no modes.
+pub(crate) fn in_tray(profile: &Profile, mode: Mode) -> Option<String> {
+    (profile.kind() == ProfileKind::PerMode).then(|| {
+        let name = profile.settings_for(mode).mode_name.clone();
+        name.unwrap_or_else(|| mode_text(mode))
+    })
 }
 
 /// The modes whose control names can be copied into `mode`, with their menu labels; none in a
@@ -105,9 +107,9 @@ pub(crate) fn copy_items(kind: ProfileKind, mode: Mode, names: &ModeNames) -> Ve
 pub(crate) fn single_question(profile: &str, names: &ModeNames) -> String {
     if let Some(mode) = names.get(Mode::One) {
         return fill(
-            // Translators: {profile} is a profile's name and {name} the name the user gave mode 1,
-            // as "Navigation".
             &gettext(
+                // Translators: {profile} is a profile's name and {name} the name the user gave mode
+                // 1, as "Navigation".
                 "“{profile}” will use the settings of mode 1, “{name}”, in every mode. The settings of modes 2 and 3 and all mode names will be removed.",
             ),
             &[("profile", profile), ("name", mode)],

@@ -16,7 +16,6 @@
 use x52::device::DeviceType;
 
 use super::*;
-use crate::profile::Profile;
 use crate::profile::editing::EditingMode;
 use crate::profile::undo::SettingsUndo;
 
@@ -48,11 +47,20 @@ fn a_mode_is_written_with_its_name_where_it_has_one() {
     assert_eq!(names.caption(Mode::Two), "2 · Air-to-ground");
     assert_eq!(names.full(Mode::Two), "Mode 2 · Air-to-ground");
     assert_eq!(names.full(Mode::Three), "Mode 3");
-    let shown = |mode| name_or_number(sets.for_mode(mode), mode);
-    assert_eq!(shown(Mode::Two), "Air-to-ground");
-    assert_eq!(shown(Mode::Three), "Mode 3");
     assert!(names.any());
     assert!(!ModeNames::default().any());
+}
+
+#[test]
+fn the_tray_names_the_mode_shown_of_a_per_mode_profile_only() {
+    let mut profile = Profile::builtin_default(DeviceType::X52Pro);
+    assert_eq!(in_tray(&profile, Mode::Two), None);
+    profile.settings = named([None, Some("Air-to-ground"), None]);
+    assert_eq!(
+        in_tray(&profile, Mode::Two).as_deref(),
+        Some("Air-to-ground")
+    );
+    assert_eq!(in_tray(&profile, Mode::Three).as_deref(), Some("Mode 3"));
 }
 
 #[test]
