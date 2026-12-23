@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:42+0100\n"
+"POT-Creation-Date: 2026-12-23 19:09+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Czech\n"
@@ -132,14 +132,6 @@ msgid ""
 msgstr ""
 "Živý přehled zařízení. Vstupy se čtou bez výhradního přístupu, takže je hry "
 "nadále dostávají."
-
-#: data/resources/ui/input-tester.blp
-msgid ""
-"The X52 input map has not been verified on a device yet. Names may not match "
-"the controls."
-msgstr ""
-"Mapa ovládacích prvků X52 zatím nebyla ověřena na zařízení. Názvy nemusí "
-"odpovídat ovládacím prvkům."
 
 #: data/resources/ui/led-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Brightness"

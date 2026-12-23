@@ -738,7 +738,8 @@ Done when, for each: DW (for the code ones) + its tooling-todo item is ticked.
       published after the permission review and tested by the maintainer (2026-11-18).
 - [x] X52 non-Pro support is documented as "best effort": tested by a user and recorded in
       protocol.md, or explicitly unverified in the README and the release notes. Unverified: no
-      tester was found; the README and the `1.0.0` notes say so.
+      tester was found; the README and the `1.0.0` notes say so. (On 2026-12-23 a user confirmed the
+      input map: [protocol.md](../protocol.md#x52-non-pro).)
 - [x] Released explicitly as `1.0.0` to `master` ([release.md](release.md#versions-and-channels)):
       `v1.0.0` on 2026-11-18.
 - [x] The `1.0.0` PR to the Flathub `master` is merged: the Rust manifest and the legacy files

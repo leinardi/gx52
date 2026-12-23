@@ -9,7 +9,8 @@ Every value comes from a measurement on an X52 Pro (`06a3:0762`, firmware as shi
 GX52 0.7 where a measurement confirmed it.
 [libx52](https://github.com/nirenjan/libx52) is the second reference used to cross-check (character
 set, report order, X52 non-Pro differences); nothing is copied from it (GPL-2.0-only).
-The X52 (non-Pro) has not been tested; see [X52 (non-Pro)](#x52-non-pro).
+On the X52 (non-Pro), only the input map has been checked on a device; see
+[X52 (non-Pro)](#x52-non-pro).
 
 ## Device IDs and access
 
@@ -385,8 +386,10 @@ uinput device also releases them, but the app does not rely on that.
 
 ## X52 (non-Pro)
 
-Not tested: the maintainer owns only an X52 Pro, and the X52 is supported "best effort". What the
-app assumes, all unverified until a test on the device is recorded here:
+The maintainer owns only an X52 Pro, and the X52 is supported "best effort". A user with an X52,
+asked to press every control in the app's input tester and report wrong or missing names, found
+none ([#85](https://github.com/leinardi/gx52/issues/85), 2026-12-23), so the input map counts as
+confirmed. The rest is what the app assumes, unverified until a test on the device is recorded here:
 
 - **IDs** `06a3:0255` and `06a3:075c` (GX52 0.7, libx52).
 - **USB commands:** both brightness values, MFD text, clocks and date work as on the X52 Pro. GX52
@@ -396,24 +399,18 @@ app assumes, all unverified until a test on the device is recorded here:
 - **Shift and blink** (`0xfd`, `0xb4`) were verified only on the X52 Pro; GX52 0.7 never sent
   either to any device. They are not sent to the non-Pro until verified on one.
 - **Character set:** assumed the same as the X52 Pro.
-- **evdev map:** the candidate is GX52 0.7's non-Pro table (`X52EvdevKeyMapping` in
+- **evdev map** (confirmed): GX52 0.7's non-Pro table (`X52EvdevKeyMapping` in
   `gx52/driver/x52_driver.py`): the first 15 buttons as on the Pro (288–302), then POV 2 303 and
   704–706, throttle hat 707–710, **mode 1/2/3 at 711/712/713**, MFD Function / Start/Stop / Reset at
   714 / 715 / 716, i at 717, mouse button 718, scroll wheel press / down / up at 719 / 720 / 721.
-  It is to be compared with the non-Pro report order in [libx52](https://github.com/nirenjan/libx52)
-  (which differs from the Pro's). Not checked against a device.
-- **Ministick and mouse controls**, derived from documented sources, not tested on a device. The
+- **Ministick and mouse controls** (confirmed), first derived from documented sources. The
   kernel's `hid-quirks.c` applies `HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE` to all three X52 IDs, so
   the X52's ministick, like the Pro's, is `ABS_MISC` (40) and code 41. libx52's report parser
   (`libx52io/parser.c`, `parse_x52`) puts the mouse primary button, secondary button, scroll down
   and scroll up at button bits 30–33; hid-input numbers the first 16 buttons 288–303 and the rest
-  from 704, so those bits are keys 718–721, the codes of the candidate map above.
-- **Mode selector and virtual mouse** on the non-Pro use that candidate map (the per-type mode
-  mapping exists for `x52` too). Confirming the map on a device, with an input tester, is an open
-  item owned by the roadmap (see
-  [roadmap.md](https://github.com/leinardi/gx52/blob/main/docs/internal/roadmap.md): the input
-  tester verifies the map, and the `1.0.0` gate records the outcome); until then the non-Pro is
-  documented as unverified.
+  from 704, so those bits are keys 718–721, the codes of the map above.
+- **Mode selector and virtual mouse** on the non-Pro use that map (the per-type mode mapping exists
+  for `x52` too). The pointer the virtual mouse moves was not part of the test.
 
 ## Commands the app may send
 
