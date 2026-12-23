@@ -489,12 +489,6 @@ body{margin:0}
                                   </x-import>
                                 </x-import>
                               </sc-if>
-                              <sc-if value="{{lr.isMode}}" hint-placeholder-val="{{ false }}">
-                                <x-import component-from-global-scope="Adw.EntryRow" title="{{lr.modeRow.title}}" value="{{lr.modeRow.value}}" status="{{lr.modeRow.status}}" suffix="{{lr.modeRow.suffix}}" on-change="{{lr.modeRow.onChange}}"></x-import>
-                              </sc-if>
-                              <sc-if value="{{lr.modeOnlyHere}}" hint-placeholder-val="{{ false }}">
-                                <x-import component-from-global-scope="Adw.ButtonRow" title="{{lr.useInAllText}}" on-activate="{{lr.useInAll}}"></x-import>
-                              </sc-if>
                             </sc-for>
                           </x-import>
                           <x-import component-from-global-scope="Adw.PreferencesGroup">
@@ -1450,11 +1444,12 @@ class Component extends DCLogic {
     var inf = this.info(this.state); if (!inf.view) return;
     this.updateProfile(inf.view.id, function (c) { var m = c.modes[n - 1]; if (m) m.modeName = fitMfdText(m.modeName || '', v); });
   }
+  /* Choosing "Mode name" sets the line in all three modes. The toast is only for a change the user cannot see: in another mode. */
   modeNameInAll(idx) {
     var self = this, inf = this.info(this.state); if (!inf.view) return;
     var id = inf.view.id, before = inf.view.modes.map(function (m) { return m.lines[idx].source; });
     this.updateProfile(id, function (c) { c.modes.forEach(function (m) { m.lines[idx].source = 'mode_name'; }); });
-    this.showToast({ title: 'Mode name shown in every mode', actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.modes.forEach(function (m, i) { if (before[i]) m.lines[idx].source = before[i]; }); }); } });
+    if (before.some(function (b, i) { return i !== inf.msIdx && b !== 'mode_name'; })) this.showToast({ title: 'Mode name shown in every mode', actionLabel: 'Undo', valid: this.undoGuard(id), action: function () { self.updateProfile(id, function (c) { c.modes.forEach(function (m, i) { if (before[i]) m.lines[idx].source = before[i]; }); }); } });
   }
   onFindToggle(v) { this.setState({ findMode: v }); }
   cancelFind() { this.setState({ findMode: false }); }
@@ -1649,14 +1644,11 @@ class Component extends DCLogic {
         var tc = convert(ln.text), n = tc.chars.length;
         lineRows.push({
           title: 'Line ' + (idx + 1), sel: lineSources.indexOf(ln.source) < 0 ? lineSources.indexOf('empty') : lineSources.indexOf(ln.source),
-          isMode: idx === modeLineIdx, modeRow: idx === modeLineIdx ? modeNameRow(s.editMode, '', 'Name of mode ' + s.editMode + ' (optional)') : {},
-          modeOnlyHere: idx === modeLineIdx && view.modes.some(function (x) { return x.lines[idx].source !== 'mode_name'; }),
-          useInAllText: 'Show the Mode Name in Every Mode', useInAll: function () { self.modeNameInAll(idx); },
           isText: ln.source === 'text',
           textTitle: 'Line ' + (idx + 1) + ' text', text: ln.text, status: tc.reps.length ? 'warning' : undefined,
           hasReps: tc.reps.length > 0, reps: tc.reps.join(', '), repsTip: 'These characters are not on the MFD and are shown as their replacement',
           count: n + '/16', countCls: 'caption numeric dimmed', countAria: n + ' of 16 bytes on the MFD',
-          onSelect: function (i) { self.setLine(idx, { source: lineSources[i] }); },
+          onSelect: function (i) { if (lineSources[i] === 'mode_name') self.modeNameInAll(idx); else self.setLine(idx, { source: lineSources[i] }); },
           /* each character converts to one MFD byte, so stop accepting input at 16 */
           onText: function (v) { self.setLine(idx, { text: fitMfdText(ln.text, v) }); }
         });
@@ -1803,10 +1795,10 @@ class Component extends DCLogic {
     var overriding = s.connected && s.editMode !== s.mode;
     var modeSub = !perModeView ? 'Same settings in every mode; the selector has no effect'
       : !s.connected ? 'Editing mode ' + s.editMode + ' · Selector unavailable'
-      : overriding ? 'Showing mode ' + s.editMode + ' until the selector moves'
+      : overriding ? 'Previewing mode ' + s.editMode + ' · Selector at mode ' + s.mode
       : 'Follows the mode selector';
     var modeBar = {
-      perMode: perModeView, subtitle: modeSub, announce: (s.connected ? 'Mode selector at ' + s.mode + '. ' : '') + modeSub,
+      perMode: perModeView, subtitle: modeSub, announce: (s.connected && !(perModeView && overriding) ? 'Mode selector at ' + s.mode + '. ' : '') + modeSub,
       /* the switch shows its new position while the confirmation is open and goes back on Cancel */
       switchOn: perModeView && !askingSingle, onToggle: function () { if (view) self.toggleKind(view.id); },
       rowCls: 'gx-modebar-row' + (s.narrow ? ' is-narrow' : ''), canName: s.view !== 'names', nameModes: function () { self.nameModes(); },
