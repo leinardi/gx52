@@ -68,6 +68,14 @@
   <!-- Newest first. The release workflow adds the entry for each new version (docs/internal/release.md);
        the 0.7.x entries are the legacy Python application's history. -->
   <releases>
+    <release version="1.3.1" date="2026-12-23">
+      <description translate="no">
+        <ul>
+          <li>Show the mode name in every mode and say where the selector is</li>
+          <li>Keep the undo of copied or cleared names when an MFD line changes</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-23">
       <description translate="no">
         <ul>
