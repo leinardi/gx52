@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 15:58+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Russian\n"
@@ -1791,11 +1791,11 @@ msgstr "Использовать одинаковые настройки во в
 
 #: src/window.rs
 msgid ""
-"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
-"will be removed."
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
 msgstr ""
-"Во всех режимах будут использоваться настройки режима 1. Настройки режимов 2 "
-"и 3 будут удалены."
+"«{name}» будет использовать настройки режима 1 во всех режимах. Настройки "
+"режимов 2 и 3 будут удалены."
 
 #: src/window.rs
 msgid "_Use Mode 1’s Settings"

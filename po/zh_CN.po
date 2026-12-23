@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 15:58+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -1746,9 +1746,10 @@ msgstr "在每个模式中使用相同的设置？"
 
 #: src/window.rs
 msgid ""
-"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
-"will be removed."
-msgstr "每个模式都将使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
+msgstr ""
+"“{name}”将在每个模式中使用模式 1 的设置。模式 2 和模式 3 的设置将被移除。"
 
 #: src/window.rs
 msgid "_Use Mode 1’s Settings"

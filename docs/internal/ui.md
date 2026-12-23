@@ -111,7 +111,7 @@ proposed name. An empty or duplicate name cannot be confirmed; the row shows why
 
 Until 1.2.0 the button opened a menu with "New Single Profile" and "New Per-Mode Profile". The
 second was retired with it: a new profile becomes per-mode with the switch of its
-[mode bar](#mode-bar), which is on the page the new profile opens on.
+[mode bar](#mode-bar) on the LEDs, MFD and Names views, or from its row menu.
 
 ### Profile row menu
 
@@ -170,9 +170,9 @@ kind:
   it. For another profile, changed from its row menu, the toast has no Undo: switching back keeps
   mode 1, which holds the same settings.
 - **Per-mode → Single** keeps mode 1's settings, after an `adw::AlertDialog` "Use the Same Settings
-  in Every Mode?" that says the settings of modes 2 and 3 will be removed, with **Cancel** and **Use
-  Mode 1’s Settings** (destructive). The switch stays off behind the dialog and goes back on when it
-  is cancelled.
+  in Every Mode?" that names the profile and says the settings of its modes 2 and 3 will be removed,
+  with **Cancel** and **Use Mode 1’s Settings** (destructive). The switch stays off behind the
+  dialog and goes back on when it is cancelled.
 
 ## Profile editor
 

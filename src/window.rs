@@ -492,14 +492,18 @@ impl Window {
         let Some(app) = self.app() else {
             return;
         };
-        if app.profile(id).is_none() {
+        let Some(profile) = app.profile(id) else {
             return;
-        }
+        };
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Use the Same Settings in Every Mode?")),
-            Some(&gettext(
-                "Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 will be removed.",
-            )),
+            // The row menu may ask about another profile than the one shown.
+            Some(
+                &gettext(
+                    "“{name}” will use mode 1’s settings in every mode. The settings of modes 2 and 3 will be removed.",
+                )
+                .replace("{name}", &profile.name),
+            ),
         );
         dialog.add_responses(&[
             ("cancel", &gettext("_Cancel")),

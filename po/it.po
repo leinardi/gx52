@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 15:58+0100\n"
+"POT-Creation-Date: 2026-12-23 16:18+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Italian\n"
@@ -1796,10 +1796,10 @@ msgstr "Usare le stesse impostazioni in ogni modalità?"
 
 #: src/window.rs
 msgid ""
-"Mode 1’s settings will be used in every mode. The settings of modes 2 and 3 "
-"will be removed."
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
 msgstr ""
-"Le impostazioni della modalità 1 verranno usate in ogni modalità. Le "
+"«{name}» userà le impostazioni della modalità 1 in ogni modalità. Le "
 "impostazioni delle modalità 2 e 3 verranno rimosse."
 
 #: src/window.rs
