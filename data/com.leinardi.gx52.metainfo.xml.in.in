@@ -68,6 +68,20 @@
   <!-- Newest first. The release workflow adds the entry for each new version (docs/internal/release.md);
        the 0.7.x entries are the legacy Python application's history. -->
   <releases>
+    <release version="1.3.0" date="2026-12-23">
+      <description translate="no">
+        <ul>
+          <li>Choose separate settings for each mode in the editor</li>
+          <li>Show the modes in words in the list and the footer</li>
+          <li>Give the new row menu items access keys of their own</li>
+          <li>Name the profile before its modes 2 and 3 are removed</li>
+          <li>Add mode names in schema version 3</li>
+          <li>Name the modes and show the name on the MFD</li>
+          <li>Drop the unverified input map warning on the X52</li>
+          <li>Profiles saved by this version are listed in GX52 1.2.0 and earlier but cannot be loaded or edited there</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-21">
       <description translate="no">
         <ul>
