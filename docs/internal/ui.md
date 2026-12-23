@@ -36,18 +36,19 @@ on the right.
 ┌───────────────────────┬─────────────────────────────────────────────────┐
 │ ☰  GX52             + │             [ LEDs | MFD | Clocks ]             │
 ├───────────────────────┼─────────────────────────────────────────────────┤
-│ PROFILES              │ Editing mode   [ 1 | 2 | 3 ]                    │
-│ ● Default             │   The mode selector on the stick picks the mode.│
-│   DCS World      1 2 3│                                                 │
-│   Elite Dangerous   ⋮ │  ┌ Stick ──────┐ ┌ Stick base ─┐ ┌ Throttle ─┐  │
-│   Night flying        │  │ POV 2  Fire │ │ T1/T2 T3/T4 │ │  D    E   │  │
-│                       │  │  A      B   │ │    T5/T6    │ │  i  Thr.  │  │
+│ PROFILES              │ Separate Settings for Each Mode           [ ●]  │
+│   Default             │   Follows the mode selector                     │
+│ ● DCS World         ⋮ │ [    Mode 1    |    Mode 2    |    Mode 3    ]  │
+│   Mode 2              │  ┌ Stick ──────┐ ┌ Stick base ─┐ ┌ Throttle ─┐  │
+│   Elite Dangerous     │  │ POV 2  Fire │ │ T1/T2 T3/T4 │ │  D    E   │  │
+│   3 modes             │  │  A      B   │ │    T5/T6    │ │  i  Thr.  │  │
 │ Test input          › │  │   POV 1     │ └─────────────┘ └───────────┘  │
 │                       │  └─────────────┘                                │
 │                       │                                                 │
 │                       │  Brightness ───────────●──────── 96             │
 │ ● X52 Pro             │  Blink                              [  ]        │
-│   Connected · Mode 2  │                                                 │
+│   Connected ·         │                                                 │
+│   Selector at 2       │                                                 │
 └───────────────────────┴─────────────────────────────────────────────────┘
 ```
 
@@ -74,8 +75,8 @@ launches: it is a check made now, not a habit, and it selects no profile. A per-
 
 ### Sidebar
 
-- **Header bar:** the main menu button (☰) on the left, the window title "GX52", and a "+" menu
-  button on the right.
+- **Header bar:** the main menu button (☰) on the left, the window title "GX52", and a "+"
+  button ("New Profile") on the right.
 - **Profile list:** a `gtk::ListBox` with the `navigation-sidebar` style, the connected device
   type's profiles only ([profiles.md](../profiles.md#model)).
   - The **default profile** is always first. It can be renamed and edited, never removed or moved.
@@ -87,9 +88,10 @@ launches: it is a check made now, not a habit, and it selects no profile. A per-
     profile active at once. When another row is selected (a profile that failed to load), the
     active row shows a check mark next to its menu button.
   - **Renaming** in place: while the name is edited, the entry and the reason a name is refused
-    take the whole row; the handle, the badges, the check mark and the menu button are hidden.
-  - A **per-mode profile** shows small "1 2 3" badges, the mode shown highlighted while it is
-    active: the mode picked in the [mode bar](#mode-bar), else the selector's.
+    take the whole row; the handle, the caption, the check mark and the menu button are hidden.
+  - A **per-mode profile** has a caption under its name, which only informs: "Mode 2", the mode
+    shown (picked in the [mode bar](#mode-bar), else the selector's), while it is active, and "3
+    modes" otherwise. The active row names the mode being edited with no device connected too.
   - A profile that **failed to load** (unreadable, newer schema) is listed greyed out with a
     warning icon; it can be selected to see why, but it is never sent to the device. A damaged
     file has no readable name, so its row shows the file name; a newer-schema profile shows its
@@ -100,12 +102,16 @@ launches: it is a check made now, not a habit, and it selects no profile. A per-
   sidebar keeps a marker on the active profile while the tester is open.
 - **Footer**, always visible: the [device status](#device-status).
 
-### "+" menu
+### "+" button
 
-"New Single Profile" and "New Per-Mode Profile". The new profile gets the built-in values
+Creates a profile at once, as Ctrl+N does. It is Single, with the built-in values
 ([profiles.md](../profiles.md#defaults)), appears at the end of the list as the active profile, and
 its row opens for inline naming with "New profile" selected: Enter confirms, Escape keeps the
 proposed name. An empty or duplicate name cannot be confirmed; the row shows why.
+
+Until 1.2.0 the button opened a menu with "New Single Profile" and "New Per-Mode Profile". The
+second was retired with it: a new profile becomes per-mode with the switch of its
+[mode bar](#mode-bar), which is on the page the new profile opens on.
 
 ### Profile row menu
 
@@ -116,7 +122,7 @@ A "⋮" button on each row, also opened by right-click or long press:
 | Rename | F2 | Inline, as for a new profile |
 | Duplicate |  | "<name> (2)" right after the original ([profiles.md](../profiles.md#profile-order)) |
 | Export… | Ctrl+Shift+E | `gtk::FileDialog` save, as [profiles.md](../profiles.md#import-and-export) describes |
-| Use Per-Mode Settings / Use Single Settings |  | See [Profile kinds](#profile-kinds) |
+| Separate Settings for Each Mode / Same Settings in Every Mode |  | See [Profile kinds](#profile-kinds) |
 | Move Up, Move Down |  | Not on the default profile |
 | Remove | Delete | Not on the default profile; see below |
 
@@ -152,11 +158,21 @@ A profile is **Single** or **Per-mode** ([profiles.md](../profiles.md#model)):
 - **Per-mode:** three sets of LED, MFD and brightness settings, one per position of the mode
   selector; the selector switches between them. Clocks and the date format are shared.
 
-Changing the kind is in the row menu:
+These are the names in the code and the files. The UI never shows them: it says "Separate Settings
+for Each Mode", in the switch of the [mode bar](#mode-bar) and in the row menu, which change the
+kind:
 
-- **Single → Per-mode** copies the current settings into all three modes.
-- **Per-mode → Single** keeps mode 1's settings after an `adw::AlertDialog` that says modes 2 and 3
-  will be dropped.
+- **Single → Per-mode** copies the current settings into all three modes, with the toast "Settings
+  copied to all three modes". For the profile the editor shows, the toast offers **Undo**, which
+  makes it Single again. It is withdrawn as soon as it could discard something or no longer
+  concerns what is shown: a mode setting is edited, the kind changes, another profile is shown or
+  "Test input" opens. Looking at another mode, or changing the clocks or the profile's name, keeps
+  it. For another profile, changed from its row menu, the toast has no Undo: switching back keeps
+  mode 1, which holds the same settings.
+- **Per-mode → Single** keeps mode 1's settings, after an `adw::AlertDialog` "Use the Same Settings
+  in Every Mode?" that says the settings of modes 2 and 3 will be removed, with **Cancel** and **Use
+  Mode 1’s Settings** (destructive). The switch stays off behind the dialog and goes back on when it
+  is cancelled.
 
 ## Profile editor
 
@@ -173,20 +189,34 @@ change (500 ms), with the atomic write of profiles.md.
 
 ### Mode bar
 
-On a per-mode profile, the LEDs, MFD and Names views start with a bar:
+The LEDs, MFD and Names views start with a bar:
 
 ```text
-Editing mode   [ 1 | 2 | 3 ]
-The mode selector on the stick picks the mode.
+┌────────────────────────────────────────────────┐
+│ Separate Settings for Each Mode           [ ●] │
+│ Follows the mode selector                      │
+└────────────────────────────────────────────────┘
+[     Mode 1     |     Mode 2     |     Mode 3    ]
 ```
 
-- An `adw::ToggleGroup`. It **follows the stick**: when the selector moves, the bar switches to that
-  mode.
+- An `adw::SwitchRow` for the profile's [kind](#profile-kinds), on for Per-mode, and below it, only
+  for a per-mode profile, an `adw::ToggleGroup` of the modes.
+- The row's subtitle says which mode's settings are shown and why:
+
+  | Profile | Mode shown | Subtitle |
+  | --- | --- | --- |
+  | Single |  | "Same settings in every mode; the selector has no effect" |
+  | Per-mode | The selector's | "Follows the mode selector" |
+  | Per-mode | Another one, picked | "Showing mode 3 until the selector moves" |
+  | Per-mode, the selector's position unknown | Mode 1 or a picked one | "Editing mode 1 · Selector unavailable" |
+
+  A change is announced to screen readers by the bar on screen, while the window is the active one.
+- The toggles **follow the stick**: when the selector moves, the bar switches to that mode.
 - Picking a mode in the bar shows that mode's settings on the device, in the editor and in the
-  profile row's badges until the selector on the stick moves again, another profile becomes active
+  profile row's caption until the selector on the stick moves again, another profile becomes active
   or the profile becomes single. Edits go to the mode shown. Picking the selector's mode drops the
   pick.
-- Not shown on the Clocks view (shared settings) or on Single profiles.
+- Not shown on the Clocks view, whose settings every mode shares.
 
 ### LEDs view
 
@@ -273,9 +303,10 @@ The schematic layout of [spike S7](research/spikes/07-led-editor.md#design-for-t
 
 ### Clocks view
 
-Three `adw::PreferencesGroup`s and the date format, with no mode bar (the clocks are shared by
-every mode). The times are the ones the MFD shows: clock 2 or 3 is clock 1's time plus the offset
-sent. They tick at each minute and at a daylight saving change of any of the zones.
+Three `adw::PreferencesGroup`s and the date format, with no mode bar: on a per-mode profile the page
+starts with "All modes share the clocks and the date format.". The times are the ones the MFD shows:
+clock 2 or 3 is clock 1's time plus the offset sent. They tick at each minute and at a daylight
+saving change of any of the zones.
 
 - **Clock 1:** description "Shows 14:05 · 11.11.26 · system time zone" (or "· UTC"): its time
   and the date, which follows clock 1 on the device. A "Source" row with a Local Time / UTC
@@ -315,7 +346,7 @@ tester](#input-tester) in place of the built-in names ("Emerg. Lights" for E). R
 [issue #42](https://github.com/leinardi/gx52/issues/42); decided on 2026-11-19 against the
 prototype ([roadmap.md](roadmap.md#1x)). The data is in [profiles.md](../profiles.md#control-names).
 
-- **Mode bar** on a per-mode profile: names are per mode and follow the bar like every other mode
+- **Mode bar**: on a per-mode profile names are per mode and follow the bar like every other mode
   setting. Changing the profile's kind copies or drops them with the rest
   ([Profile kinds](#profile-kinds)).
 - **Simulated display** at the top, the MFD view's widget. While a name field has the focus, it
@@ -424,14 +455,15 @@ status line below it.
 
 | State | Dot | Name | Status line |
 | --- | --- | --- | --- |
-| Connected, active profile Single | green | "X52 Pro" | "Connected" |
-| Connected, active profile Per-mode | green | "X52 Pro" | "Connected · Mode 2" |
+| Connected | green | "X52 Pro" | "Connected · Selector at 2" |
+| Connected, the selector's position not known yet | green | "X52 Pro" | "Connected" |
 | No permission | red | "X52 Pro" | "No permission" |
 | Waiting for a device | empty grey circle | "Not connected" | "Waiting for an X52 or X52 Pro" |
 | `x52d` running | green | "X52 Pro" | a warning icon and "x52d is running" |
 
-The mode is always the selector position on the stick, also while the editor's
-[mode bar](#mode-bar) shows another mode; the same holds for the [tray](#tray-menu) status line.
+The position is always the one of the mode selector on the stick, for a Single profile too and while
+the editor's [mode bar](#mode-bar) shows another mode; the [tray](#tray-menu) status line shows the
+selector's mode as well, for a per-mode profile only. A long line wraps.
 
 The dot is decorative; the text carries the state, and the footer is one accessible element that
 reads the whole line.
@@ -557,6 +589,8 @@ symbolic icon (`com.leinardi.gx52-symbolic`, `.Devel` in development builds).
   opens the list;
 - the GX52 0.7 import deferred: "Close GX52 0.7 to import its profiles";
 - "“DCS World” removed" with Undo;
+- "Settings copied to all three modes", with Undo for the profile shown
+  ([Profile kinds](#profile-kinds));
 - "Names copied from mode 1" and "Names cleared" with Undo ([Names view](#names-view));
 - "Imported “Falcon BMS”" after a profile import, and "Exported “DCS World”" after an export;
 - "Copied to clipboard" after a copy button on a guidance page or dialog;
@@ -572,7 +606,7 @@ menu and the tray.
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+N | New Single Profile |
+| Ctrl+N | New Profile |
 | Ctrl+O | Import Profile… |
 | Ctrl+Shift+E | Export the selected profile |
 | F2 | Rename the selected profile |
@@ -592,7 +626,8 @@ Breakpoints, checked down to 360×294:
   The view switcher moves from the header bar to an `adw::ViewSwitcherBar` at the bottom, and the
   header bar shows the profile name instead.
 - The LED cards, the MFD display and its rows, the clock groups, the name groups and the input
-  tester's groups wrap and stack into one column. The mode bar stays at the top of the page.
+  tester's groups wrap and stack into one column. The mode bar stays at the top of the page, its three
+  toggles side by side and equally wide.
 - The window remembers its size and maximised state (GSettings `window-width`, `window-height`,
   `is-maximized`).
 

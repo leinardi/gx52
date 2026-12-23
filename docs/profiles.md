@@ -121,7 +121,8 @@ does not lose the whole profile: parse the document into a `toml::Table`, read `
 field problems instead of failing on the first.
 
 **Changing the kind** (internal/ui.md): single → per-mode copies `[settings]` into all three modes;
-per-mode → single keeps `[mode_1]`, after the user confirmed that modes 2 and 3 are dropped.
+per-mode → single keeps `[mode_1]`, after the user confirmed that modes 2 and 3 are dropped. The
+first can be undone right after it, until a mode setting is edited.
 
 ### MFD lines
 
@@ -321,7 +322,9 @@ offsets from clock 1 move because clock 1 moved.
   1 `local`, 24 h; clock 2 `{ fixed_offset_minutes = -240 }`, clock 3 `{ fixed_offset_minutes = 480
   }`, both 24 h; date `yy-mm-dd`; shift and blink off; MFD lines empty. GX52 0.7's X52 table
   defaulted clock 1 to UTC while the Pro table used local time; GX52 uses `local` for both.
-  A new per-mode profile has these values in all three modes.
+  A new profile is single and has these values. "New Per-Mode Profile", which created one with them
+  in all three modes, was retired after 1.2.0: turning on "Separate Settings for Each Mode" in a new
+  profile gives the same.
 - **Built-ins always exist in memory:** each default profile exists in memory with its stable id
   even when its file is missing, unreadable or of a future schema, so every fallback of the
   [active profile](#active-profile) has a target. See [Persisting the default](#persisting-the-default).
