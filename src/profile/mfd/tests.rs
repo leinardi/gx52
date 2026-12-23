@@ -117,18 +117,52 @@ fn text_info_counts_converted_bytes_and_lists_substitutions() {
 
 #[test]
 fn sources_round_trip_in_combo_order() {
+    let labels = |kind| {
+        LineSource::for_kind(kind)
+            .iter()
+            .map(|source| source.label())
+            .collect::<Vec<_>>()
+    };
     assert_eq!(
-        LineSource::ALL.map(LineSource::label),
+        labels(ProfileKind::Single),
         ["Custom text", "Profile name", "Last button", "Empty"]
     );
-    for source in LineSource::ALL {
-        let line = source.to_line(|| "GX52".to_owned());
-        assert_eq!(LineSource::of(&line), source);
+    assert_eq!(
+        labels(ProfileKind::PerMode),
+        [
+            "Custom text",
+            "Profile name",
+            "Last button",
+            "Mode name",
+            "Empty"
+        ]
+    );
+    for kind in [ProfileKind::Single, ProfileKind::PerMode] {
+        for source in LineSource::for_kind(kind) {
+            let line = source.to_line(|| "GX52".to_owned());
+            assert_eq!(LineSource::of(&line), *source);
+            let position = source.position(kind).expect("a listed source");
+            assert_eq!(LineSource::at(kind, position), Some(*source), "{kind:?}");
+        }
     }
     assert_eq!(
         LineSource::CustomText.to_line(|| "Fire".to_owned()),
         MfdLineSource::Text("Fire".to_owned())
     );
+}
+
+#[test]
+fn a_position_belongs_to_the_list_of_its_kind() {
+    // "Empty" moves when the profile gets per-mode: the same position is another source there.
+    let position = LineSource::Empty.position(ProfileKind::Single);
+    assert_eq!(position, Some(3));
+    assert_eq!(
+        LineSource::at(ProfileKind::PerMode, 3),
+        Some(LineSource::ModeName)
+    );
+    assert_eq!(LineSource::Empty.position(ProfileKind::PerMode), Some(4));
+    assert_eq!(LineSource::at(ProfileKind::Single, 4), None);
+    assert_eq!(LineSource::ModeName.position(ProfileKind::Single), None);
 }
 
 /// 2026-11-09 at 12:45 UTC.
@@ -378,14 +412,6 @@ fn placeholders_typed_into_a_line_stay_as_typed_in_the_label() {
     assert_eq!(
         accessible_label(&shown(&state, ShownClock::One)),
         "Simulated MFD: {date} {time}, {number}, {lines}; clock 1 12:45, date 09.11.26"
-    );
-}
-
-#[test]
-fn fill_replaces_known_placeholders_once_and_keeps_the_rest() {
-    assert_eq!(
-        fill("{a} and {b}, {c} {", &[("a", "{b}"), ("b", "2")]),
-        "{b} and 2, {c} {"
     );
 }
 

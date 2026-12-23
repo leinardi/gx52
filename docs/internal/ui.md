@@ -38,8 +38,8 @@ on the right.
 ├───────────────────────┼─────────────────────────────────────────────────┤
 │ PROFILES              │ Separate Settings for Each Mode           [ ●]  │
 │   Default             │   Follows the mode selector                     │
-│ ● DCS World         ⋮ │ [    Mode 1    |    Mode 2    |    Mode 3    ]  │
-│   Mode 2              │  ┌ Stick ──────┐ ┌ Stick base ─┐ ┌ Throttle ─┐  │
+│ ● DCS World         ⋮ │ [ 1 Navigation | 2 Air-to-ground | Mode 3 ] ✎  │
+│   2 · Air-to-ground   │  ┌ Stick ──────┐ ┌ Stick base ─┐ ┌ Throttle ─┐  │
 │   Elite Dangerous     │  │ POV 2  Fire │ │ T1/T2 T3/T4 │ │  D    E   │  │
 │   3 modes             │  │  A      B   │ │    T5/T6    │ │  i  Thr.  │  │
 │ Test input          › │  │   POV 1     │ └─────────────┘ └───────────┘  │
@@ -89,9 +89,10 @@ launches: it is a check made now, not a habit, and it selects no profile. A per-
     active row shows a check mark next to its menu button.
   - **Renaming** in place: while the name is edited, the entry and the reason a name is refused
     take the whole row; the handle, the caption, the check mark and the menu button are hidden.
-  - A **per-mode profile** has a caption under its name, which only informs: "Mode 2", the mode
-    shown (picked in the [mode bar](#mode-bar), else the selector's), while it is active, and "3
-    modes" otherwise. The active row names the mode being edited with no device connected too.
+  - A **per-mode profile** has a caption under its name, which only informs: "Mode 2", or "2 ·
+    Air-to-ground" when the mode has a [name](#mode-names), for the mode shown (picked in the [mode
+    bar](#mode-bar), else the selector's) while it is active, and "3 modes" otherwise. The active
+    row names the mode being edited with no device connected too.
   - A profile that **failed to load** (unreadable, newer schema) is listed greyed out with a
     warning icon; it can be selected to see why, but it is never sent to the device. A damaged
     file has no readable name, so its row shows the file name; a newer-schema profile shows its
@@ -171,8 +172,9 @@ kind:
   mode 1, which holds the same settings.
 - **Per-mode → Single** keeps mode 1's settings, after an `adw::AlertDialog` "Use the Same Settings
   in Every Mode?" that names the profile and says the settings of its modes 2 and 3 will be removed,
-  with **Cancel** and **Use Mode 1’s Settings** (destructive). The switch stays off behind the
-  dialog and goes back on when it is cancelled.
+  and the [mode names](#mode-names) with them, with **Cancel** and **Use Mode 1’s Settings**
+  (destructive). A line that showed the mode's name keeps mode 1's as custom text, or shows nothing
+  when it had none. The switch stays off behind the dialog and goes back on when it is cancelled.
 
 ## Profile editor
 
@@ -196,7 +198,7 @@ The LEDs, MFD and Names views start with a bar:
 │ Separate Settings for Each Mode           [ ●] │
 │ Follows the mode selector                      │
 └────────────────────────────────────────────────┘
-[     Mode 1     |     Mode 2     |     Mode 3    ]
+[  1 Navigation  | 2 Air-to-ground |    Mode 3   ] ✎
 ```
 
 - An `adw::SwitchRow` for the profile's [kind](#profile-kinds), on for Per-mode, and below it, only
@@ -211,6 +213,11 @@ The LEDs, MFD and Names views start with a bar:
   | Per-mode, the selector's position unknown | Mode 1 or a picked one | "Editing mode 1 · Selector unavailable" |
 
   A change is announced to screen readers by the bar on screen, while the window is the active one.
+- A toggle shows the mode's number and its [name](#mode-names), or "Mode 3" without one. A long name
+  is shortened in the middle, so names with the same start stay apart; the tooltip and the
+  accessible label give it in full ("Mode 2 · Air-to-ground").
+- **Name Modes**, the pencil button after the toggles, opens the Names view at the name of the mode
+  shown. The Names view's own bar does not have it.
 - The toggles **follow the stick**: when the selector moves, the bar switches to that mode.
 - Picking a mode in the bar shows that mode's settings on the device, in the editor and in the
   profile row's caption until the selector on the stick moves again, another profile becomes active
@@ -293,11 +300,17 @@ The schematic layout of [spike S7](research/spikes/07-led-editor.md#design-for-t
   | Custom text | The text typed in an `adw::EntryRow` below it (shown only for this source); a counter "n/16" counts converted bytes, the entry stops accepting input at 16 bytes or 64 typed characters, whichever comes first (a paste is cut to the room left, and the text already there is never cut), and the row lists the characters that will be replaced ("ő → o") |
   | Profile name | The active profile's name; a generated one the MFD has no letters for is shown in English ([profiles.md](../profiles.md#mfd-lines)) |
   | Last button | The name of the button being held, POV 1 directions included: its [custom name](#names-view) in the mode shown, else the built-in name, in English where the MFD cannot show its translation. The mode selector positions never count. The line clears on release, except after a wheel notch, which stays for 0.7 s ([profiles.md](../profiles.md#mfd-lines)) |
+  | Mode name | Per-mode profiles only: the [name](#mode-names) of the mode shown, else "Mode 2", in English where the MFD cannot show the translation |
   | Empty | Nothing |
+
+  Below the first line that shows the mode name, an `adw::EntryRow` "Name of mode 2 (optional)"
+  edits it, and **Show the Mode Name in Every Mode** makes the same line of the other modes show
+  theirs. The button is there while one of them shows something else; its toast offers **Undo**
+  under the rules of [Profile kinds](#profile-kinds).
 
   A line switched from Custom text to another source keeps its text for the session: switching it
   back to Custom text in the same profile, mode settings and line brings the text back; anywhere
-  else Custom text starts empty.
+  else Custom text starts empty. That includes the lines "Show the Mode Name in Every Mode" changed.
 - **Below:** Brightness (0–128) and Shift (`adw::SwitchRow`, "Show SHIFT on the display"; X52 Pro
   only).
 
@@ -352,6 +365,7 @@ prototype ([roadmap.md](roadmap.md#1x)). The data is in [profiles.md](../profile
 - **Simulated display** at the top, the MFD view's widget. While a name field has the focus, it
   shows that control as if held, on the simulated display only: the device is not sent anything
   for it. A control held on the device takes its place.
+- **Mode Names**, on a per-mode profile: see [Mode names](#mode-names).
 - **No "Last button" line:** when none of the mode's MFD lines uses it, a row "Names aren't shown
   on the MFD" with an **Edit MFD Lines** button that opens the MFD view. Otherwise the page's
   description names the line ("Shown on MFD line 3…").
@@ -373,9 +387,27 @@ prototype ([roadmap.md](roadmap.md#1x)). The data is in [profiles.md](../profile
 - **At a glance:** the page description counts the names of the mode shown ("5 controls have
   custom names in mode 2"); each group's subtitle lists its own ("2 custom: Gear, Emerg. Lights").
   Groups with a name start expanded.
-- **Menu:** **Copy Names From Mode N** (per-mode only, for the two other modes) and **Clear All
-  Names** (the mode shown), each followed by a toast with Undo.
+- **Menu:** **Copy Names From Mode N** (per-mode only, for the two other modes; with its name, "Copy
+  Names From Mode 1 · Navigation") and **Clear All Names** (the mode shown), each followed by a
+  toast with Undo.
 - **Narrow:** the Find row stays its own row; the header keeps only the menu button.
+
+### Mode names
+
+An optional name for each mode of a per-mode profile, for example the game it is used for. Requested
+in [issue #86](https://github.com/leinardi/gx52/issues/86); decided on 2026-12-23 against the
+prototype ([roadmap.md](roadmap.md#1x)). The data is in [profiles.md](../profiles.md#mode-names).
+
+- **Edited in** the "Mode Names" group of the Names view, one entry per mode whichever mode is
+  shown, and below the "Mode name" line of the [MFD view](#mfd-view) for the mode shown. The entries
+  follow the ones of the control names: the counter, the limit of 16 bytes, the replaced characters,
+  and blank for no name.
+- **Not on the MFD:** while a mode has a name but no line of the mode shown is a "Mode name" one, a
+  row "The MFD doesn’t show the mode name in mode 2" opens the MFD view. When a line
+  shows it, the group's description names that line.
+- **Shown in** the [mode bar](#mode-bar), the caption of the active [profile](#sidebar), the
+  [tray](#tray-menu) status line, the Copy menu above and the confirmation of [Profile
+  kinds](#profile-kinds).
 
 ### A profile that failed to load
 
@@ -462,8 +494,8 @@ status line below it.
 | `x52d` running | green | "X52 Pro" | a warning icon and "x52d is running" |
 
 The position is always the one of the mode selector on the stick, for a Single profile too and while
-the editor's [mode bar](#mode-bar) shows another mode; the [tray](#tray-menu) status line shows the
-selector's mode as well, for a per-mode profile only. A long line wraps.
+the editor's [mode bar](#mode-bar) shows another mode; the [tray](#tray-menu) status line has the
+mode shown instead. A long line wraps.
 
 The dot is decorative; the text carries the state, and the footer is one accessible element that
 reads the whole line.
@@ -566,10 +598,10 @@ exists.
 With `ksni`, when running in the background and a tray host exists. The icon is the app's
 symbolic icon (`com.leinardi.gx52-symbolic`, `.Devel` in development builds).
 
-1. A status line, disabled: "X52 Pro · Mode 2 · DCS World" (the selector's mode, only for a
-   per-mode profile). Without a device "Not connected"; with the device but no access "X52 Pro ·
-   No permission"; with `x52d` running "X52 Pro · x52d is running"; before the profiles are
-   loaded "X52 Pro · Connected".
+1. A status line, disabled: "X52 Pro · Mode 2 · DCS World", or "X52 Pro · Air-to-ground · DCS World"
+   when the mode has a [name](#mode-names) (the mode shown, only for a per-mode profile). Without a
+   device "Not connected"; with the device but no access "X52 Pro · No permission"; with `x52d`
+   running "X52 Pro · x52d is running"; before the profiles are loaded "X52 Pro · Connected".
 2. Show GX52 / Hide GX52: first, because on GNOME a single click on the icon opens the menu
    ([S5](research/spikes/05-tray.md#visual-check-on-gnome-2026-11-02)); a click where the host sends
    one (KDE Plasma, a double click on GNOME) does the same. Hide closes the window with its dialogs,
@@ -591,6 +623,7 @@ symbolic icon (`com.leinardi.gx52-symbolic`, `.Devel` in development builds).
 - "“DCS World” removed" with Undo;
 - "Settings copied to all three modes", with Undo for the profile shown
   ([Profile kinds](#profile-kinds));
+- "Mode name shown in every mode" with Undo ([MFD view](#mfd-view));
 - "Names copied from mode 1" and "Names cleared" with Undo ([Names view](#names-view));
 - "Imported “Falcon BMS”" after a profile import, and "Exported “DCS World”" after an export;
 - "Copied to clipboard" after a copy button on a guidance page or dialog;
@@ -626,8 +659,8 @@ Breakpoints, checked down to 360×294:
   The view switcher moves from the header bar to an `adw::ViewSwitcherBar` at the bottom, and the
   header bar shows the profile name instead.
 - The LED cards, the MFD display and its rows, the clock groups, the name groups and the input
-  tester's groups wrap and stack into one column. The mode bar stays at the top of the page, its three
-  toggles side by side and equally wide.
+  tester's groups wrap and stack into one column. The mode bar stays at the top of the page, its
+  three toggles side by side and equally wide, each with the mode's name below its number.
 - The window remembers its size and maximised state (GSettings `window-width`, `window-height`,
   `is-maximized`).
 

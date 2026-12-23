@@ -25,7 +25,7 @@ use gettextrs::gettext;
 use x52::charset::MfdText;
 use x52::input::{Button, Input, Pov1Direction};
 
-use crate::i18n::{gettext_noop, legible_on_mfd};
+use crate::i18n::{for_mfd, gettext_noop};
 
 /// The short name of `input`, translated: "Trigger stage 1", "POV 1 up".
 pub(crate) fn input_name(input: Input) -> String {
@@ -37,15 +37,6 @@ pub(crate) fn input_name(input: Input) -> String {
 pub(crate) fn mfd_name(input: Input) -> MfdText {
     let english = input_msgid(input);
     MfdText::fit(for_mfd(&gettext(english), english))
-}
-
-/// `translated` when the MFD can show it whole, else `english`.
-fn for_mfd<'name>(translated: &'name str, english: &'name str) -> &'name str {
-    if MfdText::new(translated).is_ok() && legible_on_mfd(translated) {
-        translated
-    } else {
-        english
-    }
 }
 
 /// The English name of `input`, marked for translation.

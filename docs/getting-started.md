@@ -42,8 +42,9 @@ come from the documentation, not from a device on the desk. Reports from X52 own
   (daylight saving included) instead of minute offsets.
 - Custom names for the controls, per mode, shown by the MFD's "Last button" line ("Emerg. Lights"
   for E).
-- Profiles: a single set of settings, or one per position of the mode selector (1/2/3). Import and
-  export as TOML files; the profiles of GX52 0.7 are imported on first start.
+- Profiles: a single set of settings, or one per position of the mode selector (1/2/3), each with a
+  name of your own if you like, which an MFD line can show. Import and export as TOML files; the
+  profiles of GX52 0.7 are imported on first start.
 - A tray icon, running in the background and starting on login.
 - An input tester: a live view of the axes, buttons, hats, toggles and the mode selector.
 - A virtual mouse: the throttle's ministick moves the pointer, with left click, right click (press

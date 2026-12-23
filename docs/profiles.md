@@ -14,8 +14,8 @@ profile store sits in the app is in [architecture.md](architecture.md#persistenc
     - **per-mode**: three sets of mode settings, one per position of the mode selector (1, 2, 3);
       the selector picks the set.
 - **Mode settings** are what may differ between modes: LED states, LED brightness, MFD
-  brightness, MFD lines, shift and blink. The **clocks and the date format** belong to the whole
-  profile and are the same in every mode.
+  brightness, MFD lines, shift, blink, the control names and the mode's own name. The **clocks and
+  the date format** belong to the whole profile and are the same in every mode.
 - One profile per device type is **active**: the one the device shows. Selecting a profile in the
   UI makes it active ([Active profile](#active-profile)).
 - Each device type has exactly one **default profile**, with a stable id, that cannot be removed.
@@ -28,13 +28,13 @@ schema 1 and the GSettings keys are redefined without a migration, because nothi
 before M8
 ([roadmap.md](https://github.com/leinardi/gx52/blob/main/docs/internal/roadmap.md#m3-follow-up-single-and-per-mode-profiles)).
 
-## TOML schema (version 2)
+## TOML schema (version 3)
 
 One file holds one profile. A per-mode X52 Pro profile (a single profile has `kind = "single"` and
 one `[settings]` table in place of the three `[mode_N]` tables):
 
 ```toml
-schema_version = 2
+schema_version = 3
 device_type = "x52-pro"
 name = "DCS World"
 kind = "per_mode"            # "single" or "per_mode"
@@ -53,6 +53,7 @@ source = { fixed_offset_minutes = 345 }
 use_24h = false
 
 [mode_1]                     # [settings] in a single profile; [mode_2] and [mode_3] alike
+name = "Navigation"          # optional, never in [settings]: the mode's name
 led_brightness = 64          # 0–128, the wire value of protocol.md
 mfd_brightness = 32          # 0–128
 shift = false                # SHIFT label on the MFD (x52-pro only)
@@ -75,7 +76,7 @@ i = "off"
 lines = [                    # exactly 3 entries
   { source = "text", text = "GX52" },
   { source = "last_button" },
-  { source = "profile_name" },
+  { source = "mode_name" },
 ]
 
 [mode_1.names]               # optional: only the controls with a custom name
@@ -92,7 +93,7 @@ verified ([protocol.md, "X52 (non-Pro)"](protocol.md#x52-non-pro)).
 
 | Key | Type | Values | Notes |
 | --- | --- | --- | --- |
-| `schema_version` | integer | `2` | Read first; see [Validation and recovery](#validation-and-recovery) and [Migration policy](#migration-policy) |
+| `schema_version` | integer | `3` | Read first; see [Validation and recovery](#validation-and-recovery) and [Migration policy](#migration-policy) |
 | `device_type` | string | `"x52-pro"`, `"x52"` | Decides which keys exist |
 | `name` | string | 1–64 characters after trimming, unique per device type | Shown in the UI |
 | `kind` | string | `"single"`, `"per_mode"` | Decides whether the file has `[settings]` or `[mode_1]`–`[mode_3]` |
@@ -104,11 +105,12 @@ verified ([protocol.md, "X52 (non-Pro)"](protocol.md#x52-non-pro)).
 | `<set>.shift`, `<set>.blink` | boolean |  | `x52-pro` only |
 | `<set>.leds.<name>` | string | single-colour `fire`, `throttle`: `"off"`, `"on"`; bi-colour `a`, `b`, `d`, `e`, `t1_t2`, `t3_t4`, `t5_t6`, `pov_2`, `i`: `"off"`, `"green"`, `"red"`, `"amber"` | `x52-pro` only. The set of names comes from the `x52` device model (the [LED bits](protocol.md#led-bits)). POV 1 is not stored: its LED is fixed green |
 | `<set>.mfd.lines` | array of 3 tables | each `{ source = ... }`, see [MFD lines](#mfd-lines) |  |
+| `mode_N.name` | string | the rules of a `"text"` MFD line, no control characters | Optional, since version 3; see [Mode names](#mode-names). Not in `[settings]` |
 | `<set>.names.<control>` | string | the rules of a `"text"` MFD line, no control characters | Optional, since version 2; see [Control names](#control-names). The set of controls comes from the `x52` device model |
 
-Every key but `names` is required in a file the app writes. A missing key in a file being read is
-handled like an out-of-range value (see below); a missing mode table gets the type defaults for
-every field in it.
+Every key but `names` and `mode_N.name` is required in a file the app writes. A missing key in a
+file being read is handled like an out-of-range value (see below); a missing mode table gets the
+type defaults for every field in it.
 
 In Rust (`gx52` crate, with `serde` and `toml`): `DeviceType`, `ProfileKind`, `LedState`,
 `DateFormat`, `ClockSource` and `MfdLine` are enums, never strings, past the parser. The mode
@@ -121,8 +123,9 @@ does not lose the whole profile: parse the document into a `toml::Table`, read `
 field problems instead of failing on the first.
 
 **Changing the kind** (internal/ui.md): single → per-mode copies `[settings]` into all three modes;
-per-mode → single keeps `[mode_1]`, after the user confirmed that modes 2 and 3 are dropped. The
-first can be undone right after it, until a mode setting is edited.
+per-mode → single keeps `[mode_1]`, after the user confirmed that modes 2 and 3 are dropped. It
+drops the [mode names](#mode-names) too. The first can be undone right after it, until a mode
+setting is edited.
 
 ### MFD lines
 
@@ -134,10 +137,11 @@ Each of the three lines has a **source** (decided in the M4 UI session, [ui.md](
 | `"empty"` |  | Nothing |
 | `"profile_name"` |  | The active profile's name; one the app made up in a language the MFD has no letters for is shown in English (below) |
 | `"last_button"` |  | The name of the most recently pressed button that is still held (the names of [protocol.md](protocol.md#hats-and-names), shortened to fit a line: "Trigger stage 1", "Scroll press", "Thr. hat left"; translated where the MFD can show the translation), POV 1 directions included; the mode selector positions (keys 715–717, always one held) never count. The control's [custom name](#control-names) in the mode shown replaces the built-in one. Empty when none is held, except that a wheel notch stays on the line for 0.7 s after its release ([Control names](#control-names)) |
+| `"mode_name"` |  | Since version 3, per-mode profiles only: the [name](#mode-names) of the mode shown, else its built-in name, "Mode 1" to "Mode 3" (translated where the MFD can show the translation) |
 
 The dynamic sources are resolved on the main thread into the desired device state
 ([architecture.md](architecture.md#state-model)), which still carries three lines of text. **Every
-dynamic value** (profile name, button name, in any language) is converted through the MFD
+dynamic value** (profile, button or mode name, in any language) is converted through the MFD
 character set with its fallback and then cut to 16 bytes, at a character boundary of the converted
 bytes, before it goes into the state. The UI's simulated display shows the same text, so nothing
 differs from the device.
@@ -148,6 +152,8 @@ makes up falls back to English there, while the rest of the UI stays translated:
 - **Button names:** the English names all fit a line. A translation that is longer than 16 bytes, or
   that has a character shown as `?`, is replaced by the English name. A letter shown as its base
   letter (`š` as `s`) is fine.
+- **Mode names:** the built-in "Mode 1" to "Mode 3" follow the rule of the button names. A name the
+  user gave a mode is shown as it is.
 - **Profile names the app generates** ("Default", "New profile" and "Unnamed profile", with or
   without a `(2)` suffix): when the translation has a character shown as `?`, the line shows the
   English name with the same suffix. The suffix is never cut, the name before it is:
@@ -160,7 +166,9 @@ generated in the old language counts as the user's.
 
 The `"mode"` source ("Mode 2" on a line) was retired on 2026-11-10, before any release: the MFD
 always shows the mode selector's position in its own MODE area, so a text line repeated it. A file
-that still has it reports an unknown value and that line shows nothing until it is edited.
+that still has it reports an unknown value and that line shows nothing until it is edited. The
+`"mode_name"` source is not that one back: it shows a name the user chose, which the MFD does not
+show by itself, and falls back to the mode's number only until there is one.
 
 ### Control names
 
@@ -213,6 +221,27 @@ writes no `names` table for a set without names.
 - **Migration** `1 → 2`: only `schema_version` changes; a version 1 profile has no names. As the
   [migration policy](#migration-policy) says, the commit is a `feat` and the release notes say
   that profiles saved by the new version are read-only in GX52 1.0.x.
+
+### Mode names
+
+Requested in [issue #86](https://github.com/leinardi/gx52/issues/86) and decided on 2026-12-23; the
+UI is described in
+[ui.md](https://github.com/leinardi/gx52/blob/main/docs/internal/ui.md#mode-names). It is **schema
+version 3**: the key and the line source below are new, and everything else keeps its meaning.
+
+- **Key:** `name` in `[mode_1]`–`[mode_3]`, the first key of the table, left out for a mode without
+  a name. A single profile has no modes to name, so `[settings]` has no `name` and its lines no
+  `"mode_name"` source.
+- **Value:** the rules of a [control name](#control-names): at most 16 bytes after conversion and at
+  most 64 characters as typed, no control character, and blank for no name.
+- **Changing the kind:** per-mode → single drops the names. A `"mode_name"` line becomes a `"text"`
+  line with mode 1's name, or `"empty"` when mode 1 has none: "Mode 1" would be wrong in the other
+  positions of the selector.
+- **Validation:** a name out of range is rejected and reported, and the mode has no name. In a
+  version 1 or 2 file, or in `[settings]`, `name` is an unknown key and `"mode_name"` an unknown
+  value.
+- **Migration** `2 → 3`: only `schema_version` changes; an older profile has no mode names. Profiles
+  saved by the new version are read-only in GX52 1.2.0 and earlier.
 
 ## Clocks
 
@@ -434,9 +463,9 @@ it is replaced only through the confirm-and-back-up path there.
 | Case | Outcome | File |
 | --- | --- | --- |
 | Malformed TOML, over the size limit, not UTF-8, or a missing or wrong `schema_version` / `device_type` | The profile is not loaded. The problem is logged and shown once: one toast per start that lists every file that failed. Other profiles load normally. The file is listed greyed out by its file name under the device type its TOML names (`device_type` read on its own), or under every type when that cannot be read | Kept as is; deleted only when the user removes it from the list |
-| Out-of-range value: brightness outside `0`–`128`, an MFD line over 16 bytes after conversion or not exactly 3 lines, `fixed_offset_minutes` outside `−720`–`+840`, an empty or too long name, a control name over a line's limits or with a control character (that control keeps its built-in name; a blank one is no name and not reported), a missing key | Rejected **per field**: that field gets the type default in memory, the rest of the profile loads. The problem is reported (log and the same toast) | Unchanged until the user saves the profile, which writes the corrected values |
+| Out-of-range value: brightness outside `0`–`128`, an MFD line over 16 bytes after conversion or not exactly 3 lines, `fixed_offset_minutes` outside `−720`–`+840`, an empty or too long name, a control name over a line's limits or with a control character (that control keeps its built-in name; a blank one is no name and not reported), a mode name likewise, a missing key | Rejected **per field**: that field gets the type default in memory, the rest of the profile loads. The problem is reported (log and the same toast) | Unchanged until the user saves the profile, which writes the corrected values |
 | Unknown enum value: LED state, date format, clock 1 source, a clock 2/3 source tag, an MFD line source, the profile `kind` (read as `"single"`, from `[settings]`), an IANA zone the tz database does not know | Same as out of range | Same |
-| A key the schema does not have, or a key the device type does not have (`[leds]` in an `x52` file, `names.page_up` in an `x52` file, `names` in a version 1 file) | Ignored in memory and reported | Same: the key is dropped only when the user saves |
+| A key the schema does not have, or a key the device type does not have (`[leds]` in an `x52` file, `names.page_up` in an `x52` file, `names` in a version 1 file, `mode_1.name` in a version 1 or 2 file) | Ignored in memory and reported | Same: the key is dropped only when the user saves |
 | Duplicate name within a type | Loaded with `(2)`, `(3)`, ... appended in memory and reported | Same |
 | `schema_version` newer than supported | Listed **read-only** with a message ("made by a newer GX52"). It cannot be edited, applied to the device or made active (the active profile falls back as above). It is never silently downgraded or re-saved in the old format | Never written |
 | `schema_version` older than supported | Migrated in memory through the [migration functions](#migration-policy) and loaded | Rewritten only when the user saves, and only after the original is copied to `<id>.toml.schema-<old version>.bak` |
@@ -496,7 +525,9 @@ it is replaced only through the confirm-and-back-up path there.
   memory.
 - No migration ever goes down. An older app shows a newer file read-only (above), so profiles made
   by a newer GX52 survive a downgrade untouched.
-- A migrated file is written only on the user's save, after the `<id>.toml.schema-<N>.bak` copy.
+- A migrated file is written only on the user's save, after the `<id>.toml.schema-<N>.bak` copy. The
+  copy is a snapshot from before the upgrade, not a way back: restoring it loses every later edit,
+  and a profile created, duplicated or imported after the upgrade has none.
 - A schema bump is a user-visible change: its commit is a `feat` or `fix` (AGENTS.md, "Commit
   messages"), and the release notes say that profiles saved by the new version cannot be edited by
   older ones.

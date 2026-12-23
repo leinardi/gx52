@@ -13,13 +13,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Translation helpers: marking a string that is looked up later, joining the items of a list, and
-//! telling whether the MFD can show a translation.
+//! Translation helpers: marking a string that is looked up later, joining the items of a list,
+//! filling in a template, and telling whether the MFD can show a translation.
 
 use std::borrow::Borrow;
 
 use gettextrs::pgettext;
-use x52::charset;
+use x52::charset::{self, MfdText};
 
 /// Marks `msgid` for extraction into the translation template and returns it untranslated.
 ///
@@ -37,11 +37,46 @@ pub(crate) fn legible_on_mfd(text: &str) -> bool {
         .all(|(_, shown)| *shown != '?')
 }
 
+/// `translated` when the MFD can show it whole, on one line and with its own letters, else
+/// `english`.
+pub(crate) fn for_mfd<'text>(translated: &'text str, english: &'text str) -> &'text str {
+    if MfdText::new(translated).is_ok() && legible_on_mfd(translated) {
+        translated
+    } else {
+        english
+    }
+}
+
 /// `items` in one text, separated as the language separates the items of a list.
 pub(crate) fn join_list(items: &[impl Borrow<str>]) -> String {
     // Translators: what separates the items of a list, with its space: "Gear, Flaps". Chinese uses 、
     // and no space.
     items.join(&pgettext("list separator", ", "))
+}
+
+/// `template` with each `{key}` of `values` replaced by its value, in one pass: a value is never
+/// searched for placeholders, so text the user typed into a line stays as it is.
+pub(crate) fn fill(template: &str, values: &[(&str, &str)]) -> String {
+    let mut filled = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(start) = rest.find('{') {
+        filled.push_str(&rest[..start]);
+        let placeholder = &rest[start + 1..];
+        let found = values.iter().find(|(key, _)| {
+            placeholder
+                .strip_prefix(key)
+                .is_some_and(|after| after.starts_with('}'))
+        });
+        if let Some((key, value)) = found {
+            filled.push_str(value);
+            rest = &placeholder[key.len() + 1..];
+        } else {
+            filled.push('{');
+            rest = placeholder;
+        }
+    }
+    filled.push_str(rest);
+    filled
 }
 
 #[cfg(test)]

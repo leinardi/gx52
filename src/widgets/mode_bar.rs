@@ -24,6 +24,8 @@ use gtk::glib;
 use x52::input::Mode;
 
 use crate::profile::editor::EditorState;
+use crate::profile::mfd::mode_number;
+use crate::profile::mode_names::ModeNames;
 use crate::profile::{ProfileKind, mode_index};
 use crate::widgets::RowAction;
 use crate::window::Window;
@@ -60,15 +62,105 @@ const fn switch_is_on(kind: ProfileKind, confirming_single: bool) -> bool {
     matches!(kind, ProfileKind::PerMode) && !confirming_single
 }
 
+/// What the toggle of one mode shows: its number and its name, or "Mode 2" without a name.
+#[derive(Debug)]
+struct ModeToggle {
+    /// The mode.
+    mode: Mode,
+    /// The toggle.
+    toggle: adw::Toggle,
+    /// The number and the name, one above the other in the narrow window.
+    content: gtk::Box,
+    /// "2", or "Mode 2" without a name.
+    number: gtk::Label,
+    /// The name, shortened in the middle, so names with the same start stay apart.
+    name: gtk::Label,
+}
+
+impl ModeToggle {
+    /// Fills `toggle` for `mode`.
+    fn new(mode: Mode, toggle: adw::Toggle) -> Self {
+        let number = gtk::Label::builder()
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .build();
+        let name = gtk::Label::builder()
+            .ellipsize(gtk::pango::EllipsizeMode::Middle)
+            .build();
+        let content = gtk::Box::builder()
+            .halign(gtk::Align::Center)
+            // Keeps a long name off the edges of its toggle.
+            .margin_start(4)
+            .margin_end(4)
+            .build();
+        content.append(&number);
+        content.append(&name);
+        toggle.set_child(Some(&content));
+        Self {
+            mode,
+            toggle,
+            content,
+            number,
+            name,
+        }
+    }
+
+    /// Shows the mode's name in `names`.
+    fn show(&self, names: &ModeNames) {
+        let name = names.get(self.mode);
+        let full = names.full(self.mode);
+        self.number.set_label(&if name.is_some() {
+            mode_number(self.mode)
+        } else {
+            full.clone()
+        });
+        self.name.set_label(name.unwrap_or_default());
+        self.name.set_visible(name.is_some());
+        // The tooltip is markup, and only says more than the toggle when it has a name.
+        self.toggle.set_tooltip(&if name.is_some() {
+            glib::markup_escape_text(&full)
+        } else {
+            glib::GString::new()
+        });
+        self.tell_screen_readers(&full);
+    }
+
+    /// Makes `full` the toggle's name for screen readers. A toggle with a child of its own is
+    /// labelled by the group's hidden label, which has no text, and described by its tooltip, which
+    /// would only repeat the name.
+    fn tell_screen_readers(&self, full: &str) {
+        let button = self
+            .content
+            .parent()
+            .filter(|widget| widget.accessible_role() == gtk::AccessibleRole::Radio);
+        if let Some(button) = button {
+            button.reset_relation(gtk::AccessibleRelation::LabelledBy);
+            button.reset_property(gtk::AccessibleProperty::Description);
+            button.update_property(&[gtk::accessible::Property::Label(full)]);
+        }
+    }
+
+    /// Puts the name below the number in the narrow window, next to it otherwise.
+    fn set_narrow(&self, narrow: bool) {
+        self.content.set_orientation(if narrow {
+            gtk::Orientation::Vertical
+        } else {
+            gtk::Orientation::Horizontal
+        });
+        self.content.set_spacing(if narrow { 0 } else { 6 });
+    }
+}
+
 mod imp {
     use std::cell::{Cell, RefCell};
 
+    use adw::prelude::*;
     use adw::subclass::prelude::*;
     use gtk::glib;
     use x52::input::Mode;
 
-    use super::toggle_name;
+    use super::{ModeToggle, toggle_name};
     use crate::profile::ProfileId;
+    use crate::window::Window;
 
     #[derive(Debug, Default, gtk::CompositeTemplate)]
     #[template(resource = "/com/leinardi/gx52/ui/mode-bar.ui")]
@@ -76,7 +168,15 @@ mod imp {
         #[template_child]
         pub(super) per_mode_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
+        pub(super) modes_box: TemplateChild<gtk::Box>,
+        #[template_child]
         pub(super) toggles: TemplateChild<adw::ToggleGroup>,
+        #[template_child]
+        pub(super) name_button: TemplateChild<gtk::Button>,
+        /// The content of the toggles.
+        pub(super) mode_toggles: RefCell<Vec<ModeToggle>>,
+        /// The handler that follows the window's breakpoint, which outlives the bar.
+        pub(super) breakpoint: RefCell<Option<(glib::WeakRef<Window>, glib::SignalHandlerId)>>,
         /// The profile shown.
         pub(super) profile: RefCell<Option<ProfileId>>,
         /// Set while the bar shows a state itself, so the change is not taken as the user's.
@@ -101,6 +201,25 @@ mod imp {
     impl ObjectImpl for ModeBar {
         fn constructed(&self) {
             self.parent_constructed();
+            let mode_toggles = Mode::ALL
+                .into_iter()
+                .filter_map(|mode| {
+                    let toggle = self.toggles.toggle_by_name(toggle_name(mode))?;
+                    Some(ModeToggle::new(mode, toggle))
+                })
+                .collect();
+            self.mode_toggles.replace(mode_toggles);
+            self.name_button.connect_clicked(glib::clone!(
+                #[weak(rename_to = bar)]
+                self.obj(),
+                move |_| {
+                    if let Some(window) = bar.root().and_downcast::<Window>()
+                        && let Some(app) = window.app()
+                    {
+                        window.reveal_mode_name(app.shown_mode());
+                    }
+                }
+            ));
             self.per_mode_row.connect_active_notify(glib::clone!(
                 #[weak(rename_to = bar)]
                 self.obj(),
@@ -131,7 +250,30 @@ mod imp {
         }
     }
 
-    impl WidgetImpl for ModeBar {}
+    impl WidgetImpl for ModeBar {
+        fn root(&self) {
+            self.parent_root();
+            let Some(window) = self.obj().root().and_downcast::<Window>() else {
+                return;
+            };
+            let handler = window.connect_current_breakpoint_notify(glib::clone!(
+                #[weak(rename_to = bar)]
+                self.obj(),
+                move |window| bar.set_narrow(window.current_breakpoint().is_some())
+            ));
+            self.obj().set_narrow(window.current_breakpoint().is_some());
+            self.breakpoint.replace(Some((window.downgrade(), handler)));
+        }
+
+        fn unroot(&self) {
+            if let Some((window, handler)) = self.breakpoint.take()
+                && let Some(window) = window.upgrade()
+            {
+                window.disconnect(handler);
+            }
+            self.parent_unroot();
+        }
+    }
     impl BoxImpl for ModeBar {}
 }
 
@@ -142,6 +284,18 @@ glib::wrapper! {
 }
 
 impl ModeBar {
+    /// Hides the button that leads to the mode names: the bar is in the view that has them.
+    pub(crate) fn hide_name_button(&self) {
+        self.imp().name_button.set_visible(false);
+    }
+
+    /// Lays the toggles out for the narrow window, or the wide one.
+    fn set_narrow(&self, narrow: bool) {
+        for toggle in self.imp().mode_toggles.borrow().iter() {
+            toggle.set_narrow(narrow);
+        }
+    }
+
     /// Shows `state`'s kind and mode.
     pub(crate) fn show(&self, state: &EditorState) {
         let imp = self.imp();
@@ -155,7 +309,11 @@ impl ModeBar {
             .set_active(switch_is_on(state.kind, confirming));
         imp.toggles.set_active_name(Some(toggle_name(state.mode)));
         imp.syncing.set(false);
-        imp.toggles.set_visible(state.kind == ProfileKind::PerMode);
+        for toggle in imp.mode_toggles.borrow().iter() {
+            toggle.show(&state.mode_names);
+        }
+        imp.modes_box
+            .set_visible(state.kind == ProfileKind::PerMode);
         let subtitle = subtitle(state.kind, state.mode, state.selector);
         let previous = imp.per_mode_row.subtitle().unwrap_or_default();
         if previous == subtitle.as_str() {

@@ -253,6 +253,67 @@ fn the_last_button_line_shows_the_name_of_the_mode_shown() {
 }
 
 #[test]
+fn a_mode_name_line_shows_the_name_of_its_mode() {
+    let mut profile = per_mode_profile();
+    for mode in Mode::ALL {
+        profile.settings.for_mode_mut(mode).mfd_lines[1] = MfdLineSource::ModeName;
+    }
+    profile.settings.for_mode_mut(Mode::One).mode_name = Some("Navigation".to_owned());
+    profile.settings.for_mode_mut(Mode::Two).mode_name = Some("Air-to-ground 16".to_owned());
+    let shown = |mode| {
+        let state = profile.to_device_state(mode, &LiveValues::default());
+        state.mfd_lines[1].preview()
+    };
+    assert_eq!(shown(Mode::One), "Navigation");
+    assert_eq!(shown(Mode::Two), "Air-to-ground 16", "16 bytes fit");
+    assert_eq!(shown(Mode::Three), "Mode 3", "the built-in name");
+}
+
+#[test]
+fn a_mode_without_a_name_has_an_english_one_that_fits_the_mfd() {
+    for (mode, english) in Mode::ALL.into_iter().zip(["Mode 1", "Mode 2", "Mode 3"]) {
+        assert_eq!(for_mfd("模式 1", mode_msgid(mode)), english);
+        assert_eq!(for_mfd("Режим 1", mode_msgid(mode)), english);
+        assert_eq!(for_mfd("Modalità 1", mode_msgid(mode)), "Modalità 1");
+        assert!(MfdText::new(english).is_ok());
+    }
+}
+
+#[test]
+fn a_single_set_keeps_the_text_of_mode_1s_name_only() {
+    let mut named = per_mode_profile().settings;
+    for (mode, name) in [(Mode::One, "Navigation"), (Mode::Two, "Landing")] {
+        let settings = named.for_mode_mut(mode);
+        settings.mode_name = Some(name.to_owned());
+        settings.mfd_lines = [
+            MfdLineSource::ModeName,
+            MfdLineSource::LastButton,
+            MfdLineSource::ModeName,
+        ];
+    }
+    let single = named.clone().into_single();
+    let settings = single.for_mode(Mode::Two);
+    assert_eq!(settings.mode_name, None);
+    let name = MfdLineSource::Text("Navigation".to_owned());
+    assert_eq!(
+        settings.mfd_lines,
+        [name.clone(), MfdLineSource::LastButton, name]
+    );
+
+    named.for_mode_mut(Mode::One).mode_name = None;
+    let single = named.into_single();
+    assert_eq!(
+        single.for_mode(Mode::One).mfd_lines,
+        [
+            MfdLineSource::Empty,
+            MfdLineSource::LastButton,
+            MfdLineSource::Empty
+        ],
+        "a line would say \"Mode 1\" in every mode"
+    );
+}
+
+#[test]
 fn a_text_line_too_long_for_the_mfd_is_not_shown() {
     let mut profile = Profile::builtin_default(DeviceType::X52Pro);
     profile.settings.for_mode_mut(Mode::One).mfd_lines[0] =

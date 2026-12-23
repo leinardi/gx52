@@ -28,7 +28,8 @@ use super::Application;
 use crate::profile::clocks::ProfileClocks;
 use crate::profile::editor::EditorState;
 use crate::profile::leds::{self, EditorLed, LedChoice};
-use crate::profile::mfd::{DraftKey, LineSource, SettingsSet};
+use crate::profile::mfd::{self, DraftKey, LineSource, SettingsSet};
+use crate::profile::mode_names::{self, ModeNames};
 use crate::profile::names::{self, NamesUndo};
 use crate::profile::store::StoreError;
 use crate::profile::undo::SettingsUndo;
@@ -70,6 +71,8 @@ impl Application {
             kind: profile.kind(),
             mode,
             selector: self.selector_mode(),
+            mode_names: ModeNames::of(&profile.settings),
+            mode_name_everywhere: mode_names::lines_everywhere(&profile.settings),
             settings: profile.settings_for(mode).clone(),
             clocks: ProfileClocks::of(&profile),
         })
@@ -113,16 +116,51 @@ impl Application {
             return;
         }
         self.edit_shown(|target, settings| {
-            let current = &mut settings.mfd_lines[line];
-            if LineSource::of(current) == source {
-                return;
-            }
             let mut drafts = self.imp().text_drafts.borrow_mut();
-            if let MfdLineSource::Text(text) = std::mem::take(current) {
-                drafts.leave(target.draft(line), text);
-            }
-            *current = source.to_line(|| drafts.resume(&target.draft(line)));
+            let current = &mut settings.mfd_lines[line];
+            mfd::switch_source(current, source, &target.draft(line), &mut drafts);
         });
+    }
+
+    /// Makes MFD line `line` (from `0`) show the mode's name in every mode of the profile shown,
+    /// with a toast to undo it. The custom text a line had is kept, as by
+    /// [`Self::set_mfd_source`].
+    pub(crate) fn show_mode_name_everywhere(&self, line: usize) {
+        let shown = self
+            .shown_device_type()
+            .and_then(|device_type| self.active_profile_id(device_type));
+        let Some(id) = shown else {
+            return;
+        };
+        let undo = self.replace_settings(&id, |current| {
+            let mut drafts = self.imp().text_drafts.borrow_mut();
+            mode_names::show_everywhere(&id, current, line, &mut drafts)
+        });
+        if let Some(undo) = undo {
+            self.toast_settings_undo(undo, &gettext("Mode name shown in every mode"));
+        }
+    }
+
+    /// Sets the name of `mode` in the per-mode profile shown to `text`; a blank text removes it.
+    /// A name that cannot be used is refused, and the editor shows the stored name again.
+    pub(crate) fn set_mode_name(&self, mode: Mode, text: &str) {
+        let name = mode_names::from_typed(text);
+        if let Some(name) = &name
+            && let Err(error) = profile::name_text(name)
+        {
+            tracing::debug!("Name {text:?} of {mode:?} refused: {error}");
+            self.update_windows();
+            return;
+        }
+        let changed = self.edit_shown_profile(|_, profile| {
+            if profile.kind() == ProfileKind::PerMode {
+                profile.settings.for_mode_mut(mode).mode_name = name;
+            }
+        });
+        if changed {
+            // The profile's row shows the name too.
+            self.refresh_profiles();
+        }
     }
 
     /// Sets the text of custom text line `line` (from `0`) in the mode shown; text that does not
@@ -439,8 +477,8 @@ impl Application {
             self.profile_edited(id);
             self.push_desired_state();
         }
-        // The list shows none of the edited values: only the editor follows, and shows the
-        // profile's values again after an edit that changed nothing.
+        // Of the edited values the list shows only the mode names, whose edit refreshes it: here the
+        // editor follows, and shows the profile's values again after an edit that changed nothing.
         self.update_windows();
         edited
     }

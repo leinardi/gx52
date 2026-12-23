@@ -384,6 +384,7 @@ mod tests {
 
     use super::*;
     use crate::profile::clocks::ProfileClocks;
+    use crate::profile::mode_names::ModeNames;
     use crate::profile::{ModeSettings, Profile, ProfileId, ProfileKind};
 
     fn pro_state(level: u8, blink: bool) -> EditorState {
@@ -391,6 +392,8 @@ mod tests {
         settings.led_brightness = Brightness::new(level).expect("a level within 0–128");
         settings.blink = blink;
         EditorState {
+            mode_names: ModeNames::default(),
+            mode_name_everywhere: [false; crate::profile::MFD_LINES],
             profile: ProfileId::default_for(DeviceType::X52Pro),
             device_type: DeviceType::X52Pro,
             kind: ProfileKind::Single,

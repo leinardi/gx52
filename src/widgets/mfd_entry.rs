@@ -108,6 +108,18 @@ impl MfdEntry {
         &self.row
     }
 
+    /// Shows `name`, the stored one, with its counter and substitutions; the caller is syncing.
+    pub(crate) fn show_name(&self, name: &str) {
+        // Only a different text is set: setting it again would move the cursor. A blank field is no
+        // name, as the stored one is, so a space typed first stays.
+        let typed = self.row.text();
+        let same = typed == name || (name.is_empty() && typed.trim().is_empty());
+        if !same {
+            self.row.set_text(name);
+        }
+        self.show_info(name);
+    }
+
     /// Shows the counter and the substitutions of `text`, the text the row holds.
     pub(crate) fn show_info(&self, text: &str) {
         let info = TextInfo::of(text);

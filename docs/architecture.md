@@ -400,8 +400,9 @@ flowchart LR
       `src/profile/order.rs`). It is logged only when the applied profile or mode changes;
     - the **MFD line sources**, resolved into three lines of text: custom text, the active profile's
       name, the name of the most recently pressed button that is still held (from the set of held
-      buttons and POV 1 directions above, the mode selector keys excluded), or empty. Every dynamic
-      value is converted and cut to 16 bytes as [profiles.md](profiles.md#mfd-lines) says;
+      buttons and POV 1 directions above, the mode selector keys excluded), the name of the mode
+      shown, or empty. Every dynamic value is converted and cut to 16 bytes as
+      [profiles.md](profiles.md#mfd-lines) says;
     - the **clocks**: the clock sources of the profile (clock 1 local or UTC, clocks 2/3 a zone or a
       fixed offset), which the writer turns into wire values;
     - **overrides**: temporary values on top of the profile: the mode picked in the editor's mode
@@ -409,10 +410,10 @@ flowchart LR
       edits not yet saved and, in 1.x, MFD pages and D-Bus requests. The **mode shown** is the
       picked mode, else the active mode, else mode 1 (`src/profile/editing.rs`); the pick is dropped
       when the selector moves, the active profile changes or becomes single, or the device goes or
-      is selected again. The device, the editor and the profile list's caption all show the mode
-      shown; the sidebar footer keeps the selector's mode. The editor's edits change the active
-      profile's settings of the mode shown, go to the device at once and are saved after the
-      debounce (`src/application/editing.rs`).
+      is selected again. The device, the editor, the profile list's caption and the tray's status
+      line all show the mode shown; the sidebar footer keeps the selector's mode. The editor's edits
+      change the active profile's settings of the mode shown, go to the device at once and are saved
+      after the debounce (`src/application/editing.rs`).
 - The **MFD editor's simulated display** is built from the same desired state
   (`src/profile/active.rs`, `state_for`, then `src/profile/mfd.rs`, `preview`), so it shows exactly
   what is sent: the converted lines, the time of the clock shown as clock 1's plus the offset sent,

@@ -31,7 +31,7 @@ use x52::input::Mode;
 use x52::state::DeviceState;
 
 use super::{MFD_LINES, MFD_TEXT_MAX_CHARS, MfdLineSource, ProfileId, ProfileKind};
-use crate::i18n::join_list;
+use crate::i18n::{fill, join_list};
 
 /// Minutes in a day.
 const DAY_MINUTES: i32 = 1440;
@@ -88,18 +88,46 @@ pub(crate) enum LineSource {
     ProfileName,
     /// The button being held.
     LastButton,
+    /// The mode's name; per-mode profiles only.
+    ModeName,
     /// Nothing.
     Empty,
 }
 
 impl LineSource {
-    /// Every source, in the order the combo row lists them.
-    pub(crate) const ALL: [Self; 4] = [
-        Self::CustomText,
-        Self::ProfileName,
-        Self::LastButton,
-        Self::Empty,
-    ];
+    /// The sources a line of a `kind` profile can have, in the order the combo row lists them. The
+    /// row's labels, its selection and what it picks all come from this list.
+    pub(crate) const fn for_kind(kind: ProfileKind) -> &'static [Self] {
+        match kind {
+            ProfileKind::Single => &[
+                Self::CustomText,
+                Self::ProfileName,
+                Self::LastButton,
+                Self::Empty,
+            ],
+            ProfileKind::PerMode => &[
+                Self::CustomText,
+                Self::ProfileName,
+                Self::LastButton,
+                Self::ModeName,
+                Self::Empty,
+            ],
+        }
+    }
+
+    /// The position of this source in [`Self::for_kind`]; `None` when `kind` does not have it.
+    pub(crate) fn position(self, kind: ProfileKind) -> Option<u32> {
+        let index = Self::for_kind(kind)
+            .iter()
+            .position(|source| *source == self)?;
+        u32::try_from(index).ok()
+    }
+
+    /// The source at `position` of [`Self::for_kind`].
+    pub(crate) fn at(kind: ProfileKind, position: u32) -> Option<Self> {
+        let index = usize::try_from(position).ok()?;
+        Self::for_kind(kind).get(index).copied()
+    }
 
     /// The name shown, translated.
     pub(crate) fn label(self) -> String {
@@ -107,6 +135,9 @@ impl LineSource {
             Self::CustomText => gettext("Custom text"),
             Self::ProfileName => gettext("Profile name"),
             Self::LastButton => gettext("Last button"),
+            // Translators: the choice that shows on an MFD line the name the user gave the mode, as
+            // "Navigation".
+            Self::ModeName => gettext("Mode name"),
             // Translators: the choice that leaves an MFD line blank.
             Self::Empty => gettext("Empty"),
         }
@@ -119,6 +150,7 @@ impl LineSource {
             MfdLineSource::Empty => Self::Empty,
             MfdLineSource::ProfileName => Self::ProfileName,
             MfdLineSource::LastButton => Self::LastButton,
+            MfdLineSource::ModeName => Self::ModeName,
         }
     }
 
@@ -128,6 +160,7 @@ impl LineSource {
             Self::CustomText => MfdLineSource::Text(text()),
             Self::ProfileName => MfdLineSource::ProfileName,
             Self::LastButton => MfdLineSource::LastButton,
+            Self::ModeName => MfdLineSource::ModeName,
             Self::Empty => MfdLineSource::Empty,
         }
     }
@@ -451,31 +484,6 @@ pub(crate) fn accessible_label(preview: &MfdPreview) -> String {
     )
 }
 
-/// `template` with each `{key}` of `values` replaced by its value, in one pass: a value is never
-/// searched for placeholders, so text the user typed into a line stays as it is.
-fn fill(template: &str, values: &[(&str, &str)]) -> String {
-    let mut filled = String::with_capacity(template.len());
-    let mut rest = template;
-    while let Some(start) = rest.find('{') {
-        filled.push_str(&rest[..start]);
-        let placeholder = &rest[start + 1..];
-        let found = values.iter().find(|(key, _)| {
-            placeholder
-                .strip_prefix(key)
-                .is_some_and(|after| after.starts_with('}'))
-        });
-        if let Some((key, value)) = found {
-            filled.push_str(value);
-            rest = &placeholder[key.len() + 1..];
-        } else {
-            filled.push('{');
-            rest = placeholder;
-        }
-    }
-    filled.push_str(rest);
-    filled
-}
-
 /// The number of `mode`, as the MODE area draws it.
 pub(crate) fn mode_number(mode: Mode) -> String {
     (super::mode_index(mode) + 1).to_string()
@@ -533,6 +541,23 @@ impl TextDrafts {
     pub(crate) fn resume(&mut self, key: &DraftKey) -> String {
         self.texts.remove(key).unwrap_or_default()
     }
+}
+
+/// Makes `line` show `source`. A custom text line switched to another source keeps its text in
+/// `drafts` under `key`, and gets it back when it switches to custom text again.
+pub(crate) fn switch_source(
+    line: &mut MfdLineSource,
+    source: LineSource,
+    key: &DraftKey,
+    drafts: &mut TextDrafts,
+) {
+    if LineSource::of(line) == source {
+        return;
+    }
+    if let MfdLineSource::Text(text) = std::mem::take(line) {
+        drafts.leave(key.clone(), text);
+    }
+    *line = source.to_line(|| drafts.resume(key));
 }
 
 #[cfg(test)]

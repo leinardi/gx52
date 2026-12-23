@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! The TOML schema of a profile file (docs/profiles.md, "TOML schema (version 2)").
+//! The TOML schema of a profile file (docs/profiles.md, "TOML schema (version 3)").
 //!
 //! Reading takes two steps, so one bad field does not lose the whole profile: the text is parsed
 //! into a [`Table`], `schema_version`, `device_type` and `kind` are read first, then every field is
@@ -192,15 +192,15 @@ const SINGLE_TABLE: &str = "settings";
 /// The tables of a per-mode profile's mode settings, mode 1 to 3.
 const MODE_TABLES: [&str; 3] = ["mode_1", "mode_2", "mode_3"];
 
-/// The keys of a table of mode settings.
-const SET_KEYS: [&str; 7] = [
+/// The keys of a table of mode settings that every schema version and kind has; [`NAMES_TABLE`]
+/// and [`MODE_NAME_KEY`] came later.
+const SET_KEYS: [&str; 6] = [
     "led_brightness",
     "mfd_brightness",
     "shift",
     "blink",
     "leds",
     "mfd",
-    NAMES_TABLE,
 ];
 
 /// The table of a set's custom control names (docs/profiles.md, "Control names").
@@ -208,6 +208,15 @@ const NAMES_TABLE: &str = "names";
 
 /// The first schema version with [`NAMES_TABLE`].
 const NAMES_SINCE: i64 = 2;
+
+/// The key of a mode's name in its table (docs/profiles.md, "Mode names").
+const MODE_NAME_KEY: &str = "name";
+
+/// The first schema version with [`MODE_NAME_KEY`] and the [`MODE_NAME_SOURCE`] line source.
+const MODE_NAMES_SINCE: i64 = 3;
+
+/// The source of an MFD line that shows the mode's name.
+const MODE_NAME_SOURCE: &str = "mode_name";
 
 /// The device type a file names, read leniently: the file only has to be TOML with a known
 /// `device_type` string. Used to list a damaged file under its type; `None` when that cannot be
@@ -309,12 +318,13 @@ impl Reader {
         }
         profile.settings = match kind {
             ProfileKind::Single => {
-                let settings = self.mode_settings(document, SINGLE_TABLE, device_type);
+                let settings = self.mode_settings(document, SINGLE_TABLE, device_type, kind);
                 self.other_kind_tables(document, &MODE_TABLES);
                 ModeSets::Single(settings)
             }
             ProfileKind::PerMode => {
-                let sets = MODE_TABLES.map(|key| self.mode_settings(document, key, device_type));
+                let sets =
+                    MODE_TABLES.map(|key| self.mode_settings(document, key, device_type, kind));
                 self.other_kind_tables(document, &[SINGLE_TABLE]);
                 ModeSets::PerMode(Box::new(sets))
             }
@@ -342,24 +352,30 @@ impl Reader {
         }
     }
 
-    /// The mode settings in the table `key`; the built-in ones when it is missing.
+    /// Whether the file's version has mode names in a profile of `kind`: a single set has none.
+    fn has_mode_names(&self, kind: ProfileKind) -> bool {
+        kind == ProfileKind::PerMode && self.version >= MODE_NAMES_SINCE
+    }
+
+    /// The mode settings in the table `key` of a `kind` profile; the built-in ones when it is
+    /// missing.
     fn mode_settings(
         &mut self,
         document: &Table,
         key: &str,
         device_type: DeviceType,
+        kind: ProfileKind,
     ) -> ModeSettings {
         let mut settings = ModeSettings::builtin(device_type);
         let Some(table) = self.table(document, "", key) else {
             return settings;
         };
         let names = self.version >= NAMES_SINCE;
-        let known = if names {
-            &SET_KEYS[..]
-        } else {
-            &SET_KEYS[..SET_KEYS.len() - 1]
-        };
-        self.unknown_keys(table, key, known);
+        let mode_names = self.has_mode_names(kind);
+        let mut known = SET_KEYS.to_vec();
+        known.extend(names.then_some(NAMES_TABLE));
+        known.extend(mode_names.then_some(MODE_NAME_KEY));
+        self.unknown_keys(table, key, &known);
         for (name, field) in [
             ("led_brightness", &mut settings.led_brightness),
             ("mfd_brightness", &mut settings.mfd_brightness),
@@ -385,11 +401,36 @@ impl Reader {
         } else if table.contains_key("leds") {
             self.problem(&join(key, "leds"), ProblemKind::NotForDeviceType);
         }
-        self.mfd(table, key, &mut settings.mfd_lines);
+        self.mfd(table, key, kind, &mut settings.mfd_lines);
         if names {
             self.names(table, key, device_type, &mut settings.names);
         }
+        if mode_names {
+            settings.mode_name = self.mode_name(table, key);
+        }
         settings
+    }
+
+    /// The set's own name, which is optional; a blank one is no name, and one that cannot be used
+    /// is reported and left out.
+    fn mode_name(&mut self, set: &Table, prefix: &str) -> Option<String> {
+        if !set.contains_key(MODE_NAME_KEY) {
+            return None;
+        }
+        let text = self.string(set, prefix, MODE_NAME_KEY)?;
+        if text.trim().is_empty() {
+            return None;
+        }
+        match super::name_text(text) {
+            Ok(_) => Some(text.to_owned()),
+            Err(error) => {
+                self.problem(
+                    &join(prefix, MODE_NAME_KEY),
+                    ProblemKind::OutOfRange(error.to_string()),
+                );
+                None
+            }
+        }
     }
 
     /// The custom names of the set's `names` table, which is optional. A name that cannot be used
@@ -489,7 +530,13 @@ impl Reader {
         }
     }
 
-    fn mfd(&mut self, set: &Table, prefix: &str, lines: &mut [MfdLineSource; MFD_LINES]) {
+    fn mfd(
+        &mut self,
+        set: &Table,
+        prefix: &str,
+        kind: ProfileKind,
+        lines: &mut [MfdLineSource; MFD_LINES],
+    ) {
         let Some(mfd) = self.table(set, prefix, "mfd") else {
             return;
         };
@@ -518,14 +565,14 @@ impl Reader {
                 );
                 continue;
             };
-            if let Some(source) = self.line(table, &key) {
+            if let Some(source) = self.line(table, &key, kind) {
                 *field = source;
             }
         }
     }
 
-    /// One MFD line, `{ source = ... }`; `None` when it cannot be used.
-    fn line(&mut self, table: &Table, key: &str) -> Option<MfdLineSource> {
+    /// One MFD line of a `kind` profile, `{ source = ... }`; `None` when it cannot be used.
+    fn line(&mut self, table: &Table, key: &str, kind: ProfileKind) -> Option<MfdLineSource> {
         let raw = self.string(table, key, "source")?;
         let source = match raw {
             "text" => {
@@ -543,6 +590,7 @@ impl Reader {
             "empty" => MfdLineSource::Empty,
             "profile_name" => MfdLineSource::ProfileName,
             "last_button" => MfdLineSource::LastButton,
+            MODE_NAME_SOURCE if self.has_mode_names(kind) => MfdLineSource::ModeName,
             _ => {
                 self.problem(&join(key, "source"), ProblemKind::UnknownValue(quoted(raw)));
                 return None;
@@ -715,6 +763,7 @@ fn line_table(line: &MfdLineSource) -> String {
         MfdLineSource::Empty => "empty",
         MfdLineSource::ProfileName => "profile_name",
         MfdLineSource::LastButton => "last_button",
+        MfdLineSource::ModeName => MODE_NAME_SOURCE,
     };
     format!("{{ source = {} }}", toml_string(source))
 }
@@ -815,6 +864,9 @@ fn write_set(
     device_type: DeviceType,
 ) -> fmt::Result {
     writeln!(out, "\n[{key}]")?;
+    if let Some(name) = &settings.mode_name {
+        writeln!(out, "{MODE_NAME_KEY} = {}", toml_string(name))?;
+    }
     writeln!(out, "led_brightness = {}", settings.led_brightness.level())?;
     writeln!(out, "mfd_brightness = {}", settings.mfd_brightness.level())?;
     if device_type.has_shift() {

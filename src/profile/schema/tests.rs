@@ -131,6 +131,7 @@ fn writing_gives_the_layout_of_profiles_md() {
         "valid-x52-pro-per-mode.toml",
         "valid-x52.toml",
         "names-x52-pro-per-mode.toml",
+        "mode-names-x52-pro.toml",
     ] {
         let (profile, _) = readable(name);
         assert_eq!(
@@ -162,11 +163,10 @@ fn written_profiles_read_back_unchanged() {
         MfdLineSource::ProfileName,
     ];
     mode_3.shift = true;
-    per_mode.settings = ModeSets::PerMode(Box::new([
-        settings,
-        ModeSettings::builtin(DeviceType::X52Pro),
-        mode_3,
-    ]));
+    mode_3.mode_name = Some("\"Ä\" \\ 'x'".to_owned());
+    let mut mode_2 = ModeSettings::builtin(DeviceType::X52Pro);
+    mode_2.mfd_lines[1] = MfdLineSource::ModeName;
+    per_mode.settings = ModeSets::PerMode(Box::new([settings, mode_2, mode_3]));
     let mut x52_per_mode = Profile::builtin_default(DeviceType::X52);
     x52_per_mode.settings = x52_per_mode.settings.into_per_mode();
     for profile in [
@@ -467,6 +467,7 @@ fn the_largest_profile_stays_within_the_file_limit() {
         .map(|control| (control, widest_line.clone()))
         .collect();
     assert_eq!(settings.names.len(), 40);
+    settings.mode_name = Some(widest_line);
     profile.settings = ModeSets::PerMode(Box::new([settings.clone(), settings.clone(), settings]));
     let written = write(&profile);
     assert!(
@@ -521,17 +522,122 @@ fn a_newer_schema_is_only_listed() {
 
 #[test]
 fn an_older_schema_is_migrated_in_memory() {
-    match parse(&fixture("valid-x52-pro-v1.toml"), Schema::CURRENT) {
-        Ok(Parsed::Readable {
-            profile,
-            problems,
-            migrated_from,
-        }) => {
-            assert_eq!(migrated_from, Some(1));
-            assert_eq!(problems, []);
-            assert_eq!(*profile, readable("valid-x52-pro.toml").0);
+    for (old, version, current) in [
+        ("valid-x52-pro-v1.toml", 1, "valid-x52-pro.toml"),
+        ("valid-x52-pro-v2.toml", 2, "valid-x52-pro.toml"),
+        (
+            "names-x52-pro-per-mode-v2.toml",
+            2,
+            "names-x52-pro-per-mode.toml",
+        ),
+    ] {
+        match parse(&fixture(old), Schema::CURRENT) {
+            Ok(Parsed::Readable {
+                profile,
+                problems,
+                migrated_from,
+            }) => {
+                assert_eq!(migrated_from, Some(version), "{old}");
+                assert_eq!(problems, [], "{old}");
+                assert_eq!(*profile, readable(current).0, "{old}");
+            }
+            other => panic!("{old}: {other:?}"),
         }
-        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn mode_names_are_read_per_mode() {
+    let (profile, problems) = readable("mode-names-x52-pro.toml");
+    assert_eq!(problems, []);
+    assert_eq!(
+        Mode::ALL.map(|mode| profile.settings_for(mode).mode_name.clone()),
+        [
+            Some("Navigation".to_owned()),
+            Some("Air-to-ground".to_owned()),
+            None
+        ]
+    );
+    assert_eq!(
+        profile.settings_for(Mode::One).mfd_lines[2],
+        MfdLineSource::ModeName
+    );
+}
+
+/// The problems and the profile of `text`, whatever its version.
+fn read_text(text: &str) -> (Profile, Vec<FieldProblem>) {
+    match parse(text.as_bytes(), Schema::CURRENT) {
+        Ok(Parsed::Readable {
+            profile, problems, ..
+        }) => (*profile, problems),
+        other => panic!("{text}: {other:?}"),
+    }
+}
+
+#[test]
+fn mode_names_in_an_older_file_are_unknown() {
+    let current = String::from_utf8(fixture("mode-names-x52-pro.toml")).unwrap();
+    for version in [1, 2] {
+        let old = current.replace("schema_version = 3", &format!("schema_version = {version}"));
+        let (profile, problems) = read_text(&old);
+        assert_eq!(
+            problems,
+            [
+                problem("mode_1.name", ProblemKind::UnknownKey),
+                problem(
+                    "mode_1.mfd.lines[2].source",
+                    ProblemKind::UnknownValue("\"mode_name\"".to_owned())
+                ),
+                problem("mode_2.name", ProblemKind::UnknownKey),
+                problem(
+                    "mode_2.mfd.lines[1].source",
+                    ProblemKind::UnknownValue("\"mode_name\"".to_owned())
+                ),
+            ],
+            "version {version}"
+        );
+        for mode in Mode::ALL {
+            let settings = profile.settings_for(mode);
+            assert_eq!(settings.mode_name, None);
+            assert!(!settings.mfd_lines.contains(&MfdLineSource::ModeName));
+        }
+    }
+}
+
+#[test]
+fn a_single_profile_has_no_mode_name() {
+    let single = String::from_utf8(fixture("valid-x52-pro.toml")).unwrap();
+    let named = single
+        .replace("[settings]\n", "[settings]\nname = \"Navigation\"\n")
+        .replace("\"last_button\"", "\"mode_name\"");
+    let (profile, problems) = read_text(&named);
+    assert_eq!(
+        problems[0],
+        problem("settings.name", ProblemKind::UnknownKey)
+    );
+    assert!(
+        problems[1..]
+            .iter()
+            .all(|problem| problem.kind == ProblemKind::UnknownValue("\"mode_name\"".to_owned()))
+    );
+    assert!(problems.len() > 1, "{problems:?}");
+    assert_eq!(profile.settings_for(Mode::One).mode_name, None);
+}
+
+#[test]
+fn a_mode_name_that_cannot_be_used_is_left_out() {
+    let current = String::from_utf8(fixture("mode-names-x52-pro.toml")).unwrap();
+    for (value, reported) in [
+        ("\"17 characters lon\"", true),
+        // A tab, escaped as TOML wants it.
+        ("\"a\\tb\"", true),
+        ("7", true),
+        ("\"  \"", false),
+    ] {
+        let (profile, problems) = read_text(&current.replace("\"Navigation\"", value));
+        assert_eq!(profile.settings_for(Mode::One).mode_name, None, "{value}");
+        let expected: &[&str] = if reported { &["mode_1.name"] } else { &[] };
+        assert_eq!(keys(&problems), expected, "{value}");
     }
 }
 

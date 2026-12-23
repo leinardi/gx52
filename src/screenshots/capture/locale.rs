@@ -40,7 +40,7 @@ const NARROW: (i32, i32) = (420, 1600);
 
 /// The window sizes of the Names page, the longest one, with every group open.
 const NAMES_WIDE: (i32, i32) = (WIDE.0, 3700);
-const NAMES_NARROW: (i32, i32) = (NARROW.0, 3700);
+const NAMES_NARROW: (i32, i32) = (NARROW.0, 3900);
 
 /// The height of the preferences dialog for the help pages, which scroll in its own.
 const HELP_HEIGHT: i32 = 1300;

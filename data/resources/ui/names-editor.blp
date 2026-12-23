@@ -43,6 +43,36 @@ template $GX52NamesEditor: Adw.Bin {
           }
         }
 
+        Adw.PreferencesGroup mode_names_group {
+          title: _("Mode Names");
+
+          Adw.EntryRow mode_1_row {
+            title: _("Mode 1");
+          }
+
+          Adw.EntryRow mode_2_row {
+            title: _("Mode 2");
+          }
+
+          Adw.EntryRow mode_3_row {
+            title: _("Mode 3");
+          }
+
+          Adw.ActionRow no_mode_name_row {
+            icon-name: "dialog-information-symbolic";
+            subtitle: _("Choose “Mode name” for one of its lines");
+            activatable: true;
+            action-name: "win.show-view";
+            action-target: "'mfd'";
+
+            [suffix]
+            Image {
+              icon-name: "go-next-symbolic";
+              accessible-role: presentation;
+            }
+          }
+        }
+
         Adw.PreferencesGroup no_line_group {
           Adw.ActionRow {
             icon-name: "dialog-information-symbolic";

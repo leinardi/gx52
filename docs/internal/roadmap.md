@@ -204,11 +204,11 @@ M5, so the UI is built on the new model.
 Results on 2026-11-10:
 
 - **Schema and store:** single and per-mode profiles read and write the layout of
-  [profiles.md](../profiles.md#toml-schema-version-2), and both kinds round-trip (write, parse, equal,
-  no problems), the legacy import, export and store tests included. A fixture per new validation
-  case: an unknown `kind`, a missing mode table, the other kind's tables, an unknown line source,
-  a text line over 16 converted bytes and one without `text`. Dynamic lines are cut to 16 bytes
-  (`MfdText::fit`).
+  [profiles.md](../profiles.md#toml-schema-version-3), and both kinds round-trip (write, parse,
+  equal, no problems), the legacy import, export and store tests included. A fixture per new
+  validation case: an unknown `kind`, a missing mode table, the other kind's tables, an unknown line
+  source, a text line over 16 converted bytes and one without `text`. Dynamic lines are cut to 16
+  bytes (`MfdText::fit`).
 - **Active profile and profile order:** `active-profile-*`, `profile-order-*` and
   `run-in-background` replace `mode-profiles-*` and `show-tray`. The active id resolves as
   [profiles.md](../profiles.md#active-profile) says, falling back to the type's default for an unknown,
@@ -755,6 +755,12 @@ Through the beta channel first ([release.md](release.md#versions-and-channels)):
   prototype: [ui.md, "Names view"](ui.md#names-view) and
   [profiles.md, "Control names"](../profiles.md#control-names). Implemented on 2026-11-20, for the
   next release; not checked on a device yet.
+- **Clearer modes and mode names** ([issue #85](https://github.com/leinardi/gx52/issues/85), [issue
+  #86](https://github.com/leinardi/gx52/issues/86)): the switch for separate settings per mode in
+  the editor, and a name per mode, shown by an MFD line. Profile schema version 3. Decided on
+  2026-12-23 against the prototype: [ui.md, "Mode bar"](ui.md#mode-bar) and [profiles.md, "Mode
+  names"](../profiles.md#mode-names). Implemented on 2026-12-23, for the next release; not checked
+  on a device yet.
 - **D-Bus / CLI control** on the app's bus name.
 - **Game integration**: the MFD pages engine and the X-Plane adapter first (needs `--share=network`,
   risk R12), later adapters as in rewrite analysis section 12.3.

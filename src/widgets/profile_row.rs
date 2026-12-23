@@ -28,7 +28,8 @@ use x52::input::Mode;
 
 use crate::i18n::join_list;
 use crate::model::{ProfileObject, ProfileState};
-use crate::profile::{ProfileId, mode_text};
+use crate::profile::ProfileId;
+use crate::profile::mode_names::ModeNames;
 use crate::window::Window;
 
 /// What the row menu asks the window to do with the row's profile.
@@ -185,19 +186,26 @@ impl ProfileRow {
         item.bind_property("title", &*imp.title_label, "label")
             .sync_create()
             .build();
-        let handlers = ["title", "state", "per-mode", "active", "mode-shown"]
-            .into_iter()
-            .map(|property| {
-                item.connect_notify_local(
-                    Some(property),
-                    glib::clone!(
-                        #[weak]
-                        row,
-                        move |_, _| row.refresh()
-                    ),
-                )
-            })
-            .collect();
+        let handlers = [
+            "title",
+            "state",
+            "per-mode",
+            "active",
+            "mode-shown",
+            "mode-name",
+        ]
+        .into_iter()
+        .map(|property| {
+            item.connect_notify_local(
+                Some(property),
+                glib::clone!(
+                    #[weak]
+                    row,
+                    move |_, _| row.refresh()
+                ),
+            )
+        })
+        .collect();
         imp.handlers.replace(handlers);
         row.setup_menu_gestures();
         row.setup_drag_and_drop();
@@ -420,7 +428,7 @@ impl ProfileRow {
         } else {
             imp.drag_handle.remove_css_class("movable");
         }
-        let caption = mode_caption(item.per_mode(), item.mode_shown());
+        let caption = mode_caption(item.per_mode(), item.mode_shown(), &item.mode_names());
         imp.mode_label.set_visible(caption.is_some());
         imp.mode_label.set_label(&caption.unwrap_or_default());
         let usable = item.is_usable();
@@ -511,14 +519,14 @@ fn shown_mode(number: u32) -> Option<Mode> {
 }
 
 /// The caption below the name of a per-mode profile: the mode shown (`1`–`3`) of the active one,
-/// how many it has for another one (`0`); none for a single profile.
-fn mode_caption(per_mode: bool, mode_shown: u32) -> Option<String> {
+/// with its name in `names`, how many it has for another one (`0`); none for a single profile.
+fn mode_caption(per_mode: bool, mode_shown: u32, names: &ModeNames) -> Option<String> {
     per_mode.then(|| {
         shown_mode(mode_shown).map_or_else(
             // Translators: below a profile's name in the list: the profile has separate settings
             // for each of the three modes of the mode selector.
             || gettext("3 modes"),
-            mode_text,
+            |mode| names.caption(mode),
         )
     })
 }
@@ -536,7 +544,7 @@ fn accessible_label(item: &ProfileObject) -> String {
         if let Some(mode) = shown_mode(item.mode_shown()) {
             // Translators: read by a screen reader after a profile's name: {mode} is the mode whose
             // settings are shown, as "Mode 2".
-            parts.push(gettext("showing {mode}").replace("{mode}", &mode_text(mode)));
+            parts.push(gettext("showing {mode}").replace("{mode}", &item.mode_names().full(mode)));
         }
     }
     match item.state() {
@@ -552,23 +560,62 @@ fn accessible_label(item: &ProfileObject) -> String {
 mod tests {
     use x52::device::DeviceType;
 
-    use super::*;
-    use crate::profile::ProfileKind;
-    use crate::profile::list::{Row, RowKind};
+    use std::cell::Cell;
+    use std::rc::Rc;
 
-    fn item(kind: ProfileKind) -> ProfileObject {
-        ProfileObject::new(&Row {
+    use super::*;
+    use crate::profile::list::{Row, RowKind};
+    use crate::profile::{Profile, ProfileKind};
+
+    fn row(kind: ProfileKind, mode_names: ModeNames) -> Row {
+        Row {
             id: ProfileId::default_for(DeviceType::X52Pro),
             title: "DCS World".to_owned(),
             kind: RowKind::Usable(kind),
-        })
+            mode_names,
+        }
+    }
+
+    fn item(kind: ProfileKind) -> ProfileObject {
+        ProfileObject::new(&row(kind, ModeNames::default()))
+    }
+
+    /// The names of a profile whose mode 2 is called `name`.
+    fn mode_2_named(name: &str) -> ModeNames {
+        let mut sets = Profile::builtin_default(DeviceType::X52Pro)
+            .settings
+            .into_per_mode();
+        sets.for_mode_mut(Mode::Two).mode_name = Some(name.to_owned());
+        ModeNames::of(&sets)
     }
 
     #[test]
     fn only_a_per_mode_profile_has_a_caption() {
-        assert_eq!(mode_caption(false, 0), None);
-        assert_eq!(mode_caption(true, 0).as_deref(), Some("3 modes"));
-        assert_eq!(mode_caption(true, 2).as_deref(), Some("Mode 2"));
+        let caption = |per_mode, mode| mode_caption(per_mode, mode, &mode_2_named("Air-to-ground"));
+        assert_eq!(caption(false, 0), None);
+        assert_eq!(caption(true, 0).as_deref(), Some("3 modes"));
+        assert_eq!(caption(true, 1).as_deref(), Some("Mode 1"));
+        assert_eq!(caption(true, 2).as_deref(), Some("2 · Air-to-ground"));
+    }
+
+    #[test]
+    fn renaming_the_mode_shown_is_told_to_the_row() {
+        let object = item(ProfileKind::PerMode);
+        object.show_active(true, Mode::Two);
+        let told = Rc::new(Cell::new(0));
+        object.connect_mode_name_notify({
+            let told = told.clone();
+            move |_| told.set(told.get() + 1)
+        });
+        object.update(&row(ProfileKind::PerMode, mode_2_named("Landing")));
+        object.show_active(true, Mode::Two);
+        assert_eq!((told.get(), object.mode_name().as_str()), (1, "Landing"));
+        assert_eq!(
+            accessible_label(&object),
+            "DCS World, active, separate settings for each mode, showing Mode 2 · Landing"
+        );
+        object.show_active(false, Mode::Two);
+        assert_eq!((told.get(), object.mode_name().as_str()), (2, ""));
     }
 
     #[test]

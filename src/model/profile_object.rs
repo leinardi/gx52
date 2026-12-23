@@ -18,9 +18,11 @@
 use std::cell::{Cell, RefCell};
 
 use gtk::glib;
+use gtk::subclass::prelude::*;
 use x52::input::Mode;
 
 use crate::profile::list::{Row, RowKind};
+use crate::profile::mode_names::ModeNames;
 use crate::profile::{ProfileId, ProfileKind};
 
 /// What a profile of the list can do.
@@ -38,6 +40,7 @@ pub enum ProfileState {
 
 mod imp {
     use super::{Cell, ProfileState, RefCell, glib};
+    use crate::profile::mode_names::ModeNames;
     use gtk::prelude::*;
     use gtk::subclass::prelude::*;
 
@@ -66,6 +69,11 @@ mod imp {
         /// profile is active; `0` otherwise.
         #[property(get, set, maximum = 3)]
         pub(super) mode_shown: Cell<u32>,
+        /// The name of the mode in `mode-shown`; empty when it has none, or no mode is shown.
+        #[property(get, set)]
+        pub(super) mode_name: RefCell<String>,
+        /// The names of the modes.
+        pub(super) mode_names: RefCell<ModeNames>,
     }
 
     #[glib::object_subclass]
@@ -98,11 +106,13 @@ impl ProfileObject {
         ProfileId::parse(&self.id())
     }
 
-    /// Takes the values of `row`, a row of the same profile; notifies only what changed.
+    /// Takes the values of `row`, a row of the same profile; notifies only what changed. The name
+    /// of the mode shown follows with the next [`Self::show_active`].
     pub(crate) fn update(&self, row: &Row) {
         if self.title() != row.title {
             self.set_title(row.title.as_str());
         }
+        self.imp().mode_names.replace(row.mode_names.clone());
         let (state, per_mode) = match row.kind {
             RowKind::Usable(kind) => (ProfileState::Usable, kind == ProfileKind::PerMode),
             RowKind::Newer => (ProfileState::Newer, false),
@@ -122,14 +132,25 @@ impl ProfileObject {
         if self.active() != active {
             self.set_active(active);
         }
-        let mode_shown = if active && self.per_mode() {
-            mode_number(mode)
+        let shown = active && self.per_mode();
+        let name = if shown {
+            let names = self.imp().mode_names.borrow();
+            names.get(mode).unwrap_or_default().to_owned()
         } else {
-            0
+            String::new()
         };
+        if self.mode_name() != name {
+            self.set_mode_name(name);
+        }
+        let mode_shown = if shown { mode_number(mode) } else { 0 };
         if self.mode_shown() != mode_shown {
             self.set_mode_shown(mode_shown);
         }
+    }
+
+    /// The names of the modes.
+    pub(crate) fn mode_names(&self) -> ModeNames {
+        self.imp().mode_names.borrow().clone()
     }
 
     /// Whether it can be made active and edited.

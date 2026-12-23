@@ -18,6 +18,7 @@
 
 use x52::device::DeviceType;
 
+use super::mode_names::ModeNames;
 use super::store::{Entry, ProfileStore};
 use super::{ProfileId, ProfileKind, order};
 
@@ -41,6 +42,8 @@ pub(crate) struct Row {
     pub(crate) title: String,
     /// What the row stands for.
     pub(crate) kind: RowKind,
+    /// The names of its modes; none for a single profile or a file that failed to load.
+    pub(crate) mode_names: ModeNames,
 }
 
 /// `device_type`'s rows: the usable profiles in the order of the setting's `entries` (the
@@ -58,6 +61,7 @@ pub(crate) fn rows(
             Some(Row {
                 title: loaded.profile.name.clone(),
                 kind: RowKind::Usable(loaded.profile.kind()),
+                mode_names: ModeNames::of(&loaded.profile.settings),
                 id,
             })
         })
@@ -77,6 +81,7 @@ pub(crate) fn rows(
                     id: id.clone(),
                     title: entry.name().map_or_else(|| id.file_name(), str::to_owned),
                     kind,
+                    mode_names: ModeNames::default(),
                 })
             }),
     );

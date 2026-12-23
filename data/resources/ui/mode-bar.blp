@@ -11,27 +11,46 @@ template $GX52ModeBar: Box {
     }
   }
 
-  Adw.ToggleGroup toggles {
-    homogeneous: true;
-    can-shrink: true;
+  Box modes_box {
+    spacing: 6;
 
-    accessibility {
-      label: _("Mode to show and edit");
+    Adw.ToggleGroup toggles {
+      hexpand: true;
+      homogeneous: true;
+      can-shrink: true;
+
+      accessibility {
+        label: _("Mode to show and edit");
+      }
+
+      Adw.Toggle {
+        name: "1";
+        label: _("Mode 1");
+      }
+
+      Adw.Toggle {
+        name: "2";
+        label: _("Mode 2");
+      }
+
+      Adw.Toggle {
+        name: "3";
+        label: _("Mode 3");
+      }
     }
 
-    Adw.Toggle {
-      name: "1";
-      label: _("Mode 1");
-    }
+    Button name_button {
+      icon-name: "document-edit-symbolic";
+      tooltip-text: _("Name Modes");
+      valign: center;
 
-    Adw.Toggle {
-      name: "2";
-      label: _("Mode 2");
-    }
+      accessibility {
+        label: _("Name Modes");
+      }
 
-    Adw.Toggle {
-      name: "3";
-      label: _("Mode 3");
+      styles [
+        "flat",
+      ]
     }
   }
 }

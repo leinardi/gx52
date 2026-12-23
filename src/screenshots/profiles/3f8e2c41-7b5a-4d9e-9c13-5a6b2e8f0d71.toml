@@ -1,4 +1,4 @@
-schema_version = 2
+schema_version = 3
 device_type = "x52-pro"
 name = "Combat Flight"
 kind = "per_mode"
@@ -17,6 +17,7 @@ source = { iana = "Asia/Tokyo" }
 use_24h = true
 
 [mode_1]
+name = "Air-to-air"
 led_brightness = 112
 mfd_brightness = 96
 shift = false
@@ -38,7 +39,7 @@ i = "red"
 [mode_1.mfd]
 lines = [
   { source = "text", text = "MASTER ARM ON" },
-  { source = "text", text = "WPN AIM-120C" },
+  { source = "mode_name" },
   { source = "last_button" },
 ]
 
@@ -52,6 +53,7 @@ throttle_hat_left = "Gear"
 pov_1_up = "Pips: SYS"
 
 [mode_2]
+name = "Navigation"
 led_brightness = 96
 mfd_brightness = 96
 shift = false
@@ -72,12 +74,13 @@ i = "green"
 
 [mode_2.mfd]
 lines = [
-  { source = "text", text = "NAV MODE" },
   { source = "text", text = "WPT 3 BULLSEYE" },
+  { source = "mode_name" },
   { source = "profile_name" },
 ]
 
 [mode_3]
+name = "Landing"
 led_brightness = 80
 mfd_brightness = 96
 shift = false
@@ -98,7 +101,7 @@ i = "amber"
 
 [mode_3.mfd]
 lines = [
-  { source = "text", text = "LANDING" },
   { source = "text", text = "GEAR DOWN" },
+  { source = "text", text = "FLAPS FULL" },
   { source = "profile_name" },
 ]

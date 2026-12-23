@@ -321,6 +321,7 @@ fn menu(model: &TrayModel) -> Vec<MenuItem<Gx52Tray>> {
 mod tests {
     use super::*;
     use crate::profile::ProfileKind;
+    use crate::profile::mode_names::ModeNames;
 
     fn id(text: &str) -> ProfileId {
         ProfileId::parse(text).expect("a valid id")
@@ -501,6 +502,7 @@ mod tests {
             id: id(id_text),
             title: title.to_owned(),
             kind,
+            mode_names: ModeNames::default(),
         }
     }
 

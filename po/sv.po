@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:18+0100\n"
+"POT-Creation-Date: 2026-12-23 16:42+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Swedish\n"
@@ -202,17 +202,24 @@ msgstr "Separata inställningar för varje läge"
 msgid "Mode to show and edit"
 msgstr "Läge att visa och redigera"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 1"
 msgstr "Läge 1"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 2"
 msgstr "Läge 2"
 
-#: data/resources/ui/mode-bar.blp src/device/names.rs src/profile/mod.rs
+#: data/resources/ui/mode-bar.blp data/resources/ui/names-editor.blp
+#: src/device/names.rs src/profile/mod.rs
 msgid "Mode 3"
 msgstr "Läge 3"
+
+#: data/resources/ui/mode-bar.blp
+msgid "Name Modes"
+msgstr "Namnge lägena"
 
 #: data/resources/ui/names-editor.blp
 msgid ""
@@ -221,6 +228,14 @@ msgid ""
 msgstr ""
 "När ett namn redigeras visar skärmen reglaget som om det hölls nedtryckt. "
 "Inget skickas till enheten."
+
+#: data/resources/ui/names-editor.blp
+msgid "Mode Names"
+msgstr "Lägenas namn"
+
+#: data/resources/ui/names-editor.blp
+msgid "Choose “Mode name” for one of its lines"
+msgstr "Välj ”Lägesnamn” för en av dess rader"
 
 #: data/resources/ui/names-editor.blp
 msgid "Names Aren’t Shown on the MFD"
@@ -687,6 +702,10 @@ msgstr ""
 msgid "Apply HOTAS profiles when you log in"
 msgstr "Tillämpa HOTAS-profiler när du loggar in"
 
+#: src/application/editing.rs
+msgid "Mode name shown in every mode"
+msgstr "Lägesnamnet visas i alla lägen"
+
 #. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
 #: src/application/editing.rs
 msgid "Names copied from mode {mode}"
@@ -1104,11 +1123,11 @@ msgstr "Ansluten · Väljaren på {mode}"
 msgid "{device} · {state}"
 msgstr "{device} · {state}"
 
-#. Translators: {device} is the joystick's name, {mode} the position of the mode
-#. selector, 1, 2 or 3, and {profile} the active profile's name.
+#. Translators: {device} is the joystick's name, {mode} the mode shown, by the name
+#. the user gave it or as "Mode 2", and {profile} the active profile's name.
 #: src/device/status.rs
-msgid "{device} · Mode {mode} · {profile}"
-msgstr "{device} · Läge {mode} · {profile}"
+msgid "{device} · {mode} · {profile}"
+msgstr "{device} · {mode} · {profile}"
 
 #. Translators: {device} is the joystick's name, {profile} the active profile's
 #. name.
@@ -1275,6 +1294,12 @@ msgstr "Egen text"
 msgid "Last button"
 msgstr "Senaste knappen"
 
+#. Translators: the choice that shows on an MFD line the name the user gave the mode, as
+#. "Navigation".
+#: src/profile/mfd.rs
+msgid "Mode name"
+msgstr "Lägesnamn"
+
 #. Translators: the choice that leaves an MFD line blank.
 #: src/profile/mfd.rs
 msgid "Empty"
@@ -1314,6 +1339,43 @@ msgid ""
 "Simulated MFD: {indicators}; {lines}; clock {number} {time}, date {date}"
 msgstr ""
 "Simulerad MFD: {indicators}; {lines}; klocka {number} {time}, datum {date}"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/profile/mode_names.rs
+msgid "_Copy Names From Mode {mode}"
+msgstr "_Kopiera namn från läge {mode}"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3,
+#. and {name} the name the user gave it, as "Navigation".
+#: src/profile/mode_names.rs
+msgid "_Copy Names From Mode {mode} · {name}"
+msgstr "_Kopiera namn från läge {mode} · {name}"
+
+#. Translators: {profile} is a profile's name and {name} the name the user gave mode
+#. 1, as "Navigation".
+#: src/profile/mode_names.rs
+msgid ""
+"“{profile}” will use the settings of mode 1, “{name}”, in every mode. The "
+"settings of modes 2 and 3 and all mode names will be removed."
+msgstr ""
+"”{profile}” använder inställningarna för läge 1, ”{name}”, i alla lägen. "
+"Inställningarna för läge 2 och 3 och alla lägesnamn tas bort."
+
+#: src/profile/mode_names.rs
+msgid ""
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed, with their names."
+msgstr ""
+"”{name}” använder inställningarna för läge 1 i alla lägen. Inställningarna "
+"för läge 2 och 3 tas bort, med sina namn."
+
+#: src/profile/mode_names.rs
+msgid ""
+"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
+"and 3 will be removed."
+msgstr ""
+"”{name}” använder inställningarna för läge 1 i alla lägen. Inställningarna "
+"för läge 2 och 3 tas bort."
 
 #. Translators: the name of the built-in profile.
 #: src/profile/name.rs
@@ -1567,6 +1629,15 @@ msgstr "Rad {number}"
 msgid "Line {number} text"
 msgstr "Text på rad {number}"
 
+#: src/widgets/mfd_editor.rs
+msgid "Show the Mode Name in Every Mode"
+msgstr "Visa lägesnamnet i alla lägen"
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/mfd_editor.rs
+msgid "Name of mode {mode} (optional)"
+msgstr "Namn på läge {mode} (valfritt)"
+
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Dessa tecken finns inte på MFD:n och visas som sina ersättningar"
@@ -1593,14 +1664,25 @@ msgstr "Visar läge {mode} tills väljaren flyttas"
 msgid "Copied to clipboard"
 msgstr "Kopierat till urklipp"
 
+#: src/widgets/names_editor.rs
+msgid "Optional, for example the game you use the mode for."
+msgstr "Valfritt, till exempel spelet du använder läget för."
+
+#. Translators: {line} is the number of an MFD line and {mode} the number of a mode
+#. of the mode selector, both 1 to 3.
+#: src/widgets/names_editor.rs
+msgid "Shown on MFD line {line} in mode {mode}."
+msgstr "Visas på MFD-rad {line} i läge {mode}."
+
+#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#: src/widgets/names_editor.rs
+msgid "The MFD doesn’t show the mode name in mode {mode}"
+msgstr "MFD:n visar inte lägesnamnet i läge {mode}"
+
 #. Translators: {name} is the built-in name of a control, such as "E".
 #: src/widgets/names_editor.rs
 msgid "Reset to “{name}”"
 msgstr "Återställ till ”{name}”"
-
-#: src/widgets/names_editor.rs
-msgid "_Copy Names From Mode {mode}"
-msgstr "_Kopiera namn från läge {mode}"
 
 #: src/widgets/names_editor.rs
 msgid "C_lear All Names"
@@ -1778,14 +1860,6 @@ msgstr "GX52-profiler"
 #: src/window.rs
 msgid "Use the Same Settings in Every Mode?"
 msgstr "Använd samma inställningar i alla lägen?"
-
-#: src/window.rs
-msgid ""
-"“{name}” will use mode 1’s settings in every mode. The settings of modes 2 "
-"and 3 will be removed."
-msgstr ""
-"”{name}” använder inställningarna för läge 1 i alla lägen. Inställningarna "
-"för läge 2 och 3 tas bort."
 
 #: src/window.rs
 msgid "_Use Mode 1’s Settings"
