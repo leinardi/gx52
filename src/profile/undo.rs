@@ -16,6 +16,8 @@
 //! The Undo of a change to all the mode settings of a profile at once (docs/internal/ui.md,
 //! "Mode bar").
 
+use x52::input::Mode;
+
 use super::{ModeSets, ProfileId};
 
 /// A change of every mode setting of one profile that can be undone while nothing has edited them
@@ -54,6 +56,15 @@ impl SettingsUndo {
         &self.after
     }
 
+    /// Whether the change left the control names alone, in the same sets of mode settings: an Undo
+    /// of names still fits then.
+    pub(crate) fn keeps_control_names(&self) -> bool {
+        self.before.kind() == self.after.kind()
+            && Mode::ALL
+                .into_iter()
+                .all(|mode| self.before.for_mode(mode).names == self.after.for_mode(mode).names)
+    }
+
     /// Whether the change can still be undone: `shown` is its profile, whose settings `current`
     /// are still the ones it made.
     pub(crate) fn is_current(&self, shown: &ProfileId, current: &ModeSets) -> bool {
@@ -69,10 +80,10 @@ impl SettingsUndo {
 #[cfg(test)]
 mod tests {
     use x52::device::DeviceType;
-    use x52::input::Mode;
+    use x52::input::{Button, Input};
 
     use super::*;
-    use crate::profile::{Profile, ProfileKind};
+    use crate::profile::{MfdLineSource, Profile, ProfileKind};
 
     /// A profile just made per-mode, with the Undo of that.
     fn turned_on() -> (Profile, SettingsUndo) {
@@ -108,6 +119,24 @@ mod tests {
         let (profile, undo) = turned_on();
         let single = profile.settings.into_single();
         assert!(!undo.is_current(undo.profile(), &single));
+    }
+
+    #[test]
+    fn only_a_change_of_the_lines_keeps_the_control_names() {
+        let (profile, turned_on) = turned_on();
+        assert!(!turned_on.keeps_control_names(), "the sets are new ones");
+        let sets = profile.settings;
+        let id = turned_on.profile().clone();
+
+        let mut lines = sets.clone();
+        lines.for_mode_mut(Mode::Two).mfd_lines[0] = MfdLineSource::ModeName;
+        assert!(SettingsUndo::new(id.clone(), sets.clone(), lines).keeps_control_names());
+
+        let mut names = sets.clone();
+        let input = Input::Button(Button::Fire);
+        let set = &mut names.for_mode_mut(Mode::Two).names;
+        set.insert(input, "Guns".to_owned());
+        assert!(!SettingsUndo::new(id, sets, names).keeps_control_names());
     }
 
     #[test]

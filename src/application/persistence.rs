@@ -785,9 +785,11 @@ impl Application {
             self.update_windows();
             return None;
         };
-        // The sets are made again: an Undo of names never restores into one.
-        self.imp().name_generations.borrow_mut().bump_profile(id);
-        self.expire_names_undo();
+        if !undo.keeps_control_names() {
+            // The sets are made again: an Undo of names never restores into one.
+            self.imp().name_generations.borrow_mut().bump_profile(id);
+            self.expire_names_undo();
+        }
         let active = self
             .shown_device_type()
             .and_then(|device_type| self.active_profile_id(device_type));
