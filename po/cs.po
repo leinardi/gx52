@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 19:09+0100\n"
+"POT-Creation-Date: 2026-12-23 21:12+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Czech\n"
@@ -1627,15 +1627,6 @@ msgstr "Řádek {number}"
 msgid "Line {number} text"
 msgstr "Text řádku {number}"
 
-#: src/widgets/mfd_editor.rs
-msgid "Show the Mode Name in Every Mode"
-msgstr "Zobrazit název režimu ve všech režimech"
-
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-#: src/widgets/mfd_editor.rs
-msgid "Name of mode {mode} (optional)"
-msgstr "Název režimu {mode} (volitelný)"
-
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Tyto znaky MFD nezobrazuje; místo nich se zobrazí náhradní znaky"
@@ -1653,10 +1644,11 @@ msgstr "Úprava režimu {mode} · Přepínač není dostupný"
 msgid "Follows the mode selector"
 msgstr "Řídí se přepínačem režimů"
 
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#. Translators: {mode} is the number of the mode shown and {selector} the number of the
+#. mode the selector on the joystick is at, both 1 to 3.
 #: src/widgets/mode_bar.rs
-msgid "Showing mode {mode} until the selector moves"
-msgstr "Režim {mode} se zobrazuje, dokud se přepínač nepohne"
+msgid "Previewing mode {mode} · Selector at mode {selector}"
+msgstr "Náhled režimu {mode} · Přepínač na režimu {selector}"
 
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"

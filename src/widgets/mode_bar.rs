@@ -23,10 +23,11 @@ use gettextrs::gettext;
 use gtk::glib;
 use x52::input::Mode;
 
+use crate::i18n::fill;
+use crate::profile::ProfileKind;
 use crate::profile::editor::EditorState;
 use crate::profile::mfd::mode_number;
 use crate::profile::mode_names::ModeNames;
-use crate::profile::{ProfileKind, mode_index};
 use crate::widgets::RowAction;
 use crate::window::Window;
 
@@ -42,19 +43,28 @@ const fn toggle_name(mode: Mode) -> &'static str {
 /// What the switch row says below its title: which mode's settings are shown and why, for the
 /// mode selector at `selector` (`None` while its position is not known).
 fn subtitle(kind: ProfileKind, mode: Mode, selector: Option<Mode>) -> String {
-    let text = match (kind, selector) {
+    match (kind, selector) {
         (ProfileKind::Single, _) => {
             gettext("Same settings in every mode; the selector has no effect")
         }
-        // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-        (ProfileKind::PerMode, None) => gettext("Editing mode {mode} · Selector unavailable"),
+        (ProfileKind::PerMode, None) => fill(
+            // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+            &gettext("Editing mode {mode} · Selector unavailable"),
+            &[("mode", &mode_number(mode))],
+        ),
         (ProfileKind::PerMode, Some(selector)) if selector == mode => {
             gettext("Follows the mode selector")
         }
-        // Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-        (ProfileKind::PerMode, Some(_)) => gettext("Showing mode {mode} until the selector moves"),
-    };
-    text.replace("{mode}", &(mode_index(mode) + 1).to_string())
+        (ProfileKind::PerMode, Some(selector)) => fill(
+            // Translators: {mode} is the number of the mode shown and {selector} the number of the
+            // mode the selector on the joystick is at, both 1 to 3.
+            &gettext("Previewing mode {mode} · Selector at mode {selector}"),
+            &[
+                ("mode", &mode_number(mode)),
+                ("selector", &mode_number(selector)),
+            ],
+        ),
+    }
 }
 
 /// Whether the switch is on: the profile is per-mode, and no dialog asks to end that.
@@ -358,14 +368,14 @@ mod tests {
     }
 
     #[test]
-    fn the_selectors_mode_follows_it_and_another_waits_for_it() {
+    fn another_mode_than_the_selectors_is_a_preview() {
         assert_eq!(
             subtitle(ProfileKind::PerMode, Mode::Two, Some(Mode::Two)),
             "Follows the mode selector"
         );
         assert_eq!(
             subtitle(ProfileKind::PerMode, Mode::Three, Some(Mode::Two)),
-            "Showing mode 3 until the selector moves"
+            "Previewing mode 3 · Selector at mode 2"
         );
     }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 19:09+0100\n"
+"POT-Creation-Date: 2026-12-23 21:12+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Ukrainian\n"
@@ -1631,15 +1631,6 @@ msgstr "Рядок {number}"
 msgid "Line {number} text"
 msgstr "Текст рядка {number}"
 
-#: src/widgets/mfd_editor.rs
-msgid "Show the Mode Name in Every Mode"
-msgstr "Показувати назву режиму в усіх режимах"
-
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-#: src/widgets/mfd_editor.rs
-msgid "Name of mode {mode} (optional)"
-msgstr "Назва режиму {mode} (необов’язково)"
-
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr "Цих символів немає на MFD, замість них показано заміни"
@@ -1657,10 +1648,11 @@ msgstr "Редагується режим {mode} · Перемикач недо�
 msgid "Follows the mode selector"
 msgstr "Відповідає перемикачу режимів"
 
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#. Translators: {mode} is the number of the mode shown and {selector} the number of the
+#. mode the selector on the joystick is at, both 1 to 3.
 #: src/widgets/mode_bar.rs
-msgid "Showing mode {mode} until the selector moves"
-msgstr "Режим {mode} показано, доки перемикач не зрушать"
+msgid "Previewing mode {mode} · Selector at mode {selector}"
+msgstr "Перегляд режиму {mode} · Перемикач на режимі {selector}"
 
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"

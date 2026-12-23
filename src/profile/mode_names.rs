@@ -22,8 +22,7 @@ use x52::input::Mode;
 
 use super::mfd::{DraftKey, LineSource, SettingsSet, TextDrafts, mode_number, switch_source};
 use super::{
-    MFD_LINES, MfdLineSource, ModeSets, ModeSettings, Profile, ProfileId, ProfileKind, mode_index,
-    mode_text,
+    MfdLineSource, ModeSets, ModeSettings, Profile, ProfileId, ProfileKind, mode_index, mode_text,
 };
 use crate::i18n::fill;
 
@@ -135,13 +134,23 @@ pub(crate) fn name_line(settings: &ModeSettings) -> Option<usize> {
         .position(|line| *line == MfdLineSource::ModeName)
 }
 
-/// For each MFD line, whether it shows the mode's name in every mode of `sets`.
-pub(crate) fn lines_everywhere(sets: &ModeSets) -> [bool; MFD_LINES] {
-    std::array::from_fn(|line| {
-        Mode::ALL
+/// Whether MFD line `line` shows something else than the mode's name in a mode of the per-mode
+/// `sets` other than `shown`.
+pub(crate) fn others_lack_it(sets: &ModeSets, shown: Mode, line: usize) -> bool {
+    sets.kind() == ProfileKind::PerMode
+        && Mode::ALL
             .into_iter()
-            .all(|mode| sets.for_mode(mode).mfd_lines[line] == MfdLineSource::ModeName)
-    })
+            .filter(|mode| *mode != shown)
+            .any(|mode| lacks_it(sets, mode, line))
+}
+
+/// Whether MFD line `line` shows something else than the mode's name in `mode`; no line past the
+/// last one does.
+fn lacks_it(sets: &ModeSets, mode: Mode, line: usize) -> bool {
+    sets.for_mode(mode)
+        .mfd_lines
+        .get(line)
+        .is_some_and(|source| *source != MfdLineSource::ModeName)
 }
 
 /// The settings of the per-mode `profile` with MFD line `line` showing the mode's name in every
@@ -153,7 +162,9 @@ pub(crate) fn show_everywhere(
     line: usize,
     drafts: &mut TextDrafts,
 ) -> Option<ModeSets> {
-    if sets.kind() == ProfileKind::Single || *lines_everywhere(sets).get(line)? {
+    let needed = sets.kind() == ProfileKind::PerMode
+        && Mode::ALL.into_iter().any(|mode| lacks_it(sets, mode, line));
+    if !needed {
         return None;
     }
     let mut changed = sets.clone();

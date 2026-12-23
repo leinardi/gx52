@@ -72,7 +72,6 @@ impl Application {
             mode,
             selector: self.selector_mode(),
             mode_names: ModeNames::of(&profile.settings),
-            mode_name_everywhere: mode_names::lines_everywhere(&profile.settings),
             settings: profile.settings_for(mode).clone(),
             clocks: ProfileClocks::of(&profile),
         })
@@ -111,8 +110,14 @@ impl Application {
     /// Makes MFD line `line` (from `0`) show `source` in the mode shown. A custom text line
     /// switched to another source keeps its text for the session, and gets it back when it
     /// switches to custom text again in the same profile, set and line.
+    ///
+    /// The mode's name is meant for every mode: a line switched to it shows it in all of them,
+    /// with a toast to undo that when another mode's line changed too.
     pub(crate) fn set_mfd_source(&self, line: usize, source: LineSource) {
         if line >= MFD_LINES {
+            return;
+        }
+        if source == LineSource::ModeName && self.show_mode_name_everywhere(line) {
             return;
         }
         self.edit_shown(|target, settings| {
@@ -123,15 +128,22 @@ impl Application {
     }
 
     /// Makes MFD line `line` (from `0`) show the mode's name in every mode of the profile shown,
-    /// with a toast to undo it. The custom text a line had is kept, as by
-    /// [`Self::set_mfd_source`].
-    pub(crate) fn show_mode_name_everywhere(&self, line: usize) {
+    /// with a toast to undo it; `false`, with nothing changed, when no mode but the one shown
+    /// needs it. The custom text a line had is kept, as by [`Self::set_mfd_source`].
+    fn show_mode_name_everywhere(&self, line: usize) -> bool {
         let shown = self
             .shown_device_type()
             .and_then(|device_type| self.active_profile_id(device_type));
         let Some(id) = shown else {
-            return;
+            return false;
         };
+        let mode = self.shown_mode();
+        let needed = self
+            .profile(&id)
+            .is_some_and(|profile| mode_names::others_lack_it(&profile.settings, mode, line));
+        if !needed {
+            return false;
+        }
         let undo = self.replace_settings(&id, |current| {
             let mut drafts = self.imp().text_drafts.borrow_mut();
             mode_names::show_everywhere(&id, current, line, &mut drafts)
@@ -139,6 +151,7 @@ impl Application {
         if let Some(undo) = undo {
             self.toast_settings_undo(undo, &gettext("Mode name shown in every mode"));
         }
+        true
     }
 
     /// Sets the name of `mode` in the per-mode profile shown to `text`; a blank text removes it.

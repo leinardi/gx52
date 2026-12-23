@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 19:09+0100\n"
+"POT-Creation-Date: 2026-12-23 21:12+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: French\n"
@@ -1637,15 +1637,6 @@ msgstr "Ligne {number}"
 msgid "Line {number} text"
 msgstr "Texte de la ligne {number}"
 
-#: src/widgets/mfd_editor.rs
-msgid "Show the Mode Name in Every Mode"
-msgstr "Afficher le nom du mode dans tous les modes"
-
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
-#: src/widgets/mfd_editor.rs
-msgid "Name of mode {mode} (optional)"
-msgstr "Nom du mode {mode} (facultatif)"
-
 #: src/widgets/mfd_entry.rs
 msgid "These characters are not on the MFD and are shown as their replacement"
 msgstr ""
@@ -1665,10 +1656,11 @@ msgstr "Modification du mode {mode} · Sélecteur indisponible"
 msgid "Follows the mode selector"
 msgstr "Suit le sélecteur de mode"
 
-#. Translators: {mode} is the number of a mode of the mode selector, 1 to 3.
+#. Translators: {mode} is the number of the mode shown and {selector} the number of the
+#. mode the selector on the joystick is at, both 1 to 3.
 #: src/widgets/mode_bar.rs
-msgid "Showing mode {mode} until the selector moves"
-msgstr "Affiche le mode {mode} jusqu’à ce que le sélecteur bouge"
+msgid "Previewing mode {mode} · Selector at mode {selector}"
+msgstr "Aperçu du mode {mode} · Sélecteur sur le mode {selector}"
 
 #: src/widgets/mod.rs src/widgets/udev_guide.rs src/window.rs
 msgid "Copied to clipboard"
