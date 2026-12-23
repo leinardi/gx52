@@ -242,27 +242,52 @@ fn a_newer_schema_is_listed_read_only() {
 
 #[test]
 fn an_older_schema_is_migrated_and_backed_up_on_save() {
-    let original = fixture("valid-x52-pro-v1.toml");
-    let dir = dir_with([(&file_name(ID), &original)]);
+    for (name, from) in [("valid-x52-pro-v1.toml", 1), ("valid-x52-pro-v2.toml", 2)] {
+        let original = fixture(name);
+        let dir = dir_with([(&file_name(ID), &original)]);
+        let (mut store, _) = load_untouched(&dir, Schema::CURRENT);
+        assert_eq!(
+            store.loaded(&id(ID)).unwrap().origin,
+            Origin::Migrated { from }
+        );
+
+        save(&mut store, &id(ID)).unwrap();
+        let saved = fs::read_to_string(dir.path().join(file_name(ID))).unwrap();
+        assert!(saved.starts_with("schema_version = 3\n"), "{saved}");
+        let backup = dir.path().join(format!("{ID}.toml.schema-{from}.bak"));
+        assert_eq!(fs::read(backup).unwrap(), original, "byte for byte");
+        assert_eq!(store.loaded(&id(ID)).unwrap().origin, Origin::File);
+
+        // The file is current now: a second save writes no backup.
+        let before = snapshot(dir.path());
+        save(&mut store, &id(ID)).unwrap();
+        assert_eq!(
+            snapshot(dir.path()).keys().collect::<Vec<_>>(),
+            before.keys().collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
+fn a_failed_backup_leaves_the_original_and_is_reported() {
+    // The file name is as long as a file system takes, so the longer one of its backup is not.
+    let long = "a".repeat(255 - ".toml".len());
+    let original = fixture("valid-x52-pro-v2.toml");
+    let dir = dir_with([(&file_name(&long), &original)]);
     let (mut store, _) = load_untouched(&dir, Schema::CURRENT);
-    assert_eq!(
-        store.loaded(&id(ID)).unwrap().origin,
-        Origin::Migrated { from: 1 }
-    );
-
-    save(&mut store, &id(ID)).unwrap();
-    let saved = fs::read_to_string(dir.path().join(file_name(ID))).unwrap();
-    assert!(saved.starts_with("schema_version = 2\n"), "{saved}");
-    let backup = dir.path().join(format!("{ID}.toml.schema-1.bak"));
-    assert_eq!(fs::read(backup).unwrap(), original);
-    assert_eq!(store.loaded(&id(ID)).unwrap().origin, Origin::File);
-
-    // The file is current now: a second save writes no backup.
+    store
+        .edit(&id(&long), |profile| profile.name = "Edited".to_owned())
+        .unwrap();
     let before = snapshot(dir.path());
-    save(&mut store, &id(ID)).unwrap();
+    assert!(matches!(
+        save(&mut store, &id(&long)),
+        Err(StoreError::Io { .. })
+    ));
+    assert_eq!(snapshot(dir.path()), before);
     assert_eq!(
-        snapshot(dir.path()).keys().collect::<Vec<_>>(),
-        before.keys().collect::<Vec<_>>()
+        store.loaded(&id(&long)).unwrap().origin,
+        Origin::Migrated { from: 2 },
+        "the next save tries the backup again"
     );
 }
 

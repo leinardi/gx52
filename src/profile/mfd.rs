@@ -88,18 +88,46 @@ pub(crate) enum LineSource {
     ProfileName,
     /// The button being held.
     LastButton,
+    /// The mode's name; per-mode profiles only.
+    ModeName,
     /// Nothing.
     Empty,
 }
 
 impl LineSource {
-    /// Every source, in the order the combo row lists them.
-    pub(crate) const ALL: [Self; 4] = [
-        Self::CustomText,
-        Self::ProfileName,
-        Self::LastButton,
-        Self::Empty,
-    ];
+    /// The sources a line of a `kind` profile can have, in the order the combo row lists them. The
+    /// row's labels, its selection and what it picks all come from this list.
+    pub(crate) const fn for_kind(kind: ProfileKind) -> &'static [Self] {
+        match kind {
+            ProfileKind::Single => &[
+                Self::CustomText,
+                Self::ProfileName,
+                Self::LastButton,
+                Self::Empty,
+            ],
+            ProfileKind::PerMode => &[
+                Self::CustomText,
+                Self::ProfileName,
+                Self::LastButton,
+                Self::ModeName,
+                Self::Empty,
+            ],
+        }
+    }
+
+    /// The position of this source in [`Self::for_kind`]; `None` when `kind` does not have it.
+    pub(crate) fn position(self, kind: ProfileKind) -> Option<u32> {
+        let index = Self::for_kind(kind)
+            .iter()
+            .position(|source| *source == self)?;
+        u32::try_from(index).ok()
+    }
+
+    /// The source at `position` of [`Self::for_kind`].
+    pub(crate) fn at(kind: ProfileKind, position: u32) -> Option<Self> {
+        let index = usize::try_from(position).ok()?;
+        Self::for_kind(kind).get(index).copied()
+    }
 
     /// The name shown, translated.
     pub(crate) fn label(self) -> String {
@@ -107,6 +135,9 @@ impl LineSource {
             Self::CustomText => gettext("Custom text"),
             Self::ProfileName => gettext("Profile name"),
             Self::LastButton => gettext("Last button"),
+            // Translators: the choice that shows on an MFD line the name the user gave the mode, as
+            // "Navigation".
+            Self::ModeName => gettext("Mode name"),
             // Translators: the choice that leaves an MFD line blank.
             Self::Empty => gettext("Empty"),
         }
@@ -119,6 +150,7 @@ impl LineSource {
             MfdLineSource::Empty => Self::Empty,
             MfdLineSource::ProfileName => Self::ProfileName,
             MfdLineSource::LastButton => Self::LastButton,
+            MfdLineSource::ModeName => Self::ModeName,
         }
     }
 
@@ -128,6 +160,7 @@ impl LineSource {
             Self::CustomText => MfdLineSource::Text(text()),
             Self::ProfileName => MfdLineSource::ProfileName,
             Self::LastButton => MfdLineSource::LastButton,
+            Self::ModeName => MfdLineSource::ModeName,
             Self::Empty => MfdLineSource::Empty,
         }
     }

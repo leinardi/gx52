@@ -19,7 +19,7 @@
 use std::borrow::Borrow;
 
 use gettextrs::pgettext;
-use x52::charset;
+use x52::charset::{self, MfdText};
 
 /// Marks `msgid` for extraction into the translation template and returns it untranslated.
 ///
@@ -35,6 +35,16 @@ pub(crate) fn legible_on_mfd(text: &str) -> bool {
     charset::substitutions(text)
         .iter()
         .all(|(_, shown)| *shown != '?')
+}
+
+/// `translated` when the MFD can show it whole, on one line and with its own letters, else
+/// `english`.
+pub(crate) fn for_mfd<'text>(translated: &'text str, english: &'text str) -> &'text str {
+    if MfdText::new(translated).is_ok() && legible_on_mfd(translated) {
+        translated
+    } else {
+        english
+    }
 }
 
 /// `items` in one text, separated as the language separates the items of a list.

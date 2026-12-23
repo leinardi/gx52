@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 16:18+0100\n"
+"POT-Creation-Date: 2026-12-23 16:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1247,6 +1247,12 @@ msgstr ""
 
 #: src/profile/mfd.rs
 msgid "Last button"
+msgstr ""
+
+#. Translators: the choice that shows on an MFD line the name the user gave the mode, as
+#. "Navigation".
+#: src/profile/mfd.rs
+msgid "Mode name"
 msgstr ""
 
 #. Translators: the choice that leaves an MFD line blank.

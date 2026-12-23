@@ -37,6 +37,11 @@ pub(crate) struct Schema {
 /// in a version 1 file stays unknown: the reader checks the file's own version.
 fn v1_to_v2(_document: &mut Table) {}
 
+/// Version 2 to 3: version 3 adds the optional `name` of a mode and the `"mode_name"` line source
+/// (docs/profiles.md, "Mode names"), which a version 2 file has none of, so the document stays as
+/// it is. Both stay unknown in an older file, as the `names` tables do in version 1.
+fn v2_to_v3(_document: &mut Table) {}
+
 /// What a document's version means for this app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Version {
@@ -52,8 +57,8 @@ pub(crate) enum Version {
 impl Schema {
     /// The schema this app reads and writes.
     pub(crate) const CURRENT: Self = Self {
-        supported: 2,
-        steps: &[v1_to_v2],
+        supported: 3,
+        steps: &[v1_to_v2, v2_to_v3],
     };
 
     /// A schema with its migration steps.

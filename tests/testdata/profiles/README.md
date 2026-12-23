@@ -12,6 +12,8 @@ changes them.
 | `valid-x52.toml` | A complete X52 profile, in the layout the app writes |
 | `valid-x52-pro-v1.toml` | `valid-x52-pro.toml` at schema version 1, before control names: migrated on load |
 | `names-x52-pro-per-mode.toml` | A per-mode X52 Pro profile with control names that differ per mode, in the layout the app writes |
+| `mode-names-x52-pro.toml` | A per-mode X52 Pro profile with names for modes 1 and 2 and lines that show them, in the layout the app writes |
+| `valid-x52-pro-v2.toml`, `names-x52-pro-per-mode-v2.toml` | The files of those names at schema version 2, before mode names: migrated on load |
 | `names-problems-x52.toml` | An `x52` file's names: a valid one, a value that is not a string, a blank one, one with a NUL, one over 16 bytes, `page_up` (X52 Pro only) and an unknown control |
 | `names-in-v1.toml` | A schema version 1 file with a `[settings.names]` table, which version 1 does not have |
 | `malformed.txt` | Not TOML (not named `.toml`, so the `check-toml` hook skips it) |

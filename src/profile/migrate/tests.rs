@@ -27,7 +27,7 @@ const TWO: Schema = Schema::new(2, &[v1_to_v2]);
 fn the_current_version_is_read_as_is() {
     let mut document = Table::new();
     assert_eq!(
-        Schema::CURRENT.migrate(&mut document, 2),
+        Schema::CURRENT.migrate(&mut document, 3),
         Version::Readable {
             migrated_from: None
         }
@@ -36,23 +36,25 @@ fn the_current_version_is_read_as_is() {
 }
 
 #[test]
-fn version_1_migrates_without_a_change() {
-    let mut document = Table::new();
-    document.insert("name".to_owned(), Value::String("Night".to_owned()));
-    let before = document.clone();
-    assert_eq!(
-        Schema::CURRENT.migrate(&mut document, 1),
-        Version::Readable {
-            migrated_from: Some(1)
-        }
-    );
-    assert_eq!(document, before);
+fn the_older_versions_migrate_without_a_change() {
+    for version in [1, 2] {
+        let mut document = Table::new();
+        document.insert("name".to_owned(), Value::String("Night".to_owned()));
+        let before = document.clone();
+        assert_eq!(
+            Schema::CURRENT.migrate(&mut document, version),
+            Version::Readable {
+                migrated_from: Some(version)
+            }
+        );
+        assert_eq!(document, before, "version {version}");
+    }
 }
 
 #[test]
 fn a_newer_version_is_not_touched() {
     let mut document = Table::new();
-    assert_eq!(Schema::CURRENT.migrate(&mut document, 3), Version::Newer(3));
+    assert_eq!(Schema::CURRENT.migrate(&mut document, 4), Version::Newer(4));
     assert!(document.is_empty());
 }
 

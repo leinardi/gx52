@@ -57,6 +57,7 @@ use x52::input::{Input, Mode};
 use x52::state::{Clock1Settings, DeviceState, Leds, ZoneClockSettings};
 
 use crate::config;
+use crate::i18n::{for_mfd, gettext_noop};
 
 /// The number of MFD lines a profile holds.
 pub(crate) const MFD_LINES: usize = MfdLine::ALL.len();
@@ -245,6 +246,9 @@ pub(crate) enum MfdLineSource {
     ProfileName,
     /// The most recently pressed button that is still held.
     LastButton,
+    /// The name of the mode the line is in, else "Mode 1", "Mode 2" or "Mode 3". Only a per-mode
+    /// profile has one: with a single set the line would name the wrong mode in two of three.
+    ModeName,
 }
 
 /// What a profile may set differently in each mode: everything but the clocks and the date.
@@ -268,6 +272,9 @@ pub(crate) struct ModeSettings {
     /// The custom name of each named control (docs/profiles.md, "Control names"). Only controls
     /// the device type can name are here, and every name is non-blank and passes [`name_text`].
     pub(crate) names: BTreeMap<Input, String>,
+    /// The name the user gave the mode (docs/profiles.md, "Mode names"): non-blank, and it passes
+    /// [`name_text`]. Only the sets of a per-mode profile have one.
+    pub(crate) mode_name: Option<String>,
 }
 
 impl ModeSettings {
@@ -282,6 +289,7 @@ impl ModeSettings {
             leds: state.leds,
             mfd_lines: Default::default(),
             names: BTreeMap::new(),
+            mode_name: None,
         }
     }
 }
@@ -339,12 +347,22 @@ impl ModeSets {
         }
     }
 
-    /// A single set: per-mode sets keep mode 1 and drop modes 2 and 3.
+    /// A single set: per-mode sets keep mode 1 and drop modes 2 and 3. A single set has no mode
+    /// name, so a line that shows mode 1's keeps the name as custom text, or gets empty when the
+    /// mode has none.
     pub(crate) fn into_single(self) -> Self {
         match self {
             single @ Self::Single(_) => single,
             Self::PerMode(sets) => {
-                let [first, _, _] = *sets;
+                let [mut first, _, _] = *sets;
+                let name = first.mode_name.take();
+                for line in &mut first.mfd_lines {
+                    if *line == MfdLineSource::ModeName {
+                        *line = name
+                            .clone()
+                            .map_or(MfdLineSource::Empty, MfdLineSource::Text);
+                    }
+                }
                 Self::Single(first)
             }
         }
@@ -368,13 +386,30 @@ pub(crate) struct LiveValues {
     pub(crate) last_input: Option<Input>,
 }
 
-/// The name of `mode`, translated: "Mode 2".
-pub(crate) fn mode_text(mode: Mode) -> String {
+/// The built-in name of `mode` in English, marked for translation.
+const fn mode_msgid(mode: Mode) -> &'static str {
     match mode {
-        Mode::One => gettext("Mode 1"),
-        Mode::Two => gettext("Mode 2"),
-        Mode::Three => gettext("Mode 3"),
+        Mode::One => gettext_noop("Mode 1"),
+        Mode::Two => gettext_noop("Mode 2"),
+        Mode::Three => gettext_noop("Mode 3"),
     }
+}
+
+/// The built-in name of `mode`, translated: "Mode 2".
+pub(crate) fn mode_text(mode: Mode) -> String {
+    gettext(mode_msgid(mode))
+}
+
+/// What a line that shows the name of `mode` shows: `name`, the one the user gave it, else its
+/// built-in name.
+fn mode_mfd_text(mode: Mode, name: Option<&str>) -> MfdText {
+    name.map_or_else(
+        || {
+            let english = mode_msgid(mode);
+            MfdText::fit(for_mfd(&gettext(english), english))
+        },
+        MfdText::fit,
+    )
 }
 
 /// One profile: everything the device shows, for one device type.
@@ -449,6 +484,7 @@ impl Profile {
                     |name| MfdText::fit(name),
                 )
             }),
+            MfdLineSource::ModeName => mode_mfd_text(mode, settings.mode_name.as_deref()),
         });
         DeviceState {
             mfd_brightness: settings.mfd_brightness,

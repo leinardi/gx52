@@ -24,9 +24,9 @@ use gettextrs::gettext;
 use gtk::glib;
 use jiff::tz::TimeZone;
 
-use crate::profile::MfdLineSource;
 use crate::profile::editor::EditorState;
 use crate::profile::mfd::{self, LineSource, ShownClock};
+use crate::profile::{MfdLineSource, ProfileKind};
 use crate::time;
 use crate::widgets::mfd_display::DateArea;
 use crate::widgets::mfd_entry::MfdEntry;
@@ -58,6 +58,7 @@ mod imp {
     use gtk::prelude::*;
 
     use super::LineRow;
+    use crate::profile::ProfileKind;
     use crate::profile::mfd::ShownClock;
     use crate::widgets::ticker::Ticker;
     use crate::widgets::{MfdDisplay, ModeBar};
@@ -81,6 +82,8 @@ mod imp {
         pub(super) shift_row: TemplateChild<adw::SwitchRow>,
         /// The rows of each line.
         pub(super) rows: RefCell<Vec<LineRow>>,
+        /// The profile kind whose sources the line rows list.
+        pub(super) sources_for: Cell<Option<ProfileKind>>,
         /// The clock the display shows: the user's choice, never the device's.
         pub(super) clock: Cell<ShownClock>,
         /// The minute tick of the display.
@@ -144,15 +147,12 @@ impl MfdEditor {
     /// Builds the source and text rows of each line.
     fn build_line_rows(&self) {
         let imp = self.imp();
-        let labels: Vec<String> = LineSource::ALL.into_iter().map(LineSource::label).collect();
-        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
         let rows = (0..crate::profile::MFD_LINES)
             .map(|line| {
                 let number = (line + 1).to_string();
                 let source = adw::ComboRow::builder()
                     // Translators: {number} is the number of an MFD line, 1 to 3.
                     .title(gettext("Line {number}").replace("{number}", &number))
-                    .model(&gtk::StringList::new(&labels))
                     .build();
                 let text = adw::EntryRow::builder()
                     // Translators: {number} is the number of an MFD line, 1 to 3.
@@ -187,13 +187,15 @@ impl MfdEditor {
                 if editor.imp().syncing.get() {
                     return;
                 }
-                let picked = usize::try_from(row.selected())
-                    .ok()
-                    .and_then(|index| LineSource::ALL.get(index));
+                let picked = editor
+                    .imp()
+                    .sources_for
+                    .get()
+                    .and_then(|kind| LineSource::at(kind, row.selected()));
                 if let Some(picked) = picked
                     && let Some(app) = crate::widgets::app_of(&editor)
                 {
-                    app.set_mfd_source(line, *picked);
+                    app.set_mfd_source(line, picked);
                 }
             }
         ));
@@ -256,23 +258,43 @@ impl MfdEditor {
         ));
     }
 
+    /// Lists the sources of a `kind` profile in every line row, unless they list them already. The
+    /// caller is syncing and selects each line's source next, so a row never picks from another
+    /// list than the one it shows.
+    fn list_sources(&self, kind: ProfileKind) {
+        let imp = self.imp();
+        if imp.sources_for.replace(Some(kind)) == Some(kind) {
+            return;
+        }
+        let labels: Vec<String> = LineSource::for_kind(kind)
+            .iter()
+            .map(|source| source.label())
+            .collect();
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        for row in imp.rows.borrow().iter() {
+            row.source.set_model(Some(&gtk::StringList::new(&labels)));
+        }
+    }
+
     /// Shows `state`.
     pub(crate) fn show(&self, state: &EditorState) {
         let imp = self.imp();
         imp.mode_bar.show(state);
         let settings = &state.settings;
         imp.syncing.set(true);
+        self.list_sources(state.kind);
         for (row, line) in imp.rows.borrow().iter().zip(&settings.mfd_lines) {
             let source = LineSource::of(line);
-            let position = LineSource::ALL
-                .iter()
-                .position(|candidate| *candidate == source)
-                .and_then(|index| u32::try_from(index).ok())
+            let position = source
+                .position(state.kind)
                 .unwrap_or(gtk::INVALID_LIST_POSITION);
             row.source.set_selected(position);
             let text = match line {
                 MfdLineSource::Text(text) => text.as_str(),
-                MfdLineSource::Empty | MfdLineSource::ProfileName | MfdLineSource::LastButton => "",
+                MfdLineSource::Empty
+                | MfdLineSource::ProfileName
+                | MfdLineSource::LastButton
+                | MfdLineSource::ModeName => "",
             };
             // Only a different text is set: setting it again would move the cursor.
             let entry = row.text.row();
