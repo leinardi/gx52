@@ -29,7 +29,7 @@ pub(crate) struct EditingMode {
 
 impl EditingMode {
     /// The mode shown when the selector is at `active`: the picked one, else `active`, else
-    /// mode 1. The device, the editor and the profile list's badges all show this one.
+    /// mode 1. The device, the editor and the profile list's caption all show this one.
     pub(crate) const fn shown(self, active: Option<Mode>) -> Mode {
         match (self.picked, active) {
             (Some(mode), _) | (None, Some(mode)) => mode,
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn with_the_selector_unknown_dropping_a_pick_shows_mode_1() {
-        // Offline: pick 2, then 1. The badges and the editor both show mode 1, not nothing.
+        // Offline: pick 2, then 1. The list and the editor both show mode 1, not nothing.
         let mut editing = EditingMode::default();
         editing.pick(Mode::Two, None);
         assert_eq!(editing.shown(None), Mode::Two);

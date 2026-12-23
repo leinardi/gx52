@@ -22,21 +22,6 @@
   opacity: 0.55;
 }
 
-/* The "1 2 3" badges of a per-mode profile in the profile list. */
-.mode-badge {
-  font-size: smaller;
-  font-feature-settings: "tnum";
-  padding: 0 4px;
-  border-radius: 4px;
-  opacity: 0.55;
-}
-
-.mode-badge.current {
-  background-color: var(--accent-bg-color);
-  color: var(--accent-fg-color);
-  opacity: 1;
-}
-
 /* The drag handle of a profile row: shown while the pointer is over a row that can move. */
 .drag-handle {
   opacity: 0;

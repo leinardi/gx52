@@ -70,10 +70,10 @@ template $GX52Window: Adw.ApplicationWindow {
                 }
 
                 [end]
-                MenuButton {
+                Button {
                   icon-name: "list-add-symbolic";
                   tooltip-text: _("New Profile");
-                  menu-model: new_menu;
+                  action-name: "win.new-profile";
                 }
               }
 
@@ -318,20 +318,6 @@ menu primary_menu {
     item {
       label: _("_Quit");
       action: "app.quit";
-    }
-  }
-}
-
-menu new_menu {
-  section {
-    item {
-      label: _("New _Single Profile");
-      action: "win.new-profile";
-    }
-
-    item {
-      label: _("New _Per-Mode Profile");
-      action: "win.new-per-mode-profile";
     }
   }
 }

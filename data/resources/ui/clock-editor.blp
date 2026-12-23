@@ -16,6 +16,17 @@ template $GX52ClockEditor: Adw.Bin {
         margin-start: 12;
         margin-end: 12;
 
+        Label shared_note {
+          label: _("All modes share the clocks and the date format.");
+          wrap: true;
+          justify: center;
+          visible: false;
+
+          styles [
+            "dim-label",
+          ]
+        }
+
         Adw.PreferencesGroup clock1_group {
           title: _("Clock 1");
 

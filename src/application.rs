@@ -691,7 +691,7 @@ impl Application {
     }
 
     /// The kind of the shown device type's active profile.
-    pub(crate) fn active_profile_kind(&self) -> ProfileKind {
+    fn active_profile_kind(&self) -> ProfileKind {
         self.shown_device_type()
             .and_then(|device_type| self.active_profile_id(device_type))
             .and_then(|id| Some(self.profile(&id)?.kind()))
@@ -900,7 +900,7 @@ impl Application {
             return;
         }
         let mut status = imp.device_status.get();
-        let changed = status.apply(event);
+        let mut changed = status.apply(event);
         if changed {
             tracing::info!("Device status: {status:?}");
             imp.device_status.set(status);
@@ -925,7 +925,9 @@ impl Application {
             }
             DeviceEvent::Mode { mode, .. } => {
                 if imp.active_mode.replace(Some(*mode)) != Some(*mode) {
-                    // The selector moved: it picks the mode shown again.
+                    // The selector moved: it picks the mode shown again. The footer shows it, also
+                    // when the status kept the same mode of the device before.
+                    changed = true;
                     self.clear_editing_mode();
                     self.push_desired_state();
                 }

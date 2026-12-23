@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 15:43+0100\n"
+"POT-Creation-Date: 2026-12-23 15:58+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Dutch\n"
@@ -79,6 +79,10 @@ msgstr ""
 #: src/widgets/autostart_page.rs
 msgid "_Try Again"
 msgstr "_Opnieuw proberen"
+
+#: data/resources/ui/clock-editor.blp
+msgid "All modes share the clocks and the date format."
+msgstr "Alle modi delen de klokken en de datumnotatie."
 
 #: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Clock 1"
@@ -355,8 +359,8 @@ msgstr "Profielen"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
-msgid "New Single Profile"
-msgstr "Nieuw enkel profiel"
+msgid "New Profile"
+msgstr "Nieuw profiel"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
@@ -580,14 +584,6 @@ msgstr "_Over GX52"
 #: data/resources/ui/window.blp
 msgid "_Quit"
 msgstr "_Afsluiten"
-
-#: data/resources/ui/window.blp
-msgid "New _Single Profile"
-msgstr "Nieuw _enkel profiel"
-
-#: data/resources/ui/window.blp
-msgid "New _Per-Mode Profile"
-msgstr "Nieuw profiel per _modus"
 
 #: data/resources/ui/zone-clock-group.blp
 msgid "Time Zone"
@@ -1101,14 +1097,14 @@ msgstr "Geen toestemming"
 msgid "x52d is running"
 msgstr "x52d is actief"
 
-#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-#: src/device/status.rs
-msgid "Connected · Mode {mode}"
-msgstr "Verbonden · Modus {mode}"
-
 #: src/device/status.rs
 msgid "Connected"
 msgstr "Verbonden"
+
+#. Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Selector at {mode}"
+msgstr "Verbonden · Schakelaar op {mode}"
 
 #. Translators: {device} is the joystick's name, {state} what keeps it from showing the
 #. profile, as "No permission" or "x52d is running".
@@ -1664,12 +1660,12 @@ msgid "_Export…"
 msgstr "_Exporteren…"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Single Settings"
-msgstr "Enkele _instellingen gebruiken"
+msgid "_Same Settings in Every Mode"
+msgstr "Dezelfde _instellingen in elke modus"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Per-Mode Settings"
-msgstr "Instellingen per _modus gebruiken"
+msgid "_Separate Settings for Each Mode"
+msgstr "Aparte _instellingen voor elke modus"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"
@@ -1679,21 +1675,27 @@ msgstr "Omh_oog verplaatsen"
 msgid "Move Do_wn"
 msgstr "Om_laag verplaatsen"
 
+#. Translators: below a profile's name in the list: the profile has separate settings
+#. for each of the three modes of the mode selector.
+#: src/widgets/profile_row.rs
+msgid "3 modes"
+msgstr "3 modi"
+
 #. Translators: read by a screen reader after a profile's name: the profile in use.
 #: src/widgets/profile_row.rs
 msgid "active"
 msgstr "actief"
 
-#. Translators: read by a screen reader after a profile's name: the profile has its own
-#. settings for each of the three modes.
+#. Translators: read by a screen reader after a profile's name.
 #: src/widgets/profile_row.rs
-msgid "per-mode"
-msgstr "per modus"
+msgid "separate settings for each mode"
+msgstr "aparte instellingen voor elke modus"
 
-#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#. Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+#. settings are shown, as "Mode 2".
 #: src/widgets/profile_row.rs
-msgid "per-mode, mode {mode}"
-msgstr "per modus, modus {mode}"
+msgid "showing {mode}"
+msgstr "toont {mode}"
 
 #: src/widgets/profile_row.rs
 msgid "made by a newer GX52"

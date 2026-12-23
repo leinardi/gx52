@@ -534,16 +534,13 @@ impl Application {
         self.push_desired_state();
     }
 
-    /// Creates a single or per-mode profile with the built-in values, last in the list, as the
-    /// active profile, its name open for editing.
-    pub(crate) fn new_profile(&self, kind: ProfileKind) {
+    /// Creates a single profile with the built-in values, last in the list, as the active profile,
+    /// its name open for editing.
+    pub(crate) fn new_profile(&self) {
         let Some(device_type) = self.shown_device_type() else {
             return;
         };
-        let mut profile = Profile::builtin(device_type, String::new());
-        if kind == ProfileKind::PerMode {
-            profile.settings = profile.settings.into_per_mode();
-        }
+        let profile = Profile::builtin(device_type, String::new());
         self.add_profile(profile, &new_profile_name(), Placement::LastAndActive);
     }
 

@@ -13,8 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! A row of the profile list: the name, the active marker, the "1 2 3" badges of a per-mode
-//! profile, the warning of a profile that failed to load, and the row menu (docs/internal/ui.md,
+//! A row of the profile list: the name, the modes of a per-mode profile below it, the active
+//! marker, the warning of a profile that failed to load, and the row menu (docs/internal/ui.md,
 //! "Sidebar" and "Profile row menu").
 //!
 //! The menu's actions are the row's own (`row.*`), so each row enables only what applies to its
@@ -24,10 +24,11 @@ use adw::subclass::prelude::*;
 use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use x52::input::Mode;
 
 use crate::i18n::join_list;
 use crate::model::{ProfileObject, ProfileState};
-use crate::profile::ProfileId;
+use crate::profile::{ProfileId, mode_text};
 use crate::window::Window;
 
 /// What the row menu asks the window to do with the row's profile.
@@ -94,13 +95,7 @@ mod imp {
         #[template_child]
         pub(super) name_problem: TemplateChild<gtk::Label>,
         #[template_child]
-        pub(super) badges: TemplateChild<gtk::Box>,
-        #[template_child]
-        pub(super) badge_one: TemplateChild<gtk::Label>,
-        #[template_child]
-        pub(super) badge_two: TemplateChild<gtk::Label>,
-        #[template_child]
-        pub(super) badge_three: TemplateChild<gtk::Label>,
+        pub(super) mode_label: TemplateChild<gtk::Label>,
         #[template_child]
         pub(super) menu_button: TemplateChild<gtk::MenuButton>,
         /// The profile shown, set once.
@@ -148,13 +143,13 @@ mod imp {
     impl ObjectImpl for ProfileRow {
         fn constructed(&self) {
             self.parent_constructed();
-            // The row's label says it all; the icons and badges would repeat it.
+            // The row's label says it all; the icons and the caption would repeat it.
             for child in [
                 self.active_icon.upcast_ref::<gtk::Widget>(),
                 self.drag_handle.upcast_ref(),
                 self.warning_icon.upcast_ref(),
                 self.title_label.upcast_ref(),
-                self.badges.upcast_ref(),
+                self.mode_label.upcast_ref(),
             ] {
                 child.update_state(&[gtk::accessible::State::Hidden(true)]);
             }
@@ -322,8 +317,8 @@ impl ProfileRow {
         self.set_editing(false);
     }
 
-    /// While the name is edited, the entry and its problem take the whole row: the marker, the
-    /// badges and the menu button are hidden.
+    /// While the name is edited, the entry and its problem take the whole row: the marker and the
+    /// menu button are hidden, and the entry's page has no caption.
     fn set_editing(&self, editing: bool) {
         let imp = self.imp();
         let Some(item) = imp.item.get() else {
@@ -332,7 +327,6 @@ impl ProfileRow {
         imp.active_icon
             .set_visible(!editing && item.active() && imp.marked.get());
         imp.drag_handle.set_visible(!editing);
-        imp.badges.set_visible(!editing && item.per_mode());
         imp.menu_button.set_visible(!editing);
     }
 
@@ -426,24 +420,15 @@ impl ProfileRow {
         } else {
             imp.drag_handle.remove_css_class("movable");
         }
-        imp.badges.set_visible(!editing && item.per_mode());
+        let caption = mode_caption(item.per_mode(), item.mode_shown());
+        imp.mode_label.set_visible(caption.is_some());
+        imp.mode_label.set_label(&caption.unwrap_or_default());
         let usable = item.is_usable();
         imp.warning_icon.set_visible(!usable);
         if usable {
             imp.title_label.remove_css_class("dim-label");
         } else {
             imp.title_label.add_css_class("dim-label");
-        }
-        for (badge, mode) in [
-            (&*imp.badge_one, 1),
-            (&*imp.badge_two, 2),
-            (&*imp.badge_three, 3),
-        ] {
-            if item.mode_shown() == mode {
-                badge.add_css_class("current");
-            } else {
-                badge.remove_css_class("current");
-            }
         }
         let menu_kind = Some((usable, item.per_mode(), item.is_default()));
         if imp.menu_kind.replace(menu_kind) != menu_kind {
@@ -497,12 +482,12 @@ fn menu(item: &ProfileObject) -> gio::Menu {
     let kind = gio::Menu::new();
     if item.per_mode() {
         kind.append(
-            Some(&gettext("Use _Single Settings")),
+            Some(&gettext("_Same Settings in Every Mode")),
             Some("row.use-single"),
         );
     } else {
         kind.append(
-            Some(&gettext("Use _Per-Mode Settings")),
+            Some(&gettext("_Separate Settings for Each Mode")),
             Some("row.use-per-mode"),
         );
     }
@@ -519,6 +504,25 @@ fn menu(item: &ProfileObject) -> gio::Menu {
     menu
 }
 
+/// The mode numbered `number`, `1`–`3`, of [`ProfileObject::mode_shown`].
+fn shown_mode(number: u32) -> Option<Mode> {
+    let index = usize::try_from(number).ok()?.checked_sub(1)?;
+    Mode::ALL.get(index).copied()
+}
+
+/// The caption below the name of a per-mode profile: the mode shown (`1`–`3`) of the active one,
+/// how many it has for another one (`0`); none for a single profile.
+fn mode_caption(per_mode: bool, mode_shown: u32) -> Option<String> {
+    per_mode.then(|| {
+        shown_mode(mode_shown).map_or_else(
+            // Translators: below a profile's name in the list: the profile has separate settings
+            // for each of the three modes of the mode selector.
+            || gettext("3 modes"),
+            mode_text,
+        )
+    })
+}
+
 /// What a screen reader says for the row of `item`.
 fn accessible_label(item: &ProfileObject) -> String {
     let mut parts = vec![item.title()];
@@ -527,13 +531,13 @@ fn accessible_label(item: &ProfileObject) -> String {
         parts.push(gettext("active"));
     }
     if item.per_mode() {
-        parts.push(match item.mode_shown() {
-            // Translators: read by a screen reader after a profile's name: the profile has its own
-            // settings for each of the three modes.
-            0 => gettext("per-mode"),
-            // Translators: {mode} is the mode the device shows, 1, 2 or 3.
-            mode => gettext("per-mode, mode {mode}").replace("{mode}", &mode.to_string()),
-        });
+        // Translators: read by a screen reader after a profile's name.
+        parts.push(gettext("separate settings for each mode"));
+        if let Some(mode) = shown_mode(item.mode_shown()) {
+            // Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+            // settings are shown, as "Mode 2".
+            parts.push(gettext("showing {mode}").replace("{mode}", &mode_text(mode)));
+        }
     }
     match item.state() {
         ProfileState::Usable => {}
@@ -542,4 +546,45 @@ fn accessible_label(item: &ProfileObject) -> String {
         ProfileState::Damaged => parts.push(gettext("damaged")),
     }
     join_list(&parts)
+}
+
+#[cfg(test)]
+mod tests {
+    use x52::device::DeviceType;
+
+    use super::*;
+    use crate::profile::ProfileKind;
+    use crate::profile::list::{Row, RowKind};
+
+    fn item(kind: ProfileKind) -> ProfileObject {
+        ProfileObject::new(&Row {
+            id: ProfileId::default_for(DeviceType::X52Pro),
+            title: "DCS World".to_owned(),
+            kind: RowKind::Usable(kind),
+        })
+    }
+
+    #[test]
+    fn only_a_per_mode_profile_has_a_caption() {
+        assert_eq!(mode_caption(false, 0), None);
+        assert_eq!(mode_caption(true, 0).as_deref(), Some("3 modes"));
+        assert_eq!(mode_caption(true, 2).as_deref(), Some("Mode 2"));
+    }
+
+    #[test]
+    fn the_label_says_the_mode_shown_of_the_active_profile_only() {
+        let single = item(ProfileKind::Single);
+        single.show_active(true, Mode::Two);
+        assert_eq!(accessible_label(&single), "DCS World, active");
+        let per_mode = item(ProfileKind::PerMode);
+        assert_eq!(
+            accessible_label(&per_mode),
+            "DCS World, separate settings for each mode"
+        );
+        per_mode.show_active(true, Mode::Two);
+        assert_eq!(
+            accessible_label(&per_mode),
+            "DCS World, active, separate settings for each mode, showing Mode 2"
+        );
+    }
 }

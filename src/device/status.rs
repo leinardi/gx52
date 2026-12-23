@@ -85,9 +85,10 @@ impl DeviceStatus {
         *self != before
     }
 
-    /// What the sidebar footer shows (docs/internal/ui.md, "Device status"); `active_kind` is the kind of
-    /// the active profile, since only a per-mode profile shows the mode.
-    pub(crate) fn footer(self, active_kind: ProfileKind) -> Footer {
+    /// What the sidebar footer shows (docs/internal/ui.md, "Device status"); `selector` is the
+    /// mode the application keeps (`Application::selector_mode`), not this status's, as for
+    /// [`Self::tray_line`].
+    pub(crate) fn footer(self, selector: Option<Mode>) -> Footer {
         let Some(device_type) = self.device_type else {
             return Footer {
                 name: gettext("Not connected"),
@@ -113,13 +114,13 @@ impl DeviceStatus {
                 warning: true,
             };
         }
-        let line = match (active_kind, self.mode) {
-            (ProfileKind::PerMode, Some(mode)) => {
-                // Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-                gettext("Connected · Mode {mode}").replace("{mode}", mode_number(mode))
-            }
-            _ => gettext("Connected"),
-        };
+        let line = selector.map_or_else(
+            || gettext("Connected"),
+            |mode| {
+                // Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+                gettext("Connected · Selector at {mode}").replace("{mode}", mode_number(mode))
+            },
+        );
         Footer {
             name,
             line,
@@ -244,8 +245,8 @@ mod tests {
         }
     }
 
-    fn footer(status: DeviceStatus, kind: ProfileKind) -> (String, String, Dot, bool) {
-        let footer = status.footer(kind);
+    fn footer(status: DeviceStatus, selector: Option<Mode>) -> (String, String, Dot, bool) {
+        let footer = status.footer(selector);
         (footer.name, footer.line, footer.dot, footer.warning)
     }
 
@@ -257,7 +258,7 @@ mod tests {
     fn no_device() {
         let status = DeviceStatus::default();
         assert_eq!(
-            footer(status, ProfileKind::PerMode),
+            footer(status, Some(Mode::Two)),
             texts(
                 "Not connected",
                 "Waiting for an X52 or X52 Pro",
@@ -272,7 +273,7 @@ mod tests {
     fn found_but_not_opened_yet() {
         let status = status(AccessState::NoDevice, Some(DeviceType::X52Pro));
         assert_eq!(
-            footer(status, ProfileKind::Single),
+            footer(status, None),
             texts("X52 Pro", "Connected", Dot::Connected, false)
         );
         assert!(!status.offers_retry());
@@ -283,7 +284,7 @@ mod tests {
         let mut status = status(AccessState::NoPermission, Some(DeviceType::X52));
         status.x52d_running = true;
         assert_eq!(
-            footer(status, ProfileKind::Single),
+            footer(status, None),
             texts("X52", "No permission", Dot::Problem, false)
         );
         assert!(status.offers_retry());
@@ -316,23 +317,41 @@ mod tests {
     }
 
     #[test]
-    fn only_a_per_mode_profile_shows_the_mode() {
-        let mut status = status(AccessState::Ready, Some(DeviceType::X52Pro));
+    fn a_connected_device_shows_where_the_selector_is() {
+        let status = status(AccessState::Ready, Some(DeviceType::X52Pro));
         assert_eq!(
-            footer(status, ProfileKind::PerMode),
+            footer(status, None),
             texts("X52 Pro", "Connected", Dot::Connected, false),
             "no mode reported yet"
         );
-        status.mode = Some(Mode::Two);
         assert_eq!(
-            footer(status, ProfileKind::PerMode),
-            texts("X52 Pro", "Connected · Mode 2", Dot::Connected, false)
-        );
-        assert_eq!(
-            footer(status, ProfileKind::Single),
-            texts("X52 Pro", "Connected", Dot::Connected, false)
+            footer(status, Some(Mode::Two)),
+            texts(
+                "X52 Pro",
+                "Connected · Selector at 2",
+                Dot::Connected,
+                false
+            )
         );
         assert!(!status.offers_retry());
+    }
+
+    #[test]
+    fn the_footer_shows_no_position_of_the_device_before() {
+        let mut status = status(AccessState::Ready, Some(DeviceType::X52Pro));
+        status.mode = Some(Mode::Three);
+        status.apply(&DeviceEvent::Selected(DeviceId {
+            device_type: DeviceType::X52,
+            sysfs_path: PathBuf::from("/sys/bus/usb/devices/1-2"),
+            attachment: Attachment { bus: 1, address: 9 },
+            generation: Generation(2),
+        }));
+        assert_eq!(status.mode, Some(Mode::Three), "kept from the old device");
+        // The application has cleared the selector's.
+        assert_eq!(
+            footer(status, None),
+            texts("X52", "Connected", Dot::Connected, false)
+        );
     }
 
     #[test]
@@ -427,7 +446,7 @@ mod tests {
         status.x52d_running = true;
         status.mode = Some(Mode::Two);
         assert_eq!(
-            footer(status, ProfileKind::PerMode),
+            footer(status, Some(Mode::Two)),
             texts("X52 Pro", "x52d is running", Dot::Connected, true)
         );
     }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gx52\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/gx52/issues\n"
-"POT-Creation-Date: 2026-12-23 15:43+0100\n"
+"POT-Creation-Date: 2026-12-23 15:58+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Czech\n"
@@ -77,6 +77,10 @@ msgstr "GX52 nepozná, kdy je problém vyřešen. Po vyřešení to zkuste znovu
 #: src/widgets/autostart_page.rs
 msgid "_Try Again"
 msgstr "_Zkusit znovu"
+
+#: data/resources/ui/clock-editor.blp
+msgid "All modes share the clocks and the date format."
+msgstr "Hodiny a formát data jsou společné pro všechny režimy."
 
 #: data/resources/ui/clock-editor.blp data/resources/ui/mfd-editor.blp
 msgid "Clock 1"
@@ -352,8 +356,8 @@ msgstr "Profily"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
-msgid "New Single Profile"
-msgstr "Nový jednotný profil"
+msgid "New Profile"
+msgstr "Nový profil"
 
 #: data/resources/ui/shortcuts-dialog.blp
 msgctxt "shortcut window"
@@ -576,14 +580,6 @@ msgstr "_O aplikaci GX52"
 #: data/resources/ui/window.blp
 msgid "_Quit"
 msgstr "_Ukončit"
-
-#: data/resources/ui/window.blp
-msgid "New _Single Profile"
-msgstr "Nový _jednotný profil"
-
-#: data/resources/ui/window.blp
-msgid "New _Per-Mode Profile"
-msgstr "Nový profil podle _režimů"
 
 #: data/resources/ui/zone-clock-group.blp
 msgid "Time Zone"
@@ -1094,14 +1090,14 @@ msgstr "Chybí oprávnění"
 msgid "x52d is running"
 msgstr "x52d běží"
 
-#. Translators: {mode} is the position of the mode selector, 1, 2 or 3.
-#: src/device/status.rs
-msgid "Connected · Mode {mode}"
-msgstr "Připojeno · Režim {mode}"
-
 #: src/device/status.rs
 msgid "Connected"
 msgstr "Připojeno"
+
+#. Translators: {mode} is the position of the mode selector on the stick, 1, 2 or 3.
+#: src/device/status.rs
+msgid "Connected · Selector at {mode}"
+msgstr "Připojeno · Přepínač na {mode}"
 
 #. Translators: {device} is the joystick's name, {state} what keeps it from showing the
 #. profile, as "No permission" or "x52d is running".
@@ -1657,12 +1653,12 @@ msgid "_Export…"
 msgstr "_Exportovat…"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Single Settings"
-msgstr "Použít _jednotná nastavení"
+msgid "_Same Settings in Every Mode"
+msgstr "_Stejná nastavení ve všech režimech"
 
 #: src/widgets/profile_row.rs
-msgid "Use _Per-Mode Settings"
-msgstr "Použít nastavení podle _režimů"
+msgid "_Separate Settings for Each Mode"
+msgstr "_Samostatná nastavení pro každý režim"
 
 #: src/widgets/profile_row.rs
 msgid "Move _Up"
@@ -1672,21 +1668,27 @@ msgstr "Přesunout _nahoru"
 msgid "Move Do_wn"
 msgstr "Přesunout do_lů"
 
+#. Translators: below a profile's name in the list: the profile has separate settings
+#. for each of the three modes of the mode selector.
+#: src/widgets/profile_row.rs
+msgid "3 modes"
+msgstr "3 režimy"
+
 #. Translators: read by a screen reader after a profile's name: the profile in use.
 #: src/widgets/profile_row.rs
 msgid "active"
 msgstr "aktivní"
 
-#. Translators: read by a screen reader after a profile's name: the profile has its own
-#. settings for each of the three modes.
+#. Translators: read by a screen reader after a profile's name.
 #: src/widgets/profile_row.rs
-msgid "per-mode"
-msgstr "podle režimů"
+msgid "separate settings for each mode"
+msgstr "samostatná nastavení pro každý režim"
 
-#. Translators: {mode} is the mode the device shows, 1, 2 or 3.
+#. Translators: read by a screen reader after a profile's name: {mode} is the mode whose
+#. settings are shown, as "Mode 2".
 #: src/widgets/profile_row.rs
-msgid "per-mode, mode {mode}"
-msgstr "podle režimů, režim {mode}"
+msgid "showing {mode}"
+msgstr "zobrazuje se {mode}"
 
 #: src/widgets/profile_row.rs
 msgid "made by a newer GX52"

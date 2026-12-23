@@ -42,7 +42,6 @@ mod imp {
     use gtk::{gio, glib};
 
     use crate::config;
-    use crate::profile::ProfileKind;
     use crate::profile::editing::PendingSingle;
     use crate::widgets::{
         ClockEditor, DeviceFooter, InputTester, LedEditor, MfdEditor, NamesEditor, RowAction,
@@ -145,12 +144,7 @@ mod imp {
             });
             klass.install_action("win.new-profile", None, |window, _, _| {
                 if let Some(app) = window.app() {
-                    app.new_profile(ProfileKind::Single);
-                }
-            });
-            klass.install_action("win.new-per-mode-profile", None, |window, _, _| {
-                if let Some(app) = window.app() {
-                    app.new_profile(ProfileKind::PerMode);
+                    app.new_profile();
                 }
             });
             klass.install_action_async("win.import", None, |window, _, _| async move {
@@ -301,7 +295,7 @@ impl Window {
             return;
         }
         imp.main_stack.set_visible_child_name("profiles");
-        imp.footer.show(&status.footer(app.active_profile_kind()));
+        imp.footer.show(&status.footer(app.selector_mode()));
         self.update_row_moves();
         self.select_current();
         self.show_selected();
