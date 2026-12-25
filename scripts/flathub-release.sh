@@ -42,7 +42,8 @@
 #   beta VERSION       creates `beta` from the open pull request of VERSION into master, once its
 #                      test build passed, and closes that pull request. The commit pushed is the one
 #                      the build passed on: with no pull request, a missing, failed or skipped build,
-#                      or a branch that moved, nothing is pushed.
+#                      or a branch that moved, nothing is pushed. When beta was created and only the
+#                      closing failed, running it again closes the pull request and pushes nothing.
 #   merge BASE         waits for the open MODULE/* pull request into BASE to pass Flathub's test
 #                      build (the BUILD_CHECK check, on its head commit, with no other check
 #                      failing), prints the test build's install command, and merges that commit on
@@ -386,6 +387,11 @@ head_commit() {
 	echo "${commit}"
 }
 
+# Dies unless the head of pull request $1 is commit $2, the tip of branch $3.
+check_head() {
+	[[ "$(head_commit "$1")" == "$2" ]] || die "$1 is not at ${2:0:12}, the tip of $3: run this again"
+}
+
 # Waits until Flathub's test build of pull request $1 passed at commit $2, its head, and prints its
 # checks and the test build's install command. Dies when a check failed, the build was skipped or is
 # still missing after WAIT_SECONDS, or the head is another commit by then.
@@ -428,28 +434,47 @@ ${failed}"
 	fi
 }
 
+# Closes pull request $1, the test build beta was created from at commit $2. $3 is the version.
+close_test_build() {
+	"${GH}" pr close "$1" --repo "${FLATHUB_REPO}" \
+		--comment "beta was created from this branch at $2; this pull request is not merged into master." ||
+		die "beta exists, but $1 could not be closed: run 'beta $3' again to close it"
+	echo "Closed the pull request into master: $1"
+}
+
 beta() {
 	local version="$1"
 	check_version "${version}"
-	local source="${MODULE}/v${version}-master"
+	local source="${MODULE}/v${version}-master" url commit
 	open_clone
-	! has_branch beta || die "${FLATHUB_REPO} already has a beta branch: update it with 'pr ${version} beta'"
+	if has_branch beta; then
+		# An earlier run may have created beta and failed to close the pull request. Only a commit beta
+		# holds proves that: a branch rebuilt since is a pull request of its own.
+		url="" commit=""
+		if has_branch "${source}"; then
+			commit="$(git rev-parse "origin/${source}")"
+		fi
+		if [[ -n "${commit}" ]] && git merge-base --is-ancestor "${commit}" origin/beta; then
+			url="$(open_pull_request "${source}" master)"
+		fi
+		[[ -n "${url}" ]] || die "${FLATHUB_REPO} already has a beta branch: update it with 'pr ${version} beta'"
+		check_head "${url}" "${commit}" "${source}"
+		echo "beta was already created at ${commit:0:12}: only its pull request is left to close."
+		close_test_build "${url}" "${commit}" "${version}"
+		return
+	fi
 	has_branch "${source}" || die "no ${source} branch: run 'pr ${version} master' first"
 	git merge-base --is-ancestor origin/master "origin/${source}" ||
 		die "${source} is not based on the current master: run 'pr ${version} master' again"
-	local url commit
 	url="$(open_pull_request "${source}" master)"
 	[[ -n "${url}" ]] || die "${source} has no open pull request into master, so no test build: run 'pr ${version} master' again"
 	commit="$(git rev-parse "origin/${source}")"
-	[[ "$(head_commit "${url}")" == "${commit}" ]] ||
-		die "${url} is not at ${commit:0:12}, the tip of ${source}: run this again"
+	check_head "${url}" "${commit}" "${source}"
 	await_build "${url}" "${commit}"
 	# Exactly the commit that was built, and only while there is still no beta branch.
 	git push --quiet --force-with-lease=refs/heads/beta: origin "${commit}:refs/heads/beta"
 	echo "Created beta at ${commit:0:12}: its official build starts now."
-	"${GH}" pr close "${url}" --repo "${FLATHUB_REPO}" \
-		--comment "beta was created from this branch at ${commit}; this pull request is not merged into master."
-	echo "Closed the pull request into master: ${url}"
+	close_test_build "${url}" "${commit}" "${version}"
 }
 
 merge() {

@@ -132,7 +132,7 @@ flatpak-build-stable: $(CARGO_SOURCES) ## Build the stable manifest offline from
 
 $(CARGO_GENERATOR):
 	mkdir -p $(@D)
-	curl -fsSL -o $@.download $(CARGO_GENERATOR_URL)
+	curl -fsSL --retry 3 -o $@.download $(CARGO_GENERATOR_URL)
 	echo "$(CARGO_GENERATOR_SHA256)  $@.download" | sha256sum --check --quiet
 	mv $@.download $@
 
