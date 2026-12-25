@@ -124,8 +124,8 @@ fn weakened_gates_are_refused() {
         ("      - sdk-checks\n", "", "sdk-checks"),
         (
             "SKIP: cargo-clippy,",
-            "SKIP: lychee,cargo-clippy,",
-            "lychee",
+            "SKIP: markdownlint-cli2,cargo-clippy,",
+            "markdownlint-cli2",
         ),
         ("SKIP: cargo-clippy,", "SKIP: ghost,cargo-clippy,", "ghost"),
         ("run-tests: true", "run-tests: false", "flatpak"),

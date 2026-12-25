@@ -154,7 +154,8 @@ fn another_rust_release_is_refused() {
 fn hook_problems(config: &Value) -> Vec<Problem> {
     const LICENSES: &str = "check-license-headers";
     let hooks = pre_commit_hooks(PRE_COMMIT, config).unwrap_or_else(|problem| panic!("{problem}"));
-    let mut problems = always_run_problems(PRE_COMMIT, &hooks, "pre-commit", &["lychee"]);
+    let mut problems =
+        always_run_problems(PRE_COMMIT, &hooks, "pre-commit", &["markdownlint-cli2"]);
     let found: Vec<&Value> = hooks
         .iter()
         .filter(|(id, _)| id == LICENSES)
@@ -186,7 +187,10 @@ fn weakened_whole_tree_hooks_are_refused() {
     const LICENSES: &str = "      - id: check-license-headers\n";
     let config = repo().read(PRE_COMMIT);
     for (from, to) in [
-        ("      - id: lychee\n", "      - id: other\n".to_owned()),
+        (
+            "      - id: markdownlint-cli2\n",
+            "      - id: other\n".to_owned(),
+        ),
         (
             "        always_run: true\n        stages: [pre-commit]\n",
             "        stages: [pre-commit]\n".to_owned(),
