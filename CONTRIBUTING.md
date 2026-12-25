@@ -61,8 +61,8 @@ make check-stage  # the same on the staged files only
 
 CI runs the same checks on every pull request (`.github/workflows/ci.yaml`), and the advisories of
 `make rust-deny` on one that changes a dependency input (`.github/ci-changes.rules`); its
-`ci-result` job is the required check. The table in [AGENTS.md](AGENTS.md#validation-matrix) says
-which extra checks a change to a given file needs.
+`ci-result` job is the one required check of CI. The table in
+[AGENTS.md](AGENTS.md#validation-matrix) says which extra checks a change to a given file needs.
 
 A few rules the tools do not enforce:
 
@@ -83,6 +83,9 @@ and make sure CI passes.
 
 Pull requests are merged with merge commits, so every commit lands on the trunk as it is and counts
 toward the next version: each commit needs a correct message, not just the pull request.
+
+An automatic reviewer comments on pull requests. On one from a fork, a maintainer starts it. If one
+of its findings is wrong, say why in its conversation.
 
 ## Commit messages
 
