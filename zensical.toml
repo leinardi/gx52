@@ -1,4 +1,4 @@
-# The GX52 documentation site, for Zensical 0.1.5 (from the repo-docs-toolkit zensical-site skill).
+# The GX52 documentation site, for Zensical 0.1.7 (from the repo-docs-toolkit zensical-site skill).
 # Local builds go to a scratch directory (docstool site-build); docs.yaml builds into site/ on CI.
 
 [project]
@@ -42,7 +42,7 @@ features = [
   "navigation.tabs",
   "navigation.top",
   "search.highlight",
-  # Do not add search.suggest or search.share: Zensical 0.1.5 ignores both.
+  # Do not add search.suggest or search.share: Zensical 0.1.7 ignores both.
   # navigation.indexes does not work with toc.integrate; navigation.prune not with navigation.expand.
 ]
 
@@ -73,6 +73,10 @@ toggle.name = "Switch to system preference"
 
 # GitHub alerts (> [!NOTE]) render as admonitions, so a page reads the same on GitHub and on the site.
 [project.plugins.gh-admonitions]
+
+# A click on a screenshot opens it full size over the page. The theme loads the lightbox from unpkg.com;
+# without it the click opens the image file.
+[project.plugins.glightbox]
 
 # Redirects keep old URLs working after a page moves; anchors work too ("old.md#a" = "new.md#b").
 # docstool plan apply adds entries here for the pages a restructure moves.
@@ -127,7 +131,7 @@ combine_header_slug = true
 custom_checkbox = true
 [project.markdown_extensions."pymdownx.tilde"]
 
-# Link and anchor checks in the build (the Zensical 0.1.5 defaults, written out).
+# Link and anchor checks in the build (the Zensical 0.1.7 defaults, written out).
 [project.validation]
 invalid_links = true
 invalid_link_anchors = true
