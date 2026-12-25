@@ -25,7 +25,7 @@ Tick an item off, or delete it, in the commit that does it.
       [release.md](release.md#one-version-source)), `workspace_lints`, `vacuous_flags`. No Dockerfile
       tests. Then:
   - [x] add the `docs-links` hook (`cargo test --manifest-path meta/Cargo.toml --locked --test docs`)
-        to `.pre-commit-config.yaml` (the lychee hook has since replaced it);
+        to `.pre-commit-config.yaml` (the markdownlint-cli2 hook checks the links now);
   - [x] point the "Run" column of the validation matrix in `AGENTS.md` and §6 of the
         `adversarial-review` skill at the meta-tests, as `swarm-device-access` does;
 - [x] The `ci_gates` meta-test (every job in `ci-result.needs`, every skipped hook mapped to the

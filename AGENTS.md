@@ -197,7 +197,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `.github/workflows/**` | `pre-commit run actionlint --all-files`, `cargo test --manifest-path meta/Cargo.toml --locked` (Rust pins, vacuous flags, required gates, skipped hooks and jobs, caches, release wiring); `make release-dry-run` for the release ones |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
 | `src/screenshots/**` (fixtures included), `scripts/screenshots.sh`, `.mk/screenshots.mk`, the metainfo `<screenshots>` | `make verify`, `make screenshots`, `make demo` and watch the video when the demo changed, `make locale-screenshots LOCALE=<tag>` when `capture/locale.rs` or the script changed, then look at every changed PNG in `data/screenshots/` and `cargo test --manifest-path meta/Cargo.toml --locked --test screenshots` |
-| `README.md`, `docs/**/*.md`, other Markdown | `pre-commit run lychee --all-files` (relative links and fragments); prose wraps at 100 columns (markdownlint in `make check`) |
+| `README.md`, `docs/**/*.md`, other Markdown | `pre-commit run markdownlint-cli2 --all-files` (relative links and fragments, prose wrapped at 100 columns; without `--all-files`, pre-commit hides unstaged edits from the hook) |
 | `.agents/skills/**` | the Markdown row |
 
 ## Pull request reviews
