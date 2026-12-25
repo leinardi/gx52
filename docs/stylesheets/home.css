@@ -1,5 +1,5 @@
 /*
- * Landing page for Zensical 0.1.5 (repo-docs-toolkit "Minimal Developer Showcase").
+ * Landing page for Zensical 0.1.7 (repo-docs-toolkit "Minimal Developer Showcase").
  *
  * Use this file as is, listed in extra_css. Every rule is scoped to .rdt-home (the wrapper that
  * overrides/home.html renders) or to .md-main:has(.rdt-home), so it styles the homepage only and
@@ -44,6 +44,26 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
+  }
+
+  /* No showcase (a service whose compose file is too long to show): the hero and a narrower
+     install block are centred above the cards instead of leaving the right half empty. */
+  .rdt-home:not(:has(> .rdt-showcase)) > .rdt-hero {
+    text-align: center;
+  }
+
+  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__logo,
+  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__tagline {
+    margin-inline: auto;
+  }
+
+  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__actions {
+    justify-content: center;
+  }
+
+  .rdt-home:not(:has(> .rdt-showcase)) > .rdt-install {
+    justify-self: center;
+    width: min(100%, 36rem);
   }
 }
 
@@ -187,9 +207,23 @@
   margin-block: 1.2rem;
 }
 
+/* The glightbox plugin wraps each image in a link. */
+.rdt-showcase .glightbox {
+  display: block;
+  border-radius: 0.6rem;
+}
+
+/* The theme hides the other scheme's image but not its link, which would stay an unnamed tab stop. */
+[data-md-color-scheme="slate"] .rdt-home .glightbox:has(> img:is([src$="#only-light"], [src$="#gh-light-mode-only"])),
+body:not([data-md-color-scheme="slate"]) .rdt-home .glightbox:has(> img:is([src$="#only-dark"], [src$="#gh-dark-mode-only"])) {
+  display: none;
+}
+
 .rdt-showcase > .highlight,
 .rdt-showcase > p > img,
-.rdt-showcase > img {
+.rdt-showcase > img,
+.rdt-showcase > p > a > img,
+.rdt-showcase > a > img {
   display: block;
   overflow: hidden;
   border-radius: 0.6rem;
@@ -200,7 +234,9 @@
 
 [data-md-color-scheme="slate"] .rdt-showcase > .highlight,
 [data-md-color-scheme="slate"] .rdt-showcase > p > img,
-[data-md-color-scheme="slate"] .rdt-showcase > img {
+[data-md-color-scheme="slate"] .rdt-showcase > img,
+[data-md-color-scheme="slate"] .rdt-showcase > p > a > img,
+[data-md-color-scheme="slate"] .rdt-showcase > a > img {
   box-shadow:
     0 0.6rem 1.6rem rgb(0 0 0 / 50%),
     0 0.1rem 0.3rem rgb(0 0 0 / 45%);
