@@ -47,7 +47,7 @@ none  clippy.toml
 none  rustfmt.toml
 none  checkmake.ini
 none  .pre-commit-config.yaml
-none  .coderabbit.yaml
+none  .ai-code-review.yaml
 none  .editorconfig
 none  .gitattributes
 none  .gitignore

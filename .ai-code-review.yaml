@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/v1/schema/settings.schema.json
+#
+# How https://github.com/leinardi/ai-code-review reviews the pull requests here. Only the version on
+# main counts. AGENTS.md ("Pull request reviews") says how to work with it.
+
+# gh-leinardi-iac requires the check this reports, so switching it off here blocks every merge.
+approve: true
+
+guidance:
+  - .agents/skills/adversarial-review/SKILL.md
+  - AGENTS.md
+
+instructions:
+  - text: |
+      The user-level skills that the review rules name are not available here: judge by the rules in
+      this repository. CI runs the gates, so do not report missing evidence that they were run.
+  - text: |
+      These files are copies from make-common, where a change to them is made and reviewed. Report
+      only an edit that does not come from there, or what would break this repository.
+    paths:
+      - .mk/.mk-common-version
+      - .mk/app-release.mk
+      - .mk/flathub.mk
+      - .mk/flatpak.mk
+      - .mk/help.mk
+      - .mk/meson.mk
+      - .mk/pre-commit.mk
+      - .mk/zensical.mk
+      - scripts/app-release-bump.sh
+      - scripts/bootstrap-mk-common.sh
+      - scripts/flathub-manifest.sh
+      - scripts/flathub-refs.jq
+      - scripts/flathub-release.sh
+      - scripts/release-conf.sh
+      - scripts/release-policy.sh
+      - scripts/release.sh
+
+# Not written here: recorded on a real device, or copied unchanged from another project. Lock files
+# are left out by default, and in Dependabot's updates they are reviewed by their release notes.
+exclude:
+  # The record of the design, never shipped, so a change to nothing else needs no review.
+  - path: art/prototype/**
+    approve: true
+  - docs/stylesheets/home.css
+  - overrides/home.html
+  - src/tray/gtk-shell.xml
+  - x52/tests/testdata/input/*.evtest
+
+skip:
+  titles: [WIP]
+
+related:
+  - repos:
+      - leinardi/gh-composite-actions
+      - leinardi/gh-reusable-workflows
+      - leinardi/gha-pre-commit-reviewdog-actions
+      - leinardi/make-common
+    why: >-
+      The actions and workflows that .github/workflows/ calls, and the make fragments, release
+      scripts and license header hook taken from make-common, all pinned here. Look there when a pin
+      moves, or for the inputs of a call.
+    clone: on-demand
+  - repo: leinardi/rust-common
+    why: The crate repo-meta, which the meta-tests in meta/ use. Look there when a call or its pin changes.
+    clone: on-demand
