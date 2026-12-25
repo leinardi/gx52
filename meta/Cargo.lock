@@ -29,12 +29,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
 
 [[package]]
-name = "arraydeque"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
-
-[[package]]
 name = "autocfg"
 version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -116,11 +110,10 @@ dependencies = [
 
 [[package]]
 name = "granit-parser"
-version = "2.2.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bd04d0d9c7079b416b458d2317aea4aa964c81938cb7c20f559758c4f422dc8"
+checksum = "0c0c9c8d86604ffb2ea33fd74af1c56902afeabd6570996f27088cd56cbcdaec"
 dependencies = [
- "arraydeque",
  "smallvec",
 ]
 
@@ -304,8 +297,8 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "repo-meta"
-version = "4.3.0"
-source = "git+https://github.com/leinardi/rust-common?tag=v4.3.0#8b5002d2ecd634d3fcfa759499ddae7828fe7a34"
+version = "5.0.0"
+source = "git+https://github.com/leinardi/rust-common?tag=v5.0.0#c4f539693986d12e90de90b91565315c9c43f8ff"
 dependencies = [
  "regex",
  "serde-saphyr",
@@ -351,9 +344,9 @@ dependencies = [
 
 [[package]]
 name = "serde-saphyr"
-version = "2.2.0"
+version = "3.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "969cde0349344dbbf58b5f9badbfb8f806db13969364eb8007c057ef687007d9"
+checksum = "34d6267b8456f3b735f8b11b9ac358f269f18fddcc948ec588f0fa64cfc230fe"
 dependencies = [
  "annotate-snippets",
  "encoding_rs_io",
@@ -443,8 +436,8 @@ dependencies = [
 
 [[package]]
 name = "testenv-core"
-version = "4.3.0"
-source = "git+https://github.com/leinardi/rust-common?tag=v4.3.0#8b5002d2ecd634d3fcfa759499ddae7828fe7a34"
+version = "5.0.0"
+source = "git+https://github.com/leinardi/rust-common?tag=v5.0.0#c4f539693986d12e90de90b91565315c9c43f8ff"
 dependencies = [
  "jiff",
  "regex",

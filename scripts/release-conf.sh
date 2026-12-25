@@ -86,7 +86,6 @@ load_release_conf() {
 
 # A path in a Flathub payload: relative, its components made of these characters and never starting
 # with a dot, so no .., no .git, no hidden file; a directory entry may end in a slash.
-# shellcheck disable=SC2034
 PAYLOAD_PATH='^[A-Za-z0-9_+-][A-Za-z0-9._+-]*(/[A-Za-z0-9_+-][A-Za-z0-9._+-]*)*/?$'
 
 # Whether the payload may hold the file $1: the manifest and cargo-sources.json at the top, anything
