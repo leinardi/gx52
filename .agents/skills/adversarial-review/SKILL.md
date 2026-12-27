@@ -196,6 +196,9 @@ When invoked directly, one focused test (`cargo test --locked -p <crate> <module
 may be run to confirm a single suspected finding, never a full suite or gate. A candidate that is
 neither reproduced nor traced end to end is dropped: a vague "consider" is not a finding.
 
+The domain skills are loaded for their rules only. Where one says to run cargo, clippy or the tests,
+or sets its own report format, this section and *Report* below apply instead.
+
 A change to the `x52` crate's device paths gets the hands-on check on a real X52 Pro
 (`docs/internal/history/hands-on.md`) when one is available. Hardware is never something you run:
 give the human the exact command and mark the finding unresolved.
