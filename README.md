@@ -3,8 +3,8 @@
   <br>GX52
 </h1>
 
-<p align="center"><strong>Configure the LEDs, the display and the profiles of the Logitech (Saitek)
-X52 and X52 Pro HOTAS on Linux.</strong></p>
+<p align="center"><strong>Choose the lights, the display text and the clocks of your Logitech
+(Saitek) X52 or X52 Pro, and save a setup for every game.</strong></p>
 
 <p align="center">
   <a href="https://github.com/leinardi/gx52/actions/workflows/ci.yaml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/leinardi/gx52/ci.yaml?style=flat-square"></a>
@@ -70,8 +70,8 @@ profiles of a GX52 0.7 source install into the Flatpak, are in [Getting started]
 
 ## 🛠️ Building from source
 
-Meson and Cargo, with GTK 4, libadwaita and blueprint-compiler at the versions of the GNOME 51
-runtime:
+Meson and Cargo, with GLib 2.88, GTK 4.22, libadwaita 1.9 (GNOME 50) and blueprint-compiler 0.16, or
+newer:
 
 ```bash
 meson setup _build

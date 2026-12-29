@@ -14,9 +14,9 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 
 ## Prerequisites
 
-- Linux with GTK 4 and libadwaita at the versions the GNOME 51 runtime ships, the SQLite
-  development files, Meson, `blueprint-compiler`, gettext and the two validators `meson setup`
-  refuses to run without (`desktop-file-validate`, `appstreamcli`). On Ubuntu 26.04:
+- Linux with GLib 2.88, GTK 4.22, libadwaita 1.9 (GNOME 50) and `blueprint-compiler` 0.16, or
+  newer, the SQLite development files, Meson, gettext and the two validators `meson setup` refuses
+  to run without (`desktop-file-validate`, `appstreamcli`). On Ubuntu 26.04:
 
   ```bash
   sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler meson gettext \

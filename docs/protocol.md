@@ -409,8 +409,8 @@ confirmed. The rest is what the app assumes, unverified until a test on the devi
   (`libx52io/parser.c`, `parse_x52`) puts the mouse primary button, secondary button, scroll down
   and scroll up at button bits 30–33; hid-input numbers the first 16 buttons 288–303 and the rest
   from 704, so those bits are keys 718–721, the codes of the map above.
-- **Mode selector and virtual mouse** on the non-Pro use that map (the per-type mode mapping exists
-  for `x52` too). The pointer the virtual mouse moves was not part of the test.
+- **Mode selector and virtual mouse** on the non-Pro use that map (profiles with a setup for each
+  mode exist for the `x52` type too). The pointer the virtual mouse moves was not part of the test.
 
 ## Commands the app may send
 
