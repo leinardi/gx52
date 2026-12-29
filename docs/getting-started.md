@@ -36,6 +36,9 @@ The beta and the stable version use the same profiles. **Export your profiles be
 beta:** once a newer version has saved a profile, an older one may not be able to load it. It then
 lists the profile as made by a newer GX52 and leaves the file alone.
 
+The Default profile is different: the older version shows it with the built-in settings, and asks
+before it replaces the file when you change something. Choose **Cancel** to keep the newer file.
+
 With both installed, quit GX52 (also from the tray), then start the version you want:
 
 ```bash
