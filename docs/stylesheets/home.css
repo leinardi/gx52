@@ -24,47 +24,62 @@
   min-width: 0;
 }
 
-/* Two columns from 60em: the hero and install area on the left, the showcase on the right. */
+/*
+ * From 60em, what directly follows the hero sets the layout:
+ * - a showcase: two columns, the showcase beside the hero, and the install block under the hero when
+ *   it directly follows that showcase;
+ * - an install block: the hero and a narrower install block, both centred;
+ * - anything else: one left-aligned column.
+ * A showcase or an install block anywhere else stays where it is written, at full width, so the page
+ * looks, reads and tabs in the same order.
+ */
 @media screen and (min-width: 60em) {
-  .rdt-home:has(> .rdt-showcase) {
+  .rdt-home:has(> .rdt-hero + .rdt-showcase) {
     grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
   }
 
-  .rdt-home:has(> .rdt-showcase) > .rdt-hero {
+  .rdt-home:has(> .rdt-hero + .rdt-showcase) > .rdt-hero {
     grid-column: 1;
     grid-row: 1;
   }
 
-  .rdt-home:has(> .rdt-showcase) > .rdt-install {
+  .rdt-home > .rdt-hero + .rdt-showcase + .rdt-install {
     grid-column: 1;
     grid-row: 2;
   }
 
-  .rdt-home > .rdt-showcase {
+  .rdt-home > .rdt-hero + .rdt-showcase {
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
   }
 
-  /* No showcase (a service whose compose file is too long to show): the hero and a narrower
-     install block are centred above the cards instead of leaving the right half empty. */
-  .rdt-home:not(:has(> .rdt-showcase)) > .rdt-hero {
+  .rdt-home:has(> .rdt-hero + .rdt-install) > .rdt-hero {
     text-align: center;
   }
 
-  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__logo,
-  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__tagline {
+  .md-typeset .rdt-home:has(> .rdt-hero + .rdt-install) .rdt-hero__logo,
+  .md-typeset .rdt-home:has(> .rdt-hero + .rdt-install) .rdt-hero__tagline {
     margin-inline: auto;
   }
 
-  .md-typeset .rdt-home:not(:has(> .rdt-showcase)) .rdt-hero__actions {
+  .md-typeset .rdt-home:has(> .rdt-hero + .rdt-install) .rdt-hero__actions {
     justify-content: center;
   }
 
-  .rdt-home:not(:has(> .rdt-showcase)) > .rdt-install {
+  .rdt-home > .rdt-hero + .rdt-install {
     justify-self: center;
     width: min(100%, 36rem);
   }
+}
+
+/* Text between the sections keeps a readable line; code, tables, images, galleries and cards use the
+   page, and a paragraph with its own align attribute is left alone. */
+
+.rdt-home > p:not([align], :has(img, video, iframe)),
+.rdt-home > :is(ul, ol):not(:has(pre, table, img, video, iframe)),
+.rdt-home > :is(ul, ol) > li > p:not(:has(img, video, iframe)) {
+  max-width: 40rem;
 }
 
 /* Hero */
@@ -213,9 +228,16 @@
   border-radius: 0.6rem;
 }
 
-/* The theme hides the other scheme's image but not its link, which would stay an unnamed tab stop. */
-[data-md-color-scheme="slate"] .rdt-home .glightbox:has(> img:is([src$="#only-light"], [src$="#gh-light-mode-only"])),
-body:not([data-md-color-scheme="slate"]) .rdt-home .glightbox:has(> img:is([src$="#only-dark"], [src$="#gh-dark-mode-only"])) {
+/* One screenshot per scheme, in a showcase or a gallery: `{ .only-light }` or `{ .only-dark }` after the image. The theme itself
+   hides only an image whose address ends in #only-light or #only-dark, which link checkers reject. */
+[data-md-color-scheme="slate"] .md-typeset .rdt-home img:is(.only-light, [src$="#only-light"], [src$="#gh-light-mode-only"]),
+body:not([data-md-color-scheme="slate"]) .md-typeset .rdt-home img:is(.only-dark, [src$="#only-dark"], [src$="#gh-dark-mode-only"]) {
+  display: none;
+}
+
+/* Neither hides the other scheme's link, which would stay an unnamed tab stop. */
+[data-md-color-scheme="slate"] .rdt-home .glightbox:has(> img:is(.only-light, [src$="#only-light"], [src$="#gh-light-mode-only"])),
+body:not([data-md-color-scheme="slate"]) .rdt-home .glightbox:has(> img:is(.only-dark, [src$="#only-dark"], [src$="#gh-dark-mode-only"])) {
   display: none;
 }
 
@@ -258,7 +280,77 @@ body:not([data-md-color-scheme="slate"]) .rdt-home .glightbox:has(> img:is([src$
   color: var(--md-default-fg-color--light);
 }
 
-/* Features: grid cards, 4, 2 or 1 per row. */
+/* A small table of real values as the showcase. */
+.md-typeset .rdt-showcase table:not([class]) {
+  font-size: 0.7rem;
+}
+
+.md-typeset .rdt-showcase table:not([class]) :is(th, td) {
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+}
+
+/* Before and after: two blocks side by side from 60em, stacked below. */
+
+.rdt-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-block: 0.8rem;
+}
+
+.md-typeset .rdt-pair > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+@media screen and (min-width: 60em) {
+  .rdt-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Gallery: one paragraph per screen (a light and a dark image, then a caption). Every screen is
+   shown from the top in the same frame, so rows line up; a click opens the whole image. */
+
+.rdt-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.2rem 0.8rem;
+  margin-block: 0.8rem;
+}
+
+@media screen and (min-width: 40em) {
+  .rdt-gallery:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.md-typeset .rdt-gallery > p {
+  margin: 0;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+.rdt-gallery .glightbox {
+  display: block;
+  border-radius: 0.4rem;
+}
+
+.md-typeset .rdt-gallery img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.4rem;
+  border: 0.05rem solid var(--md-default-fg-color--lighter);
+  border-radius: 0.4rem;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* Cards: one column on a phone, two from 40em (an odd last card takes the row), and from 60em three
+   (3 or 6 cards), four, or three above two (5 cards), so that no row has a gap. */
 
 .md-typeset .rdt-home .grid.cards {
   grid-template-columns: minmax(0, 1fr);
@@ -269,11 +361,35 @@ body:not([data-md-color-scheme="slate"]) .rdt-home .glightbox:has(> img:is([src$
   .md-typeset .rdt-home .grid.cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .md-typeset .rdt-home .grid.cards > ul > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media screen and (min-width: 60em) {
   .md-typeset .rdt-home .grid.cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .md-typeset .rdt-home .grid.cards > ul > li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .md-typeset .rdt-home .grid.cards:has(> ul > li:last-child:is(:nth-child(3), :nth-child(6))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .md-typeset .rdt-home .grid.cards:has(> ul > li:last-child:nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .md-typeset .rdt-home .grid.cards:has(> ul > li:last-child:nth-child(5)) > ul > li {
+    grid-column: span 2;
+  }
+
+  .md-typeset .rdt-home .grid.cards:has(> ul > li:last-child:nth-child(5)) > ul > li:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 

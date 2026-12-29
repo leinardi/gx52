@@ -79,8 +79,8 @@ The boundaries, with the rule each keeps and the tests that hold it, are listed 
 `adversarial-review` skill's untrusted-input pass; M3 decided against a separate `trust-boundary`
 skill
 ([tooling-todo.md](https://github.com/leinardi/gx52/blob/main/docs/internal/tooling-todo.md#docs-and-project-files)).
-The check of [SECURITY.md](https://github.com/leinardi/gx52/blob/main/SECURITY.md) against the final
-import/export path is still open there.
+[SECURITY.md](https://github.com/leinardi/gx52/blob/main/SECURITY.md) has been checked against the
+final import/export path.
 
 ## Threads and data flow
 
@@ -94,8 +94,8 @@ never blocks, and the writer's coalescing keeps the queue short.
 ```mermaid
 flowchart LR
     subgraph main["GTK main thread"]
-        ui["UI (widgets bound to GObject properties)"]
-        state["Device state model (GObject)"]
+        ui["UI (widgets, profile list)"]
+        state["Device status and desired state"]
         store["Profile store + GSettings"]
     end
     watch["Device watch thread<br/>nusb::watch_devices on the host,<br/>250 ms polling in the sandbox"]
@@ -330,9 +330,9 @@ flowchart LR
       the tray goes with it.
 - **Background and autostart:** the Background portal through `ashpd` (`request_background` with
   autostart), with `default-features = false` and the `async-io` and `background` features (ashpd
-  0.13, which shares ksni's zbus 5; 0.14 moves to zbus 6), awaited on the main context, so the app
-  adds no tokio runtime. While no window is there the app holds an `ApplicationHoldGuard`;
-  re-activating the app drops it. `src/application/autostart.rs`:
+  0.14, which uses zbus 6; ksni 0.3 uses zbus 5, so the app builds both), awaited on the main
+  context, so the app adds no tokio runtime. While no window is there the app holds an
+  `ApplicationHoldGuard`; re-activating the app drops it. `src/application/autostart.rs`:
     - **Hidden start:** `gx52 --hidden`, the command of the autostart entry. The application handles
       its command line (`HANDLES_COMMAND_LINE`), in the primary instance: without `--hidden` it
       shows the window, as `activate` does; with it, the primary runs in the background with no
@@ -424,10 +424,11 @@ flowchart LR
   boundary while it is mapped, reading the system time zone with `gio::spawn_blocking`.
 - It is **pushed to the writer** whenever an input changes. The writer decides what to send (only
   changes, or everything on connect).
-- The **UI binds to GObject properties**: a device object (access state, device type, active mode,
-  connected), profile objects (one per profile, with properties per field) and the active profile.
-  Widgets bind in Blueprint or with `bind_property(...).sync_create()`; behaviour is exposed as
-  actions. Models never import widgets.
+- The **UI is refreshed from the application's state**: the device status is a plain value
+  (`src/device/status.rs`) that the application keeps, and a change of it, of the profiles or of the
+  settings shown refreshes the windows (`src/window.rs`, `refresh`). Only the profile list uses
+  GObjects: one `ProfileObject` per row (`src/model/`). The preferences rows bind to their GSettings
+  keys. Behaviour is exposed as actions. Models never import widgets.
 - **Connecting a different supported model** (an X52 Pro unplugged, an X52 plugged in) switches to
   that type's active profile and that type's profiles; the UI shows only the fields the type has.
 
@@ -498,15 +499,15 @@ An on/off switch plus speed, curve, deadzone and wheel direction settings.
 - **`x52`:** `thiserror` enums per area (encoding, transport), `Display` lowercase without trailing
   punctuation, causes kept through `source()`.
 - **App:** `anyhow` with `.context(...)` inside the app where callers only log or show the error.
-  Errors reach the user once, at the boundary: an `adw::Toast` for transient problems (a failed
-  transfer, a profile that could not be read), an `adw::AlertDialog` when the user has to decide
+  Errors reach the user once, at the boundary: an `adw::Toast` for transient problems (a
+  profile that could not be read or saved), an `adw::AlertDialog` when the user has to decide
   (replacing an unreadable default profile file). A dismissed dialog is not an error. Device
-  access problems are states shown on the guidance page, not errors.
-- **Logging:** `tracing` + `tracing-subscriber` with an `EnvFilter`; `--debug` maps to a `debug`
-  filter and `RUST_LOG` overrides it. GLib, GTK and libadwaita messages are forwarded into
-  `tracing` with a GLib log writer (`glib::log_set_writer_func`), so there is one filter and one
-  format. Log once, where an error is handled; never per input
-  event.
+  access problems are states shown on the guidance page, not errors. A failed transfer is only
+  logged, once until the device recovers, and the writer tries again.
+- **Logging:** `tracing` + `tracing-subscriber` with an `EnvFilter`, written to stderr. The default
+  is `info` for the app and `warn` for everything else; `RUST_LOG` replaces it, and there is no
+  `--debug` option. GLib, GTK and libadwaita messages are not forwarded: they keep GLib's own output.
+  Log once, where an error is handled; never per input event.
 
 ## Sandbox and permissions
 
@@ -578,8 +579,8 @@ The Flatpak `finish-args` beyond the display sockets:
 - **Translations:** `scripts/i18n.sh check`, a `meson test`, extracts the strings again and compares
   their keys with `po/gx52.pot`, on the host and in the SDK; the `translations` meta-test holds every
   catalog to that template (complete, the same plurals, placeholders and mnemonics).
-- Repository checks: `make verify` and `make check` (AGENTS.md), and the `meta` crate once it
-  exists.
+- Repository checks: `make verify` and `make check` (AGENTS.md), and the `meta` crate
+  ([Workspace](#workspace)).
 
 ## Extension points for 1.x
 

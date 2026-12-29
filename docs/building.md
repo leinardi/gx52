@@ -1,7 +1,7 @@
 # Building from source
 
-On Ubuntu 26.04 (other distributions: the same libraries at the versions the GNOME 51 runtime
-ships):
+GX52 needs GLib 2.88, GTK 4.22, libadwaita 1.9 (GNOME 50) and blueprint-compiler 0.16, or newer. On
+Ubuntu 26.04 (other distributions: the same libraries under their own package names):
 
 ```bash
 sudo apt install libgtk-4-dev libadwaita-1-dev libsqlite3-dev blueprint-compiler \
